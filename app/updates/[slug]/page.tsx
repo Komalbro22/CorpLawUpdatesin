@@ -48,6 +48,25 @@ const stripHtml = (html: any) => {
 
 export const revalidate = 60 // 60 seconds fallback (prevents 24h cached 404s); instant on-demand via revalidateArticleMutation
 
+function formatMetaTitle(rawTitle: string): string {
+  const clean = rawTitle.replace(/\s+/g, ' ').trim()
+  if (clean.length <= 60) {
+    return clean
+  }
+  // Shorten at clean word boundary <= 60 chars to comply with Bing & search engine limits without truncating mid-word
+  const truncated = clean.slice(0, 60)
+  const lastBoundary = Math.max(
+    truncated.lastIndexOf(' '),
+    truncated.lastIndexOf(':'),
+    truncated.lastIndexOf('—'),
+    truncated.lastIndexOf('-')
+  )
+  if (lastBoundary > 35) {
+    return clean.slice(0, lastBoundary).trim()
+  }
+  return truncated.trim()
+}
+
 export async function generateStaticParams() {
   const { data } = await supabase
     .from('updates')
@@ -82,7 +101,8 @@ export async function generateMetadata(
 
   const canonicalUrl = `https://www.corplawupdates.in/updates/${update.slug}`
 
-  const titleStr = (update.seo_title || update.title || '').replace(/\s+/g, ' ').trim()
+  const rawTitle = (update.seo_title || update.title || '').replace(/\s+/g, ' ').trim()
+  const titleStr = formatMetaTitle(rawTitle)
   const descStr = stripHtml(update.seo_description || update.summary || '').replace(/\s+/g, ' ').trim()
   const seoDesc = (d: string): string => d.length <= 250 ? d : d.slice(0, 247) + '...'
 
@@ -113,7 +133,7 @@ export async function generateMetadata(
   const ogAlt = activeBanner ? activeBanner.alt : update.title
 
   return {
-    title: titleStr,
+    title: { absolute: titleStr },
     description: seoDesc(descStr),
     keywords: [
       update.category,

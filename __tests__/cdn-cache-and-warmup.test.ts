@@ -13,7 +13,7 @@ jest.mock('rehype-raw', () => () => null)
 import nextConfig from '../next.config.js'
 import { warmUpUrls, warmUpPublishedArticle } from '../lib/cache-warmup'
 import { revalidate as articleRevalidate } from '../app/updates/[slug]/page'
-import { revalidate as sitemapRevalidate } from '../app/sitemap'
+import { dynamic as sitemapDynamic, revalidate as sitemapRevalidate } from '../app/sitemap'
 import { revalidate as newsSitemapRevalidate } from '../app/news-sitemap.xml/route'
 import { dynamic as notFoundDynamic, revalidate as notFoundRevalidate } from '../app/not-found'
 
@@ -97,8 +97,9 @@ describe('CDN Cache & 404 Prevention Suite', () => {
       expect(articleRevalidate).toBe(60)
     })
 
-    it('app/sitemap.ts revalidate is set to 300s (5 minutes fallback)', () => {
-      expect(sitemapRevalidate).toBe(300)
+    it('app/sitemap.ts is force-dynamic with revalidate 0 for instant publish freshness', () => {
+      expect(sitemapDynamic).toBe('force-dynamic')
+      expect(sitemapRevalidate).toBe(0)
     })
 
     it('app/news-sitemap.xml/route.ts revalidate is set to 300s', () => {

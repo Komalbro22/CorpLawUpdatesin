@@ -871,6 +871,7 @@ export async function generateMetadata(
     const pageStr = Array.isArray(rawPage) ? rawPage[0] : rawPage
     const pageNum = pageStr ? parseInt(pageStr, 10) : 1
     const isPaginated = !isNaN(pageNum) && pageNum > 1
+    const isExplicitPageOne = pageStr === '1'
 
     const { data: latestUpdate } = await supabase
         .from('updates')
@@ -933,6 +934,7 @@ export async function generateMetadata(
         title,
         description,
         keywords,
+        robots: isExplicitPageOne ? { index: false, follow: true } : undefined,
         alternates: { canonical: url },
         openGraph: {
             title,

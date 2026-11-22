@@ -26,6 +26,9 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
     }
 
     const getHref = (page: number) => {
+        if (page <= 1) {
+            return basePath
+        }
         const separator = basePath.includes('?') ? '&' : '?'
         return `${basePath}${separator}page=${page}`
     }

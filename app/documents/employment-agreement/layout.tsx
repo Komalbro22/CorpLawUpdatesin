@@ -2,15 +2,14 @@ import type { Metadata } from 'next'
 import JsonLd from '@/components/JsonLd'
 
 const pageUrl = 'https://www.corplawupdates.in/documents/employment-agreement'
-const title =
-  'Employment Agreement Format India — Free Word & PDF Download, Sample Draft & AI Generator (2026) | CorpLawUpdates.in'
+const title = 'Employment Agreement Format India (Word & PDF)'
 const description =
   'Download free employment agreement format in Word (.docx) & PDF for India. Built under Indian Contract Act 1872, 4 Labour Codes (2025/2026), Section 2(y) 50% wage rule, OSH Code appointment terms, Article 5 stamp duty, and AI drafting assistant.'
 
 export const revalidate = false
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   keywords: [
     'employment agreement format',

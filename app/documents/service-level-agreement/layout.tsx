@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Service Level Agreement (SLA) Format: Word (.docx) & PDF Download (2026)',
+  title: { absolute: 'Service Level Agreement (SLA) Format (Word & PDF)' },
   description:
     'Download free Service Level Agreement (SLA) format in Word (.docx) and PDF. Includes cloud computing SLA (AWS/Azure), enterprise vendor contracts, 4-tier severity matrix, Section 74 Indian Contract Act liquidated damages, and DPDP Act 2023 compliance.',
   keywords: [

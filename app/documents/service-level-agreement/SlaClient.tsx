@@ -791,9 +791,9 @@ FOR SERVICE PROVIDER: _______________________ (${formData.providerSignatoryName}
               <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500 font-semibold block">
                 COMMERCIAL SERVICE CONTRACT & PERFORMANCE STANDARD
               </span>
-              <h1 className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-slate-950 font-serif">
+              <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-slate-950 font-serif">
                 {formData.title || SLA_PRESETS[formData.slaType].title}
-              </h1>
+              </h2>
               <p className="text-xs text-slate-600 italic">
                 [Executed under the Indian Contract Act, 1872, Information Technology Act, 2000 & DPDP Act, 2023]
               </p>

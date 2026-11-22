@@ -1745,7 +1745,7 @@ export default function DocumentGeneratorClient({
   if (loading) {
     return (
       <div className="min-h-dvh flex flex-col items-center justify-center p-4">
-        <h1 className="sr-only">{fallbackDocName} Format Generator</h1>
+        <h2 className="sr-only">{fallbackDocName} Format Generator</h2>
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-slate-500 text-sm">

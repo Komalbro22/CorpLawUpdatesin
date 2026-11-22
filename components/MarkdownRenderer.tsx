@@ -330,7 +330,7 @@ export default function MarkdownRenderer({
                     h1: ({ node, style, children, className, ...props }: any) => {
                         const styleObj = parseStyle(style, node);
                         const { processedStyle, processedClassName } = processInlineStyles(styleObj, className);
-                        return <h1 suppressHydrationWarning style={processedStyle} className={processedClassName} {...props}>{children}</h1>;
+                        return <h2 suppressHydrationWarning style={processedStyle} className={processedClassName} {...props}>{children}</h2>;
                     },
                     h2: ({ node, style, children, className, ...props }: any) => {
                         const styleObj = parseStyle(style, node);

@@ -59,9 +59,9 @@ export default function LegalDocRenderer({ content, className = '', id }: LegalD
         rehypePlugins={[rehypeRaw]}
         components={{
           h1: ({ children }) => (
-            <h1 className="text-base sm:text-lg font-bold font-serif text-center uppercase tracking-wide my-4 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">
+            <h2 className="text-base sm:text-lg font-bold font-serif text-center uppercase tracking-wide my-4 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">
               {children}
-            </h1>
+            </h2>
           ),
           h2: ({ children }) => (
             <h2 className="text-sm sm:text-base font-bold font-serif text-center uppercase my-3 text-slate-900 dark:text-white">

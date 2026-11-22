@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 
 const pageUrl = 'https://www.corplawupdates.in/documents/memorandum-of-understanding'
-const title =
-  'MoU Format — Free Word (.docx) & PDF Download, Sample Draft & Generator (India) | CorpLawUpdates.in'
+const title = 'MoU Format (Word & PDF) — Sample Draft India'
 const description =
   'Download free MoU format in Word (.docx) and PDF for India. Generate custom Memorandum of Understanding drafts with AI purpose assistant. Covers Business Partnership, Joint Venture, Vendor, Co-Founders, State Stamp Duty (Article 5), and Indian Contract Act 1872 enforceability.'
 
 export const revalidate = false
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   keywords: [
     'mou format',

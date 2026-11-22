@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 
-export const revalidate = 86400 // 24 hours
+export const dynamic = 'force-dynamic'
+export const revalidate = 0 // Dynamic request-time generation to keep in exact lockstep with llms.txt and news-sitemap.xml
 
 export async function GET() {
   const BASE_URL = 'https://www.corplawupdates.in'

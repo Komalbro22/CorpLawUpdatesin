@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 
 const pageUrl = 'https://www.corplawupdates.in/documents/partnership-deed'
-const title =
-  'Partnership Deed Format — Free Word & PDF Download, Sample Draft & AI Generator (India, 2026) | CorpLawUpdates.in'
+const title = 'Partnership Deed Format (Word & PDF) — Sample Draft India'
 const description =
   'Download free partnership deed format in Word (.docx) & PDF as per Income Tax Act 2025/2026. Features Section 40(b) (AY 2025-26 & 2026-27) remuneration limits, Section 194T 10% TDS, Article 46 stamp duty, ROF Form V / Form E, and AI drafter.'
 
 export const revalidate = false
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   keywords: [
     'partnership deed format',
