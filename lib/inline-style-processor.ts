@@ -435,9 +435,10 @@ export function processInlineStyles(
         }
 
         if (isTableElement && (isGenericLightBg || isNeutralLightBg || isBlueBg || isYellowAmberBg)) {
-            delete processedStyle.background;
-            delete processedStyle.backgroundColor;
-            classes.push('bg-slate-50 dark:bg-slate-900/60');
+            // Preserve author's intentional custom row/cell background in light mode (e.g. warm cream, soft amber, ivory alternating rows).
+            // Do NOT delete processedStyle.background or processedStyle.backgroundColor.
+            // Add dark-mode adaptive utility so it doesn't glare in dark mode.
+            classes.push('dark:bg-slate-800/60!');
         }
     }
 

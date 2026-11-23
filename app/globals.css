@@ -1454,6 +1454,19 @@
     color: #ffffff !important;
   }
 
+  /* Subtle alternating striping for custom rows in dark mode */
+  .dark .article-content table tr[style*="background" i]:not([style*="#1a2a5e" i]):not([style*="#0b2c4a" i]):not([style*="#0f172a" i]):not([style*="#0f2342" i]),
+  .dark .article-content table tr[style*="background-color" i]:not([style*="#1a2a5e" i]):not([style*="#0b2c4a" i]):not([style*="#0f172a" i]):not([style*="#0f2342" i]) {
+    background-color: rgba(30, 41, 59, 0.5) !important;
+    background: rgba(30, 41, 59, 0.5) !important;
+  }
+
+  .dark .article-content table td[style*="background" i]:not([style*="#1a2a5e" i]):not([style*="#0b2c4a" i]):not([style*="#0f172a" i]):not([style*="#0f2342" i]),
+  .dark .article-content table td[style*="background-color" i]:not([style*="#1a2a5e" i]):not([style*="#0b2c4a" i]):not([style*="#0f172a" i]):not([style*="#0f2342" i]) {
+    background-color: rgba(30, 41, 59, 0.5) !important;
+    background: rgba(30, 41, 59, 0.5) !important;
+  }
+
   .article-content h2[style*="border-bottom" i],
   .article-content h3[style*="border-bottom" i] {
     margin-top: 2rem !important;
