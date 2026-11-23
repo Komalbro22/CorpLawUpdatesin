@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { verifyAdminSession } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 
@@ -83,6 +84,12 @@ export async function POST(request: Request) {
             .from('site_settings')
             .update({ value: update.value, updated_at: new Date().toISOString() })
             .eq('key', update.key)
+        }
+
+        try {
+          revalidatePath('/rbi/repo-rate')
+        } catch (e) {
+          console.warn('Failed to revalidate /rbi/repo-rate:', e)
         }
 
         return NextResponse.json({ success: true })

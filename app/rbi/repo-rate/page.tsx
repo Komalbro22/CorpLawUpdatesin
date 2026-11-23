@@ -26,13 +26,13 @@ import {
   Info
 } from 'lucide-react'
 
-export const revalidate = 86400 // 24 hours fallback
+export const revalidate = 300 // 5 minutes fallback
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getRateSettings()
   const rate = settings.current_repo_rate || '5.50%'
-  const rawDate = settings.current_repo_rate_date || 'October 2026 (In Force)'
-  const cleanDate = rawDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'October 2026'
+  const rawDate = settings.current_repo_rate_date || 'November 2026 (In Force)'
+  const cleanDate = rawDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'November 2026'
   const nextMpc = settings.next_mpc_date || 'December 2 to 4, 2026'
   const sdfRate = settings.sdf_rate || '5.25%'
   const msfRate = settings.msf_rate || '5.75%'
@@ -68,6 +68,9 @@ export async function generateMetadata(): Promise<Metadata> {
       'current repo rate',
       'current rbi repo rate',
       'repo rate today',
+      'rbi repo rate november 2026',
+      'current repo rate november 2026',
+      'november 2026 rbi repo rate',
       'rbi repo rate october 2026',
       'october 2026 rbi repo rate hike',
       'current repo rate of india',
@@ -130,8 +133,8 @@ export default async function RepoRatePage() {
   ])
 
   const repoRate = settings.current_repo_rate || '5.50%'
-  const rawRateDate = settings.current_repo_rate_date || 'October 2026 (In Force)'
-  const cleanRateDate = rawRateDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'October 2026'
+  const rawRateDate = settings.current_repo_rate_date || 'November 2026 (In Force)'
+  const cleanRateDate = rawRateDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'November 2026'
   const nextMpc = settings.next_mpc_date || 'December 2 to 4, 2026'
   const stance = settings.mpc_stance || 'Calibrated Tightening'
   const sdfRate = settings.sdf_rate || '5.25%'
@@ -152,10 +155,10 @@ export default async function RepoRatePage() {
       },
       {
         '@type': 'Question',
-        name: 'What is the current repo rate of RBI in India (October 2026)?',
+        name: `What is the current repo rate of RBI in India (${cleanRateDate})?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `The current RBI repo rate in India is ${repoRate} as of October 2026. This policy rate was hiked by 25 basis points (from 5.25% to 5.50%) with a shift to a Calibrated Tightening stance by the 6-member Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra in its 63rd meeting. Because the MPC reviews interest rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`
+          text: `The current RBI repo rate in India is ${repoRate} as of ${cleanRateDate}. This policy rate was hiked by 25 basis points (from 5.25% to 5.50%) with a shift to a Calibrated Tightening stance by the 6-member Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra in its 63rd meeting. Because the MPC reviews interest rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`
         }
       },
       {
@@ -324,7 +327,7 @@ export default async function RepoRatePage() {
         <div className="max-w-4xl mx-auto relative z-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1">
             <span className="size-2 rounded-full bg-emerald-400 animate-ping" aria-hidden="true" />
-            Official Benchmark Policy Rate · In Force October 2026
+            Official Benchmark Policy Rate · In Force {cleanRateDate}
           </div>
 
           <h1 className="text-5xl md:text-7xl font-heading font-black text-white tracking-tight tabular-nums">
@@ -332,7 +335,7 @@ export default async function RepoRatePage() {
           </h1>
 
           <p className="text-amber-400 font-heading font-bold text-xl md:text-2xl">
-            Current RBI Repo Rate in India (October 2026)
+            Current RBI Repo Rate in India ({cleanRateDate})
           </p>
 
           <p className="text-slate-300 text-sm max-w-2xl mx-auto leading-relaxed">
@@ -404,7 +407,7 @@ export default async function RepoRatePage() {
           <div className="bg-white/95 dark:bg-slate-900/95 p-4 sm:p-5 rounded-xl border border-amber-300 dark:border-amber-700/60 shadow-2xs space-y-2">
             <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
               <span className="size-2 rounded-full bg-blue-600 dark:bg-blue-400" aria-hidden="true" />
-              What is the Current Repo Rate &amp; Effective Date of RBI in India? (October 2026)
+              What is the Current Repo Rate &amp; Effective Date of RBI in India? ({cleanRateDate})
             </h2>
             <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
               The current RBI repo rate in India is <strong className="text-blue-700 dark:text-blue-400 font-extrabold text-lg tabular-nums">{repoRate}</strong>, which took effect with <strong className="text-emerald-700 dark:text-emerald-400 font-bold">immediate effect on 7 October 2026</strong> for all central bank and interbank liquidity operations. For commercial bank retail loans (home, personal, car, and MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), bank loan rate resets take effect from <strong>8 October 2026 onwards</strong> or on the borrower&apos;s scheduled monthly/quarterly reset cycle. At its 63rd meeting on October 7, 2026 (Press Release 2026-2027/1264), the Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra voted unanimously to increase the policy repo rate by 25 bps from 5.25% to 5.50%. Consequently, the Standing Deposit Facility (SDF) rate stands adjusted to <strong className="tabular-nums">{sdfRate}</strong>, the Marginal Standing Facility (MSF) and Bank Rate to <strong className="tabular-nums">{msfRate}</strong>, and Fixed Reverse Repo is 3.35%. The MPC also shifted its policy stance to <em>{stance}</em>, signaling that near-term rate cuts are off the table. This benchmark rate remains operative until the 64th MPC resolution on <strong>{nextMpc}</strong>.
@@ -743,7 +746,7 @@ export default async function RepoRatePage() {
                 All benchmark interest rates and statutory reserve requirements determined under the RBI Act and BR Act.
               </p>
             </div>
-            <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Updated: October 2026</span>
+            <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Updated: {cleanRateDate}</span>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -959,8 +962,8 @@ export default async function RepoRatePage() {
                 a: `The new policy repo rate of ${repoRate} is effective immediately from 7 October 2026 for all RBI and interbank liquidity operations. For commercial bank retail borrowers (home loans, car loans, MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), the revised rate takes effect from 8 October 2026 or on the borrower's next scheduled interest reset date (typically the 1st of the subsequent month or quarter).`,
               },
               {
-                q: 'What is the current repo rate of RBI in India? (October 2026)',
-                a: `The current RBI repo rate in India is ${repoRate} as of October 2026. This policy rate was hiked by 25 basis points (from 5.25% to 5.50%) at the 63rd Monetary Policy Committee (MPC) meeting under the chairmanship of Governor Shri Sanjay Malhotra with a unanimous 6-0 vote on the rate hike and a shift to Calibrated Tightening stance (4-2 majority). Because the MPC reviews rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`,
+                q: `What is the current repo rate of RBI in India? (${cleanRateDate})`,
+                a: `The current RBI repo rate in India is ${repoRate} as of ${cleanRateDate}. This policy rate was hiked by 25 basis points (from 5.25% to 5.50%) at the 63rd Monetary Policy Committee (MPC) meeting under the chairmanship of Governor Shri Sanjay Malhotra with a unanimous 6-0 vote on the rate hike and a shift to Calibrated Tightening stance (4-2 majority). Because the MPC reviews rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`,
               },
               {
                 q: 'Why did banks (SBI, PNB, HDFC, Bank of Baroda) send SMS stating interest rate modified from 08/10/2026?',
