@@ -262,8 +262,8 @@ export default function Sidebar() {
             return (
                 <div key={section.label} className={iconOnly ? 'mb-3' : 'mb-4'}>
                     {!iconOnly && (
-                        <p className={`px-3 mb-1.5 text-xs font-bold tracking-normal transition-colors ${
-                            hasActive ? 'text-amber-700 font-extrabold' : 'text-slate-400'
+                        <p className={`px-3 mb-1.5 text-[11px] font-semibold tracking-normal transition-colors ${
+                            hasActive ? 'text-slate-800' : 'text-slate-400'
                         }`}>
                             {section.label}
                         </p>
@@ -283,19 +283,19 @@ export default function Sidebar() {
                                             href={link.href}
                                             onClick={onLinkClick}
                                             aria-label={`${link.label}${badgeCount > 0 ? ` (${badgeCount} pending)` : ''}`}
-                                            className={`relative flex items-center justify-center w-10 h-10 rounded-xl mx-auto transition-all duration-200 ${
+                                            className={`relative flex items-center justify-center w-9 h-9 rounded-lg mx-auto transition-colors ${
                                                 active
-                                                    ? 'bg-amber-50 text-amber-600 shadow-xs border border-amber-100'
+                                                    ? 'bg-slate-100 text-slate-900 border border-slate-200'
                                                     : 'text-slate-400 hover:bg-slate-50 hover:text-slate-700'
                                             }`}
                                         >
                                             {active && (
-                                                <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-r bg-linear-to-b from-amber-400 to-orange-500" />
+                                                <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-amber-500" />
                                             )}
-                                            <Icon className="w-4.5 h-4.5" aria-hidden />
+                                            <Icon className="w-4 h-4" aria-hidden />
                                             {badgeCount > 0 && (
                                                 <span
-                                                    className="absolute -top-1 -right-1 flex h-4.5 min-w-[18px] px-1 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white shadow-xs border-2 border-white tabular-nums leading-none"
+                                                    className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-sm bg-slate-900 text-[10px] font-medium text-white tabular-nums leading-none"
                                                     aria-label={`${badgeCount} new or pending items`}
                                                 >
                                                     {badgeCount > 99 ? '99+' : badgeCount}
@@ -313,27 +313,27 @@ export default function Sidebar() {
                                     href={link.href}
                                     key={link.href}
                                     onClick={onLinkClick}
-                                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200 ${
-                                        onLinkClick ? 'min-h-[44px]' : ''
+                                    className={`group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                                        onLinkClick ? 'min-h-[40px]' : ''
                                     } ${
                                         active
-                                            ? 'bg-linear-to-r from-amber-50 to-orange-50/40 text-amber-700 font-bold'
-                                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                                            ? 'bg-slate-100 text-slate-900'
+                                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                                     }`}
                                 >
                                     {active && (
-                                        <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-r bg-linear-to-b from-amber-400 to-orange-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
+                                        <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-amber-500" />
                                     )}
                                     <Icon
                                         className={`w-4 h-4 shrink-0 transition-colors ${
-                                            active ? 'text-amber-500' : 'text-slate-400 group-hover:text-slate-600'
+                                            active ? 'text-amber-600' : 'text-slate-400 group-hover:text-slate-600'
                                         }`}
                                         aria-hidden
                                     />
                                     <span className="truncate">{link.label}</span>
                                     {badgeCount > 0 && (
                                         <span
-                                            className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-amber-500 text-white shadow-xs group-hover:bg-amber-600 transition-colors tabular-nums shrink-0 leading-none"
+                                            className="ml-auto inline-flex items-center justify-center min-w-[18px] h-4.5 px-1 text-[11px] font-medium rounded-sm bg-slate-900 text-white tabular-nums shrink-0 leading-none"
                                             title={`${badgeCount} new or pending item${badgeCount === 1 ? '' : 's'}`}
                                             aria-label={`${badgeCount} new or pending items`}
                                         >
@@ -352,10 +352,10 @@ export default function Sidebar() {
     const renderUserArea = (iconOnly = false) => (
         <div className={`flex items-center gap-3 px-4 py-4 ${iconOnly ? 'justify-center px-2' : ''}`}>
             <div className="relative shrink-0">
-                <div className="h-9 w-9 rounded-full bg-linear-to-br from-amber-100 to-orange-100 border border-amber-200 flex items-center justify-center shadow-xs">
-                    <span className="text-sm font-bold text-amber-700 leading-none">A</span>
+                <div className="h-8 w-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">
+                    <span className="text-xs font-semibold text-slate-700 leading-none">A</span>
                 </div>
-                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-400 shadow-xs" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-emerald-500" />
             </div>
             {!iconOnly && (
                 <div className="min-w-0 flex-1">

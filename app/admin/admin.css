@@ -22,81 +22,44 @@
    ADMIN PANEL — PREMIUM LIGHT DESIGN SYSTEM
    ============================================================ */
 
-  /* Admin card */
+  /* Admin card — Quiet surface with crisp hairline */
   .admin-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    box-shadow:
-      0 1px 3px 0 rgba(0, 0, 0, 0.1),
-      0 1px 2px 0 rgba(0, 0, 0, 0.06);
-    transition: all 0.2s ease-in-out;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s ease;
   }
   .admin-card:hover {
     border-color: #cbd5e1;
-    box-shadow:
-      0 4px 6px -1px rgba(0, 0, 0, 0.1),
-      0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    transform: translateY(-2px);
   }
 
-  /* Admin stat card variants */
-  .admin-stat-amber {
-    background: #ffffff;
-    border: 1px solid #fef3c7;
-    box-shadow: 0 1px 3px 0 rgba(245, 158, 11, 0.05);
-  }
-  .admin-stat-amber:hover {
-    border-color: #fde68a;
-    box-shadow: 0 4px 12px -2px rgba(245, 158, 11, 0.1);
-  }
-
-  .admin-stat-emerald {
-    background: #ffffff;
-    border: 1px solid #d1fae5;
-    box-shadow: 0 1px 3px 0 rgba(16, 185, 129, 0.05);
-  }
-  .admin-stat-emerald:hover {
-    border-color: #a7f3d0;
-    box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.1);
-  }
-
-  .admin-stat-blue {
-    background: #ffffff;
-    border: 1px solid #dbeafe;
-    box-shadow: 0 1px 3px 0 rgba(59, 130, 246, 0.05);
-  }
-  .admin-stat-blue:hover {
-    border-color: #bfdbfe;
-    box-shadow: 0 4px 12px -2px rgba(59, 130, 246, 0.1);
-  }
-
+  /* Admin stat card variants — Neutral calm steps */
+  .admin-stat-amber,
+  .admin-stat-emerald,
+  .admin-stat-blue,
   .admin-stat-violet {
     background: #ffffff;
-    border: 1px solid #ede9fe;
-    box-shadow: 0 1px 3px 0 rgba(139, 92, 246, 0.05);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s ease;
   }
+  .admin-stat-amber:hover,
+  .admin-stat-emerald:hover,
+  .admin-stat-blue:hover,
   .admin-stat-violet:hover {
-    border-color: #ddd6fe;
-    box-shadow: 0 4px 12px -2px rgba(139, 92, 246, 0.1);
+    border-color: #cbd5e1;
   }
 
-  /* Admin stat card icon containers */
-  .admin-icon-amber {
-    background: #fffbeb;
-    color: #d97706;
-  }
-  .admin-icon-emerald {
-    background: #ecfdf5;
-    color: #059669;
-  }
-  .admin-icon-blue {
-    background: #eff6ff;
-    color: #2563eb;
-  }
+  /* Admin stat card icon containers — Quiet slate ramp */
+  .admin-icon-amber,
+  .admin-icon-emerald,
+  .admin-icon-blue,
   .admin-icon-violet {
-    background: #f5f3ff;
-    color: #7c3aed;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
   }
 
   /* Admin table styling */
@@ -113,31 +76,29 @@
     border-bottom: 1px solid #e2e8f0;
   }
   .admin-table thead th {
-    padding: 12px 24px;
-    font-weight: 600;
+    padding: 10px 16px;
+    font-weight: 500;
     color: #64748b;
-    text-transform: uppercase;
+    text-transform: none;
     font-size: 0.75rem;
-    letter-spacing: 0.05em;
+    letter-spacing: normal;
   }
   .admin-table tbody tr {
     border-bottom: 1px solid #f1f5f9;
-    transition: all 0.2s ease;
+    transition: background-color 0.15s ease;
   }
   .admin-table tbody tr:hover {
     background: #f8fafc;
   }
   .admin-table tbody td {
-    padding: 14px 24px;
+    padding: 12px 16px;
     color: #1e293b;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   /* Admin topbar */
   .admin-topbar {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
   }
 
@@ -174,31 +135,32 @@
     background: #cbd5e1;
   }
 
-  /* Admin welcome banner gradient */
+  /* Admin welcome banner — Solid calm surface */
   .admin-welcome-gradient {
-    background: linear-gradient(135deg, #fef3c7 0%, #f8fafc 50%, #f0f9ff 100%);
-    border: 1px solid #fde68a;
-    box-shadow: 0 1px 3px 0 rgba(245, 158, 11, 0.05);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   }
 
-  /* Admin status badges */
+  /* Admin status badges — Calibrated nested radius (6px) */
   .admin-badge-published {
-    background: #d1fae5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
   }
   .admin-badge-draft {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
+    background: #fefce8;
+    color: #854d0e;
+    border: 1px solid #fef08a;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* Admin avatar */
@@ -418,14 +380,13 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   z-index: 20;
 }
 .admin-collapse-btn:hover {
-  background: #fff7ed;
-  border-color: #fdba74;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+  background: #f8fafc;
+  border-color: #cbd5e1;
 }
 
 /* ── Sticky Topbar Enhancement ────────────────────────────────── */
@@ -433,30 +394,30 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.15s ease;
 }
 .admin-topbar-sticky.scrolled {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 0 rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(0, 0, 0, 0.03);
 }
 
 /* ── Progress Bars ────────────────────────────────────────────── */
 .admin-progress-track {
   width: 100%;
   height: 4px;
-  background: rgba(0, 0, 0, 0.06);
-  border-radius: 99px;
+  background: #f1f5f9;
+  border-radius: 4px;
   overflow: hidden;
   margin-top: 8px;
 }
 .admin-progress-fill {
   height: 100%;
-  border-radius: 99px;
-  transition: width 1s cubic-bezier(0.22, 0.68, 0, 1.2);
+  border-radius: 4px;
+  transition: width 0.3s ease-out;
 }
-.admin-progress-fill.amber   { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-.admin-progress-fill.violet  { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
-.admin-progress-fill.emerald { background: linear-gradient(90deg, #10b981, #34d399); }
-.admin-progress-fill.blue    { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.admin-progress-fill.amber   { background: #d97706; }
+.admin-progress-fill.violet  { background: #64748b; }
+.admin-progress-fill.emerald { background: #059669; }
+.admin-progress-fill.blue    { background: #2563eb; }
 
 /* ── Trend Indicator ──────────────────────────────────────────── */
 .admin-trend-up {

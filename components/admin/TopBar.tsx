@@ -159,11 +159,11 @@ export default function TopBar() {
 
                 {/* Page title */}
                 <div className="flex items-baseline gap-2">
-                    <h1 className="font-heading font-bold text-[18px] text-slate-900 leading-tight truncate">
+                    <h1 className="font-heading font-semibold text-[17px] text-slate-900 leading-tight truncate">
                         {title}
                     </h1>
                     <span className="hidden sm:inline text-[11px] text-slate-400 font-medium">
-                        {greeting} <span className="text-amber-400">✨</span>
+                        Control Plane
                     </span>
                 </div>
             </div>
@@ -174,7 +174,7 @@ export default function TopBar() {
 
                 {/* Live clock + date */}
                 <div className="hidden md:flex flex-col items-end">
-                    <span className="admin-clock text-[12px] font-semibold text-slate-700 leading-tight">
+                    <span className="admin-clock text-[12px] font-medium font-mono text-slate-700 leading-tight tabular-nums">
                         {time}
                     </span>
                     <span className="text-[10px] text-slate-400 leading-tight">
@@ -185,14 +185,14 @@ export default function TopBar() {
                 {/* Regulator Radar Link */}
                 <Link
                     href="/admin/radar"
-                    className={`inline-flex items-center gap-1.5 admin-ctx-btn transition-all duration-200 rounded-xl px-3 py-2 text-xs font-semibold shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    className={`inline-flex items-center gap-1.5 transition-colors rounded-lg px-2.5 py-1.5 text-xs font-medium border focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 ${
                         isRadarActive
-                            ? 'bg-amber-500 text-white font-bold shadow-amber-500/20'
-                            : 'text-slate-700 bg-slate-100/90 hover:bg-slate-200/90 border border-slate-200/80 hover:text-slate-900'
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'text-slate-700 bg-white hover:bg-slate-50 border-slate-200 hover:text-slate-900'
                     }`}
                     title="Open dedicated Regulator Radar page"
                 >
-                    <Radio className={`w-3.5 h-3.5 ${isRadarActive ? 'text-white' : 'text-amber-500'}`} aria-hidden />
+                    <Radio className={`w-3.5 h-3.5 ${isRadarActive ? 'text-amber-400' : 'text-slate-500'}`} aria-hidden />
                     <span>Radar</span>
                 </Link>
 
