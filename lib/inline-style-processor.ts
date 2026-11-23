@@ -375,54 +375,26 @@ export function processInlineStyles(
                 } else {
                     classes.push('dynamic-box-amber');
                 }
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isBlueBg || (isGenericLightBg && hasBlueBorder)) {
                 if (processedStyle.borderLeft || styleObj.borderLeft || hasBlueBorder) {
                     classes.push('dynamic-card-blue');
                 } else {
                     classes.push('dynamic-box-blue');
                 }
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isGreenBg || (isGenericLightBg && hasGreenBorder)) {
                 classes.push('dynamic-card-green');
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isRedBg || (isGenericLightBg && hasRedBorder)) {
                 classes.push('dynamic-card-red');
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isPinkBg) {
                 classes.push('dynamic-card-pink');
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isPurpleBg || (isGenericLightBg && hasPurpleBorder)) {
                 classes.push('dynamic-card-purple');
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isNeutralLightBg || isGenericLightBg) {
                 if (processedStyle.borderLeft || styleObj.borderLeft || styleObj.border) {
                     classes.push('dynamic-card-neutral');
                 } else {
                     classes.push('dynamic-box-neutral');
                 }
-                delete processedStyle.background;
-                delete processedStyle.backgroundColor;
-                delete processedStyle.border;
-                delete processedStyle.borderColor;
             } else if (isDarkBg) {
                 classes.push('dynamic-card-dark');
                 if (processedStyle.color && typeof processedStyle.color === 'string') {
@@ -480,10 +452,10 @@ export function processInlineStyles(
 
         if (isDarkText) {
             classes.push('dynamic-text-adaptive');
-            delete processedStyle.color;
+            // Keep processedStyle.color intact so author's custom text colors (e.g. #1a2a5e, #333, #7a2418) render in Light Mode!
+            // In Dark Mode, .dark .dynamic-text-adaptive { color: #e2e8f0 !important; } ensures legibility.
         } else if (isMutedText) {
             classes.push('text-slate-600 dark:text-slate-300!');
-            delete processedStyle.color;
         }
     }
 
@@ -513,21 +485,6 @@ export function processInlineStyles(
                 processedStyle.maxWidth = '100%';
                 processedStyle.width = '100%';
             }
-        }
-    }
-
-    if (processedStyle.fontSize && typeof processedStyle.fontSize === 'string') {
-        const fsLower = processedStyle.fontSize.toLowerCase().trim();
-        if (
-            fsLower === '1rem' ||
-            fsLower === '1.05rem' ||
-            fsLower === '1.1rem' ||
-            fsLower === '16px' ||
-            fsLower === '17px' ||
-            fsLower === '17.5px' ||
-            fsLower === '18px'
-        ) {
-            delete processedStyle.fontSize;
         }
     }
     

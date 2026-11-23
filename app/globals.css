@@ -198,36 +198,40 @@
   /* Amber / Yellow Callout Cards */
   .dynamic-card-amber,
   .dynamic-card-yellow {
-    background-color: #fef3c7 !important;
-    border: 1px solid #fde68a !important;
-    border-left: 4px solid #f59e0b !important;
+    background-color: #fef3c7;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
     border-radius: 0.75rem;
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
   }
-  .dynamic-card-amber p,
-  .dynamic-card-yellow p,
-  .dynamic-card-amber span,
-  .dynamic-card-yellow span,
-  .dynamic-card-amber li,
-  .dynamic-card-yellow li,
-  .dynamic-card-amber div,
-  .dynamic-card-yellow div {
+  .dynamic-card-amber p:not([style*="color"]),
+  .dynamic-card-yellow p:not([style*="color"]),
+  .dynamic-card-amber span:not([style*="color"]),
+  .dynamic-card-yellow span:not([style*="color"]),
+  .dynamic-card-amber li:not([style*="color"]),
+  .dynamic-card-yellow li:not([style*="color"]),
+  .dynamic-card-amber div:not([style*="color"]),
+  .dynamic-card-yellow div:not([style*="color"]),
+  .dynamic-card-amber ul:not([style*="color"]),
+  .dynamic-card-yellow ul:not([style*="color"]),
+  .dynamic-card-amber ol:not([style*="color"]),
+  .dynamic-card-yellow ol:not([style*="color"]) {
     color: #92400e !important;
   }
-  .dynamic-card-amber strong,
-  .dynamic-card-yellow strong,
-  .dynamic-card-amber b,
-  .dynamic-card-yellow b,
-  .dynamic-card-amber h1,
-  .dynamic-card-yellow h1,
-  .dynamic-card-amber h2,
-  .dynamic-card-yellow h2,
-  .dynamic-card-amber h3,
-  .dynamic-card-yellow h3,
-  .dynamic-card-amber h4,
-  .dynamic-card-yellow h4 {
+  .dynamic-card-amber strong:not([style*="color"]),
+  .dynamic-card-yellow strong:not([style*="color"]),
+  .dynamic-card-amber b:not([style*="color"]),
+  .dynamic-card-yellow b:not([style*="color"]),
+  .dynamic-card-amber h1:not([style*="color"]),
+  .dynamic-card-yellow h1:not([style*="color"]),
+  .dynamic-card-amber h2:not([style*="color"]),
+  .dynamic-card-yellow h2:not([style*="color"]),
+  .dynamic-card-amber h3:not([style*="color"]),
+  .dynamic-card-yellow h3:not([style*="color"]),
+  .dynamic-card-amber h4:not([style*="color"]),
+  .dynamic-card-yellow h4:not([style*="color"]) {
     color: #78350f !important;
   }
 
@@ -264,26 +268,28 @@
 
   /* Blue Callout Cards */
   .dynamic-card-blue {
-    background-color: #eff6ff !important;
-    border: 1px solid #bfdbfe !important;
-    border-left: 4px solid #3b82f6 !important;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #3b82f6;
     border-radius: 0.75rem;
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
   }
-  .dynamic-card-blue p,
-  .dynamic-card-blue span,
-  .dynamic-card-blue li,
-  .dynamic-card-blue div {
+  .dynamic-card-blue p:not([style*="color"]),
+  .dynamic-card-blue span:not([style*="color"]),
+  .dynamic-card-blue li:not([style*="color"]),
+  .dynamic-card-blue div:not([style*="color"]),
+  .dynamic-card-blue ul:not([style*="color"]),
+  .dynamic-card-blue ol:not([style*="color"]) {
     color: #1e40af !important;
   }
-  .dynamic-card-blue strong,
-  .dynamic-card-blue b,
-  .dynamic-card-blue h1,
-  .dynamic-card-blue h2,
-  .dynamic-card-blue h3,
-  .dynamic-card-blue h4 {
+  .dynamic-card-blue strong:not([style*="color"]),
+  .dynamic-card-blue b:not([style*="color"]),
+  .dynamic-card-blue h1:not([style*="color"]),
+  .dynamic-card-blue h2:not([style*="color"]),
+  .dynamic-card-blue h3:not([style*="color"]),
+  .dynamic-card-blue h4:not([style*="color"]) {
     color: #1e3a8a !important;
   }
 
@@ -309,26 +315,28 @@
 
   /* Green Callout Cards */
   .dynamic-card-green {
-    background-color: #f0fdf4 !important;
-    border: 1px solid #bbf7d0 !important;
-    border-left: 4px solid #22c55e !important;
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #22c55e;
     border-radius: 0.75rem;
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
   }
-  .dynamic-card-green p,
-  .dynamic-card-green span,
-  .dynamic-card-green li,
-  .dynamic-card-green div {
+  .dynamic-card-green p:not([style*="color"]),
+  .dynamic-card-green span:not([style*="color"]),
+  .dynamic-card-green li:not([style*="color"]),
+  .dynamic-card-green div:not([style*="color"]),
+  .dynamic-card-green ul:not([style*="color"]),
+  .dynamic-card-green ol:not([style*="color"]) {
     color: #15803d !important;
   }
-  .dynamic-card-green strong,
-  .dynamic-card-green b,
-  .dynamic-card-green h1,
-  .dynamic-card-green h2,
-  .dynamic-card-green h3,
-  .dynamic-card-green h4 {
+  .dynamic-card-green strong:not([style*="color"]),
+  .dynamic-card-green b:not([style*="color"]),
+  .dynamic-card-green h1:not([style*="color"]),
+  .dynamic-card-green h2:not([style*="color"]),
+  .dynamic-card-green h3:not([style*="color"]),
+  .dynamic-card-green h4:not([style*="color"]) {
     color: #14532d !important;
   }
 
@@ -354,26 +362,28 @@
 
   /* Red Callout Cards */
   .dynamic-card-red {
-    background-color: #fef2f2 !important;
-    border: 1px solid #fecaca !important;
-    border-left: 4px solid #ef4444 !important;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #ef4444;
     border-radius: 0.75rem;
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
   }
-  .dynamic-card-red p,
-  .dynamic-card-red span,
-  .dynamic-card-red li,
-  .dynamic-card-red div {
+  .dynamic-card-red p:not([style*="color"]),
+  .dynamic-card-red span:not([style*="color"]),
+  .dynamic-card-red li:not([style*="color"]),
+  .dynamic-card-red div:not([style*="color"]),
+  .dynamic-card-red ul:not([style*="color"]),
+  .dynamic-card-red ol:not([style*="color"]) {
     color: #991b1b !important;
   }
-  .dynamic-card-red strong,
-  .dynamic-card-red b,
-  .dynamic-card-red h1,
-  .dynamic-card-red h2,
-  .dynamic-card-red h3,
-  .dynamic-card-red h4 {
+  .dynamic-card-red strong:not([style*="color"]),
+  .dynamic-card-red b:not([style*="color"]),
+  .dynamic-card-red h1:not([style*="color"]),
+  .dynamic-card-red h2:not([style*="color"]),
+  .dynamic-card-red h3:not([style*="color"]),
+  .dynamic-card-red h4:not([style*="color"]) {
     color: #7f1d1d !important;
   }
 
@@ -399,26 +409,28 @@
 
   /* Purple Callout Cards */
   .dynamic-card-purple {
-    background-color: #f5f3ff !important;
-    border: 1px solid #ddd6fe !important;
-    border-left: 4px solid #8b5cf6 !important;
+    background-color: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-left: 4px solid #8b5cf6;
     border-radius: 0.75rem;
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
   }
-  .dynamic-card-purple p,
-  .dynamic-card-purple span,
-  .dynamic-card-purple li,
-  .dynamic-card-purple div {
+  .dynamic-card-purple p:not([style*="color"]),
+  .dynamic-card-purple span:not([style*="color"]),
+  .dynamic-card-purple li:not([style*="color"]),
+  .dynamic-card-purple div:not([style*="color"]),
+  .dynamic-card-purple ul:not([style*="color"]),
+  .dynamic-card-purple ol:not([style*="color"]) {
     color: #6b21a8 !important;
   }
-  .dynamic-card-purple strong,
-  .dynamic-card-purple b,
-  .dynamic-card-purple h1,
-  .dynamic-card-purple h2,
-  .dynamic-card-purple h3,
-  .dynamic-card-purple h4 {
+  .dynamic-card-purple strong:not([style*="color"]),
+  .dynamic-card-purple b:not([style*="color"]),
+  .dynamic-card-purple h1:not([style*="color"]),
+  .dynamic-card-purple h2:not([style*="color"]),
+  .dynamic-card-purple h3:not([style*="color"]),
+  .dynamic-card-purple h4:not([style*="color"]) {
     color: #4c1d95 !important;
   }
 
@@ -444,26 +456,28 @@
 
   /* Neutral Callout Cards */
   .dynamic-card-neutral {
-    background-color: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
-    border-left: 4px solid #64748b !important;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #64748b;
     border-radius: 0.75rem;
     padding: 1.25rem;
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
   }
-  .dynamic-card-neutral p,
-  .dynamic-card-neutral span,
-  .dynamic-card-neutral li,
-  .dynamic-card-neutral div {
+  .dynamic-card-neutral p:not([style*="color"]),
+  .dynamic-card-neutral span:not([style*="color"]),
+  .dynamic-card-neutral li:not([style*="color"]),
+  .dynamic-card-neutral div:not([style*="color"]),
+  .dynamic-card-neutral ul:not([style*="color"]),
+  .dynamic-card-neutral ol:not([style*="color"]) {
     color: #334155 !important;
   }
-  .dynamic-card-neutral strong,
-  .dynamic-card-neutral b,
-  .dynamic-card-neutral h1,
-  .dynamic-card-neutral h2,
-  .dynamic-card-neutral h3,
-  .dynamic-card-neutral h4 {
+  .dynamic-card-neutral strong:not([style*="color"]),
+  .dynamic-card-neutral b:not([style*="color"]),
+  .dynamic-card-neutral h1:not([style*="color"]),
+  .dynamic-card-neutral h2:not([style*="color"]),
+  .dynamic-card-neutral h3:not([style*="color"]),
+  .dynamic-card-neutral h4:not([style*="color"]) {
     color: #0f172a !important;
   }
 
@@ -490,22 +504,24 @@
 
   /* Neutral Content Boxes / Cards without left accent border (Quick Answer, stat cards, grid items) */
   .dynamic-box-neutral {
-    background-color: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 0.75rem;
   }
-  .dynamic-box-neutral p,
-  .dynamic-box-neutral span,
-  .dynamic-box-neutral li,
-  .dynamic-box-neutral div {
+  .dynamic-box-neutral p:not([style*="color"]),
+  .dynamic-box-neutral span:not([style*="color"]),
+  .dynamic-box-neutral li:not([style*="color"]),
+  .dynamic-box-neutral div:not([style*="color"]),
+  .dynamic-box-neutral ul:not([style*="color"]),
+  .dynamic-box-neutral ol:not([style*="color"]) {
     color: #334155 !important;
   }
-  .dynamic-box-neutral strong,
-  .dynamic-box-neutral b,
-  .dynamic-box-neutral h1,
-  .dynamic-box-neutral h2,
-  .dynamic-box-neutral h3,
-  .dynamic-box-neutral h4 {
+  .dynamic-box-neutral strong:not([style*="color"]),
+  .dynamic-box-neutral b:not([style*="color"]),
+  .dynamic-box-neutral h1:not([style*="color"]),
+  .dynamic-box-neutral h2:not([style*="color"]),
+  .dynamic-box-neutral h3:not([style*="color"]),
+  .dynamic-box-neutral h4:not([style*="color"]) {
     color: #0f172a !important;
   }
 
@@ -536,23 +552,25 @@
 
   /* Amber / Warm Content Boxes (e.g. Quick Answer, note boxes) */
   .dynamic-box-amber {
-    background-color: #fefce8 !important;
-    border: 1px solid #fde047 !important;
+    background-color: #fefce8;
+    border: 1px solid #fde047;
     border-radius: 0.75rem;
     padding: 1rem 1.25rem;
   }
-  .dynamic-box-amber p,
-  .dynamic-box-amber span,
-  .dynamic-box-amber li,
-  .dynamic-box-amber div {
+  .dynamic-box-amber p:not([style*="color"]),
+  .dynamic-box-amber span:not([style*="color"]),
+  .dynamic-box-amber li:not([style*="color"]),
+  .dynamic-box-amber div:not([style*="color"]),
+  .dynamic-box-amber ul:not([style*="color"]),
+  .dynamic-box-amber ol:not([style*="color"]) {
     color: #78350f !important;
   }
-  .dynamic-box-amber strong,
-  .dynamic-box-amber b,
-  .dynamic-box-amber h1,
-  .dynamic-box-amber h2,
-  .dynamic-box-amber h3,
-  .dynamic-box-amber h4 {
+  .dynamic-box-amber strong:not([style*="color"]),
+  .dynamic-box-amber b:not([style*="color"]),
+  .dynamic-box-amber h1:not([style*="color"]),
+  .dynamic-box-amber h2:not([style*="color"]),
+  .dynamic-box-amber h3:not([style*="color"]),
+  .dynamic-box-amber h4:not([style*="color"]) {
     color: #451a03 !important;
   }
 
@@ -583,23 +601,25 @@
 
   /* Blue / Cool Content Boxes */
   .dynamic-box-blue {
-    background-color: #eff6ff !important;
-    border: 1px solid #bfdbfe !important;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
     border-radius: 0.75rem;
     padding: 1rem 1.25rem;
   }
-  .dynamic-box-blue p,
-  .dynamic-box-blue span,
-  .dynamic-box-blue li,
-  .dynamic-box-blue div {
+  .dynamic-box-blue p:not([style*="color"]),
+  .dynamic-box-blue span:not([style*="color"]),
+  .dynamic-box-blue li:not([style*="color"]),
+  .dynamic-box-blue div:not([style*="color"]),
+  .dynamic-box-blue ul:not([style*="color"]),
+  .dynamic-box-blue ol:not([style*="color"]) {
     color: #1e40af !important;
   }
-  .dynamic-box-blue strong,
-  .dynamic-box-blue b,
-  .dynamic-box-blue h1,
-  .dynamic-box-blue h2,
-  .dynamic-box-blue h3,
-  .dynamic-box-blue h4 {
+  .dynamic-box-blue strong:not([style*="color"]),
+  .dynamic-box-blue b:not([style*="color"]),
+  .dynamic-box-blue h1:not([style*="color"]),
+  .dynamic-box-blue h2:not([style*="color"]),
+  .dynamic-box-blue h3:not([style*="color"]),
+  .dynamic-box-blue h4:not([style*="color"]) {
     color: #1e3a8a !important;
   }
 

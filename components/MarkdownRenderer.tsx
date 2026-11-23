@@ -502,7 +502,9 @@ export default function MarkdownRenderer({
                             </mark>
                         );
                     },
-                    a: ({ node, href, children, ...props }: any) => {
+                    a: ({ node, href, children, style, className, ...props }: any) => {
+                        const styleObj = parseStyle(style, node);
+                        const { processedStyle, processedClassName } = processInlineStyles(styleObj, className);
                         const cleanHref = typeof href === 'string' ? href.trim() : href;
                         const isHttpUrl = typeof cleanHref === 'string' && /^https?:\/\//i.test(cleanHref)
                         let isExternal = false
@@ -522,6 +524,8 @@ export default function MarkdownRenderer({
                             <a
                                 {...props}
                                 href={cleanHref}
+                                style={processedStyle}
+                                className={processedClassName}
                                 target={(sponsoredLinks ? isExternal : isHttpUrl) ? '_blank' : undefined}
                                 rel={sponsoredLinks && isExternal ? 'sponsored noopener noreferrer' : (isExternal ? 'noopener noreferrer' : undefined)}
                                 onClick={(event) => {
