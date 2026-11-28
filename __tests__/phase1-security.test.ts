@@ -53,6 +53,7 @@ import { NextRequest } from 'next/server'
 import { proxy } from '../proxy'
 import { validateCsrf } from '../lib/csrf'
 import { sanitizeHtml, sanitizeNewsletterHtml } from '../lib/sanitize'
+import { buildNewsletterTemplateHtml } from '../lib/newsletter'
 import {
   detectImageMagicBytes,
   isPdfBuffer,
@@ -235,6 +236,35 @@ describe('Phase 1 Security: HTML Sanitization preserves inline styles & strips u
     expect(out).not.toContain('<style')
     expect(out).not.toContain('<iframe')
     expect(out).not.toContain('data:text/html')
+  })
+
+  it('preserves full newsletter broadsheet layout, tables, and navy/gold inline styles through sanitizeNewsletterHtml', () => {
+    const rawBroadsheet = buildNewsletterTemplateHtml({
+      subject: 'Weekly Corporate Law & Regulatory Digest',
+      previewText: 'Key MCA, SEBI & RBI updates this week',
+      introMessage: 'Here is your curated regulatory briefing.',
+      unsubscribeUrl: 'https://www.corplawupdates.in/api/unsubscribe?email=test@example.com&token=abc',
+      articles: [
+        {
+          id: 'art-1',
+          slug: 'mca-compliance-update',
+          title: 'MCA Issues Revised Filing Thresholds',
+          category: 'MCA',
+          impact_level: 'High',
+          summary: 'Companies must submit revised disclosures within 30 days.',
+          key_change: 'Updated Form AOC-4 annexure requirements',
+          published_at: '2026-11-28T06:00:00Z',
+        },
+      ],
+      leadArticleId: 'art-1',
+    })
+    const sanitized = sanitizeNewsletterHtml(rawBroadsheet)
+    expect(sanitized).toContain('<table')
+    expect(sanitized).toContain('border-collapse:collapse')
+    expect(sanitized).toContain('#0B132B')
+    expect(sanitized).toContain('#D4AF37')
+    expect(sanitized).toContain('MCA Issues Revised Filing Thresholds')
+    expect(sanitized).not.toContain('<script')
   })
 })
 
