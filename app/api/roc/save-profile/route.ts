@@ -57,8 +57,8 @@ export async function POST(request: Request) {
         is_xbrl: is_xbrl || false,
         is_listed: is_listed || false,
         has_foreign_shareholders: 
-          has_foreign_shareholders || false,
-        has_deposits: has_deposits || true,
+          Boolean(has_foreign_shareholders),
+        has_deposits: Boolean(has_deposits),
         agm_date: agm_date || null,
         has_sbo: has_sbo || false,
         has_resolutions: has_resolutions || false,

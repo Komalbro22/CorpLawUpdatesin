@@ -15,6 +15,7 @@ export async function GET() {
       .select('title, slug, category, summary')
       .eq('hide_from_listings', false)
       .eq('is_sponsored', false)
+      .neq('noindex', true)
       .not('published_at', 'is', null)
       .lte('published_at', new Date().toISOString())
       .order('published_at', { ascending: false })
@@ -73,7 +74,7 @@ Available Tools:
 2. ROC Late Fee & Penalty Calculator: GET ${BASE_URL}/api/calculators/webmcp?form={formCode}&type={companyType}&capital={capital}&delay={daysDelayed}
 3. LLP Late Fee & Penalty Calculator: GET ${BASE_URL}/api/calculators/webmcp-llp?form={formId}&type={llpType}&contribution={contribution}&delay={delayDays}
 4. Compliance Calendar Due Dates: GET ${BASE_URL}/api/compliance/webmcp?regulator={regulator}&month={month}&year={year}
-5. ROC Specific Form Deadline: GET ${BASE_URL}/api/compliance/webmcp?regulator=mca&q={formName}
+5. ROC Specific Form Deadline: GET ${BASE_URL}/api/compliance/webmcp?regulator=mca&formName={formName}
 6. RBI Repo Rates & Policy Stance: GET ${BASE_URL}/api/rbi/webmcp
 7. Curated Article Summary: GET ${BASE_URL}/api/articles/webmcp?slug={slug}
 8. CIN Decoder: GET ${BASE_URL}/tools/cin-decoder?cin={cin}

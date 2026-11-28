@@ -372,7 +372,7 @@ export default function NotificationBell() {
                 setGuidanceModalOpen(false)
                 window.location.reload()
               }}
-              className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-white font-bold rounded-xl shadow-lg transition-colors text-sm"
+              className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow-lg transition-colors text-sm"
             >
               I updated browser settings — Refresh Page
             </button>

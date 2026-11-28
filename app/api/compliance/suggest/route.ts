@@ -61,6 +61,19 @@ export async function POST(request: Request) {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
+    const forwarded = request.headers.get('x-forwarded-for')
+    const clientIp = (forwarded ? forwarded.split(',')[0] : request.headers.get('x-real-ip') || 'unknown').trim()
+    const { ratelimit } = await import('@/lib/ratelimit')
+    if (ratelimit) {
+      const ipRl = await ratelimit.limit(`compliance-suggest:${clientIp}`)
+      if (!ipRl.success) {
+        return NextResponse.json(
+          { error: 'Too many suggestions from your IP. Please try again later.' },
+          { status: 429 }
+        )
+      }
+    }
+
     const { count } = await supabase
       .from('compliance_suggestions')
       .select('*', { count: 'exact', head: true })

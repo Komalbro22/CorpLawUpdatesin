@@ -197,9 +197,10 @@ export default function PartnerInterestPage() {
         .filter(Boolean)
         .join('\n\n')
 
-      // Attempt insert with new schema columns
-      let { error } = await supabaseBrowser.from('partner_interests').insert([
-        {
+      const res = await fetch('/api/partner-interests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           firm_or_individual_name: name.trim(),
           qualification: qualification || null,
           experience_years: experienceYears ? parseInt(experienceYears, 10) : null,
@@ -211,37 +212,12 @@ export default function PartnerInterestPage() {
           contact_preference: contactPreference || null,
           contact_value: contactValue.trim() || null,
           additional_notes: combinedNotes || null,
-          status: 'pending',
-        },
-      ])
+        }),
+      })
 
-      // Fallback for resilient schema evolution if columns not yet migrated
-      if (
-        error &&
-        (error.message?.includes('column') ||
-          error.code === 'PGRST204' ||
-          error.code === '42703')
-      ) {
-        console.warn('Dedicated columns not detected yet. Falling back to core columns with combined notes.')
-        const fallbackRes = await supabaseBrowser.from('partner_interests').insert([
-          {
-            firm_or_individual_name: name.trim(),
-            qualification: qualification || null,
-            experience_years: experienceYears ? parseInt(experienceYears, 10) : null,
-            website: formattedWebsite,
-            services: selectedServices,
-            contact_preference: contactPreference || null,
-            contact_value: contactValue.trim() || null,
-            additional_notes: combinedNotes || null,
-            status: 'pending',
-          },
-        ])
-        error = fallbackRes.error
-      }
-
-      if (error) {
-        console.error('Submission error:', error)
-        setErrorMsg('Failed to submit form. Please check your connection and try again.')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        setErrorMsg(errData?.error || 'Failed to submit form. Please check your connection and try again.')
       } else {
         setSubmitted(true)
       }

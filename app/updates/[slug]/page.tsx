@@ -916,6 +916,7 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                                             alt={leadingFeaturedImage.alt}
                                             width={1200}
                                             height={675}
+                                            fetchPriority="high"
                                             decoding="async"
                                             style={{ aspectRatio: '16/9' }}
                                             className="w-full h-auto aspect-video object-cover rounded-2xl"
@@ -929,6 +930,7 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                                             alt={update.title}
                                             width={1200}
                                             height={675}
+                                            fetchPriority="high"
                                             decoding="async"
                                             style={{ aspectRatio: '16/9' }}
                                             className="w-full h-auto aspect-video object-cover rounded-2xl border border-slate-200/80 dark:border-slate-800"

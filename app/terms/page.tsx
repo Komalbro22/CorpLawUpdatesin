@@ -148,7 +148,7 @@ export default function TermsPage() {
                     <ul className="list-disc list-inside space-y-2 text-slate-600 dark:text-slate-400">
                         <li>Newsletter subscription is free and voluntary.</li>
                         <li>You can unsubscribe at any time via the link in every email.</li>
-                        <li>Our newsletters contain standard open/click tracking (provided by Resend) to measure campaign performance. By subscribing, you consent to this tracking.</li>
+                        <li>Our newsletters contain standard open/click tracking (provided by Brevo / Sendinblue) to measure campaign performance. By subscribing, you consent to this tracking.</li>
                     </ul>
                 </section>
 
@@ -177,8 +177,8 @@ export default function TermsPage() {
                         We use the following privacy-conscious analytics tools on this Site:
                     </p>
                     <ul className="list-disc list-inside space-y-2 text-slate-600 dark:text-slate-400">
-                        <li>Vercel Analytics and Vercel Speed Insights — aggregated anonymous visitor and web performance data</li>
-                        <li>Google Analytics (GA4) — visitor session metrics via cookies (if configured)</li>
+                        <li>AWS Amplify &amp; CloudFront CDN — aggregated hosting and edge delivery performance</li>
+                        <li>Google Analytics (GA4) &amp; PostHog — consent-gated visitor session and product metrics</li>
                         <li>Google Reader Revenue Manager — Google News publication compatibility signals</li>
                     </ul>
                 </section>

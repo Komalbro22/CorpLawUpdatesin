@@ -43,6 +43,7 @@ export default async function GuidesPage() {
     .select(GUIDE_LIST_COLUMNS)
     .eq('hide_from_listings', false)
     .not('published_at', 'is', null)
+    .lte('published_at', new Date().toISOString())
     .contains('tags', ['Evergreen Guide'])
 
   if (error) {

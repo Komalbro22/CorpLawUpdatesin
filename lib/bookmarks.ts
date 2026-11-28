@@ -19,13 +19,17 @@ export function saveBookmark(bookmark: Omit<Bookmark, 'savedAt'>) {
   const bookmarks = getBookmarks()
   if (!bookmarks.some(b => b.slug === bookmark.slug)) {
     bookmarks.unshift({ ...bookmark, savedAt: new Date().toISOString() })
-    localStorage.setItem('article_bookmarks', JSON.stringify(bookmarks))
+    try {
+      localStorage.setItem('article_bookmarks', JSON.stringify(bookmarks))
+    } catch { /* ignore private browsing / quota errors */ }
   }
 }
 
 export function removeBookmark(slug: string) {
   const bookmarks = getBookmarks().filter(b => b.slug !== slug)
-  localStorage.setItem('article_bookmarks', JSON.stringify(bookmarks))
+  try {
+    localStorage.setItem('article_bookmarks', JSON.stringify(bookmarks))
+  } catch { /* ignore private browsing / quota errors */ }
 }
 
 export function isBookmarked(slug: string): boolean {

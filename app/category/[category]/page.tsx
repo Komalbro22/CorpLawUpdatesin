@@ -1004,15 +1004,22 @@ export default async function CategoryPage({
             .lte('published_at', now)
             .order('published_at', { ascending: false })
 
-    const [{ data: paginatedUpdates, count: totalCount }, { data: top5Data }] = await Promise.all([
+    const [{ data: paginatedUpdates, count: totalCount }, { data: top5Data }, rbiSettingsRows] = await Promise.all([
         categoryBase(true).range(from, to),
         categoryBase().limit(5),
+        cat === 'rbi'
+            ? supabase.from('site_settings').select('key, value').in('key', ['current_repo_rate', 'sdf_rate', 'msf_rate', 'crr_rate', 'slr_rate']).then(r => r.data || [])
+            : Promise.resolve([]),
     ])
+    const rbiRates = Object.fromEntries((rbiSettingsRows as { key: string; value: string }[]).map(r => [r.key, r.value]))
 
     const pageUpdates = paginatedUpdates || []
 
     const top5Updates = top5Data || []
     const totalPages = Math.ceil((totalCount || 0) / ITEMS_PER_PAGE)
+    if (totalPages > 0 && currentPage > totalPages) {
+        redirect(`/category/${cat}?page=${totalPages}`)
+    }
     const latestUpdate = top5Updates[0]
     const lastModified = latestUpdate?.published_at ? new Date(latestUpdate.published_at).toISOString() : new Date().toISOString()
 
@@ -1272,23 +1279,23 @@ export default async function CategoryPage({
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 text-xs mb-5">
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">Policy Repo Rate</span>
-                                <span className="text-lg sm:text-xl font-bold text-emerald-400 tabular-nums">6.50%</span>
+                                <span className="text-lg sm:text-xl font-bold text-emerald-400 tabular-nums">{rbiRates.current_repo_rate || '5.50%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">Standing Deposit (SDF)</span>
-                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">6.25%</span>
+                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.sdf_rate || '5.25%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">MSF / Bank Rate</span>
-                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">6.75%</span>
+                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.msf_rate || '5.75%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">Cash Reserve (CRR)</span>
-                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">4.50%</span>
+                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.crr_rate || '4.00%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10 col-span-2 sm:col-span-1">
                                 <span className="text-slate-400 block text-[11px] font-medium">Statutory Liquidity (SLR)</span>
-                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">18.00%</span>
+                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.slr_rate || '18.00%'}</span>
                             </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/10">

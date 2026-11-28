@@ -18,11 +18,19 @@ const CURRENT_YEAR = new Date().getFullYear()
 const CURRENT_MONTH = new Date().toLocaleString('en-IN', { month: 'long' })
 
 export async function generateMetadata(
-  { searchParams }: { searchParams: Promise<{ search?: string, category?: string }> }
+  { searchParams }: { searchParams: Promise<{ search?: string, category?: string, page?: string }> }
 ): Promise<Metadata> {
   const sParams = await searchParams
-  const title = `Latest Regulatory Updates ${CURRENT_YEAR}`
+  const rawPage = parseInt(sParams?.page || '1', 10)
+  const pageNum = Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1
+  const title = pageNum > 1
+    ? `Latest Regulatory Updates ${CURRENT_YEAR} — Page ${pageNum}`
+    : `Latest Regulatory Updates ${CURRENT_YEAR}`
   const description = `Track real-time corporate law updates in India for ${CURRENT_YEAR}. Daily circulars, notifications & regulatory amendments from MCA, SEBI, RBI, IBC & Tax bodies.`
+  const canonicalUrl = pageNum > 1
+    ? `https://www.corplawupdates.in/updates?page=${pageNum}`
+    : 'https://www.corplawupdates.in/updates'
+  const shouldNoindex = Boolean(sParams?.search || sParams?.category || sParams?.page === '1')
   return {
     title,
     description,
@@ -43,8 +51,8 @@ export async function generateMetadata(
       'corporate compliance updates',
       'CS professional updates India',
     ],
-    alternates: { canonical: 'https://www.corplawupdates.in/updates' },
-    robots: sParams?.search || sParams?.category
+    alternates: { canonical: canonicalUrl },
+    robots: shouldNoindex
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {
@@ -70,8 +78,12 @@ export default async function UpdatesPage({
 }) {
     const sParams = await searchParams
     const search = sParams?.search || ''
-    const category = sParams?.category || ''
-    const page = Math.max(1, parseInt(sParams?.page || '1', 10))
+    const rawCategory = (sParams?.category || '').trim()
+    const category = rawCategory
+      ? (['income-tax', 'cbdt', 'taxation'].includes(rawCategory.toLowerCase()) ? 'TAXATION' : rawCategory.toUpperCase())
+      : ''
+    const rawPage = parseInt(sParams?.page || '1', 10)
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1
     const ITEMS_PER_PAGE = 10
 
     // Fetch dynamic counts by category using cache
@@ -96,8 +108,8 @@ export default async function UpdatesPage({
                     .lte('published_at', new Date().toISOString())
                     .order('published_at', { ascending: false })
 
-                if (cat && cat !== 'All') {
-                    query = query.eq('category', cat)
+                if (cat && cat.toUpperCase() !== 'ALL') {
+                    query = query.ilike('category', cat)
                 }
 
                 if (q) {

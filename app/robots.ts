@@ -36,7 +36,18 @@ export default function robots(): MetadataRoute.Robots {
 
   const aiRules = aiSearchBots.map(bot => ({
     userAgent: bot,
-    allow: '/',
+    allow: [
+      '/',
+      '/api/og',
+      '/api/feed.xml',
+      '/api/search',
+      '/api/calculators/webmcp',
+      '/api/calculators/webmcp-llp',
+      '/api/compliance/webmcp',
+      '/api/rbi/webmcp',
+      '/api/articles/webmcp',
+      '/api/documents/webmcp',
+    ],
     disallow: ['/admin/', '/api/admin/', '/sitemap/companies/', '/company/', '/api/'],
   }))
 
@@ -69,6 +80,7 @@ export default function robots(): MetadataRoute.Robots {
     ],
     sitemap: [
       `${BASE_URL}/sitemap.xml`,
+      `${BASE_URL}/news-sitemap.xml`,
     ],
   }
 }

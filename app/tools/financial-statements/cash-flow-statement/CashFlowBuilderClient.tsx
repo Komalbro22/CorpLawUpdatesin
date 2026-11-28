@@ -74,10 +74,13 @@ export default function CashFlowBuilderClient() {
   const { profile, supplementaryCashFlow: supp } = workspace
   const cfs = cashFlowResult
 
-  // Check Section 2(40) Proviso Exemption
+  // Check Section 2(40) Proviso & Section 2(85) Small Company Exemption
+  // Small company requires BOTH paid-up capital <= ₹4 Cr AND turnover <= ₹40 Cr, and not a holding/subsidiary/Sec 8 company
   const isExemptEligible =
     profile.companyType === 'opc' ||
-    (profile.companyType === 'private' && (headBalances['rev_operations']?.current || 0) <= 40_00_00_000)
+    (profile.companyType === 'private' &&
+      (profile.paidUpCapital || 0) <= 4_00_00_000 &&
+      (headBalances['rev_operations']?.current || 0) <= 40_00_00_000)
 
   const updateSuppField = (field: keyof SupplementaryCashFlowInputs, val: number) => {
     setWorkspace(prev => {

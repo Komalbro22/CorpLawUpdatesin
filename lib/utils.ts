@@ -33,7 +33,13 @@ export function formatDate(dateString?: string | null): string {
 }
 
 export function generateUnsubscribeToken(email: string): string {
-    const adminSalt = process.env.ADMIN_SECRET_SALT || process.env.ADMIN_PASSWORD || 'corplawupdates-unsubscribe-salt-2026'
+    const adminSalt = process.env.ADMIN_SECRET_SALT || process.env.ADMIN_PASSWORD
+    if (!adminSalt) {
+        if (process.env.NODE_ENV === 'production') {
+            throw new Error('ADMIN_SECRET_SALT or ADMIN_PASSWORD must be configured for unsubscribe tokens')
+        }
+        return createHmac('sha256', 'dev-only-unsubscribe-salt').update(email.toLowerCase().trim()).digest('hex')
+    }
     return createHmac('sha256', adminSalt)
         .update(email.toLowerCase().trim())
         .digest('hex')

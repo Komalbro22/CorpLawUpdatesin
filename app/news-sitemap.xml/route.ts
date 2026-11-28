@@ -10,10 +10,13 @@ export async function GET() {
   const fortyEightHoursAgo = new Date()
   fortyEightHoursAgo.setHours(fortyEightHoursAgo.getHours() - 48)
 
+  const nowIso = new Date().toISOString()
+
   const { data: articles, error } = await supabaseAdmin
     .from('updates')
     .select('slug, title, published_at, noindex')
     .not('published_at', 'is', null)
+    .lte('published_at', nowIso)
     .neq('noindex', true)
     .gte('published_at', fortyEightHoursAgo.toISOString())
     .order('published_at', { ascending: false })

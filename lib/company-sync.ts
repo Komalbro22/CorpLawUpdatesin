@@ -9,8 +9,8 @@ export function isValidCIN(cin: string): boolean {
   if (!cin || typeof cin !== 'string') return false
   const cleanCin = cin.trim().toUpperCase()
   // Valid CIN format: 21 characters e.g. L21091MH1945PLC004520 or U72200KA2008PTC046124
-  const cinRegex = /^[UL]\d{5}[A-Z]{2}\d{4}(PLC|PTC|FLC|ULL|GAP|SGC|GOI|NPL)\d{6}$/i
-  return cleanCin.length === 21 && (cinRegex.test(cleanCin) || /^[A-Z0-9]{21}$/.test(cleanCin))
+  const cinRegex = /^[UL]\d{5}[A-Z]{2}\d{4}(PLC|PTC|FLC|ULL|GAP|SGC|GOI|NPL|OPC)\d{6}$/i
+  return cleanCin.length === 21 && cinRegex.test(cleanCin)
 }
 
 const KNOWN_COMPANIES: Record<string, Partial<CompanyMaster>> = {
@@ -370,13 +370,13 @@ export async function getOrFetchCompany(cin: string): Promise<CompanyMaster | nu
             .eq('cin', cleanCin)
         } catch {}
 
-        // Ensure directors & charges exist on cached record
-        if (!cached.directors || cached.directors.length === 0) {
-          cached.directors = parseCinToFallbackDirectors(cleanCin)
-        }
-        if (!cached.charges || cached.charges.length === 0) {
-          cached.charges = parseCinToFallbackCharges(cleanCin)
-        }
+        // Preserve real directors & charges; only populate known verified examples if present, never fabricate synthetic ones
+        cached.directors = Array.isArray(cached.directors) && cached.directors.length > 0
+          ? cached.directors
+          : (KNOWN_DIRECTORS[cleanCin] || [])
+        cached.charges = Array.isArray(cached.charges) && cached.charges.length > 0
+          ? cached.charges
+          : (KNOWN_CHARGES[cleanCin] || [])
 
         return cached as CompanyMaster
       }
@@ -385,14 +385,18 @@ export async function getOrFetchCompany(cin: string): Promise<CompanyMaster | nu
     }
   }
 
-  // 2. Fetch live from data.gov.in API or use parsed record
+  // 2. Fetch live from data.gov.in API (or curated known companies); never fabricate fake MCA records
   let apiRecord = await fetchCompanyFromOGDApi(cleanCin)
   if (!apiRecord || !apiRecord.company_name) {
-    apiRecord = parseCinToFallbackRecord(cleanCin)
+    if (KNOWN_COMPANIES[cleanCin]) {
+      apiRecord = KNOWN_COMPANIES[cleanCin]
+    } else {
+      return null
+    }
   }
 
-  const directors = parseCinToFallbackDirectors(cleanCin)
-  const charges = parseCinToFallbackCharges(cleanCin)
+  const directors = KNOWN_DIRECTORS[cleanCin] || []
+  const charges = KNOWN_CHARGES[cleanCin] || []
 
   const companyObj: CompanyMaster = {
     cin: cleanCin,

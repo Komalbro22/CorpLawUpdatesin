@@ -18,6 +18,8 @@ const categoryBorderColor: Record<string, string> = {
   FEMA: 'border-t-teal-600',
   CCI: 'border-t-indigo-600',
   LABOUR: 'border-t-amber-600',
+  IFSCA: 'border-t-cyan-700',
+  TAXATION: 'border-t-rose-700',
 }
 
 interface UpdateCardProps {

@@ -14,6 +14,7 @@ export async function GET() {
       .from('updates')
       .select('title, slug, category, summary')
       .eq('hide_from_listings', false)
+      .neq('noindex', true)
       .not('published_at', 'is', null)
       .lte('published_at', new Date().toISOString())
       .order('published_at', { ascending: false })

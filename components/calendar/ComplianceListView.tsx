@@ -781,7 +781,18 @@ export function TableSection({
               </div>
 
               {/* Title & Section Reference */}
-              <div onClick={() => onRowClick(entry.id)} className="cursor-pointer">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => onRowClick(entry.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onRowClick(entry.id)
+                  }
+                }}
+                className="cursor-pointer rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
                   {entry.compliance_title}
                 </p>

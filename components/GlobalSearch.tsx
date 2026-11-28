@@ -132,13 +132,13 @@ export default function GlobalSearch() {
       document.removeEventListener('keydown', handleKey)
   }, [])
 
-  // Close on outside click
+  // Close on outside click (account for both trigger container and portaled dialog)
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (
-        containerRef.current && 
-        !containerRef.current.contains(e.target as Node)
-      ) {
+      const target = e.target as Node
+      const insideTrigger = containerRef.current?.contains(target)
+      const insideDialog = dialogRef.current?.contains(target)
+      if (!insideTrigger && !insideDialog) {
         setOpen(false)
       }
     }
@@ -167,8 +167,14 @@ export default function GlobalSearch() {
         const res = await fetch(
           `/api/search?${params}`
         )
+        if (!res.ok) {
+          setResults([])
+          return
+        }
         const data = await res.json()
         setResults(data.results || [])
+      } catch {
+        setResults([])
       } finally {
         setLoading(false)
       }

@@ -48,6 +48,16 @@ export default function ConsentGatedAnalytics() {
 
     if (!key || typeof window === 'undefined') return
 
+    // Respect user cookie consent preference before loading PostHog
+    try {
+      const rawConsent = localStorage.getItem('clu_cookie_consent_v2')
+      if (!rawConsent) return
+      const parsed = JSON.parse(rawConsent)
+      if (!parsed?.analytics) return
+    } catch {
+      return
+    }
+
     const initPostHog = async () => {
       try {
         const { default: posthog } = await import('posthog-js')

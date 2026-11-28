@@ -200,7 +200,7 @@ const NIC_5DIGIT_MAP: Record<string, string> = {
 export function decodeCIN(cin: string): CINBreakdown | null {
   if (!cin || typeof cin !== 'string') return null
   const clean = cin.trim().toUpperCase()
-  if (clean.length !== 21) return null
+  if (!/^[UL]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/.test(clean)) return null
 
   const firstChar = clean[0]
   const isListed = firstChar === 'L'

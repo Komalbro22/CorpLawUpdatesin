@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Megaphone, X } from 'lucide-react'
 
-const DISMISSED_KEY = 'announcement_dismissed_v1'
+const DISMISSED_PREFIX = 'announcement_dismissed_v2:'
 
 export default function AnnouncementBar() {
   const [data, setData] = useState<{ text: string; url: string } | null>(null)
@@ -12,15 +12,6 @@ export default function AnnouncementBar() {
   const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
-    // Check if already dismissed — wrapped in try-catch for private browsing
-    try {
-      if (localStorage.getItem(DISMISSED_KEY) === '1') {
-        setDismissed(true)
-        setLoading(false)
-        return
-      }
-    } catch { /* localStorage unavailable — show the bar */ }
-
     fetch('/api/settings/announcement')
       .then(async (r) => {
         if (!r.ok) return null
@@ -31,7 +22,13 @@ export default function AnnouncementBar() {
         return null
       })
       .then((d) => {
-        if (d) {
+        if (d && d.text?.trim()) {
+          try {
+            const key = `${DISMISSED_PREFIX}${d.text.trim().slice(0, 64)}`
+            if (localStorage.getItem(key) === '1') {
+              setDismissed(true)
+            }
+          } catch { /* localStorage unavailable */ }
           setData(d)
         }
         setLoading(false)
@@ -44,14 +41,20 @@ export default function AnnouncementBar() {
   function handleDismiss() {
     setDismissed(true)
     try {
-      localStorage.setItem(DISMISSED_KEY, '1')
+      if (data?.text?.trim()) {
+        localStorage.setItem(`${DISMISSED_PREFIX}${data.text.trim().slice(0, 64)}`, '1')
+      }
     } catch { /* localStorage unavailable — dismiss only for this session via state */ }
   }
 
   if (loading || dismissed || !data?.text?.trim()) return null
 
   return (
-    <div className="relative border-b border-amber-500/30 bg-amber-400 px-4 py-2.5 text-center text-sm font-semibold text-navy print:hidden">
+    <div
+      role="region"
+      aria-label="Site announcement"
+      className="fixed bottom-4 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-2xl z-40 rounded-xl border border-amber-500/40 bg-amber-400 px-12 py-2.5 text-center text-sm font-semibold text-navy shadow-xl print:hidden"
+    >
       {data.url ? (
         <Link
           href={data.url}

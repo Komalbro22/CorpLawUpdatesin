@@ -136,7 +136,7 @@ export default function EditorialPolicyPage() {
             <p>
               If you identify a factual error, outdated effective date, or missing source reference, please contact our editorial desk
               at{' '}
-              <a href="mailto:editorial@corplawupdates.in" className="text-gold hover:underline font-semibold">
+              <a href="mailto:editorial@corplawupdates.in" className="text-gold dark:text-amber-400 hover:underline font-semibold">
                 editorial@corplawupdates.in
               </a>
               . We aim to review correction requests within 2 business days and update affected articles with a revised
@@ -158,7 +158,7 @@ export default function EditorialPolicyPage() {
             <p>
               CorpLawUpdates.in does not accept payment from regulators, law firms, or service providers in exchange
               for editorial coverage. Partner listings on our{' '}
-              <Link href="/partners" className="text-gold hover:underline font-semibold">
+              <Link href="/partners" className="text-gold dark:text-amber-400 hover:underline font-semibold">
                 Partners page
               </Link>{' '}
               are clearly labelled and separate from our regulatory news coverage.
@@ -191,13 +191,13 @@ export default function EditorialPolicyPage() {
         </section>
 
         <div className="mt-10 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 text-sm">
-          <Link href="/about" className="text-gold hover:underline font-semibold">
+          <Link href="/about" className="text-gold dark:text-amber-400 hover:underline font-semibold">
             About Us
           </Link>
-          <Link href="/contact" className="text-gold hover:underline font-semibold">
+          <Link href="/contact" className="text-gold dark:text-amber-400 hover:underline font-semibold">
             Contact
           </Link>
-          <Link href="/privacy-policy" className="text-gold hover:underline font-semibold">
+          <Link href="/privacy-policy" className="text-gold dark:text-amber-400 hover:underline font-semibold">
             Privacy Policy
           </Link>
         </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseDocumentsAdmin } from '@/lib/supabase-documents-server'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ results: [], total: 0, error: 'Database service unavailable' }, { status: 503 })
   }
 
-  const cleanQuery = query.trim().replace(/[%_]/g, '')
+  const cleanQuery = sanitizePostgrestFilter(query).replace(/[%_]/g, '')
 
   try {
     let dbQuery = supabaseDocumentsAdmin

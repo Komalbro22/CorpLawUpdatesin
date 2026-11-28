@@ -118,7 +118,7 @@ export default function ROCTrackerPage() {
 
   const csMandatory = 
     profile.companyType !== 'opc' &&
-    (profile.paidUpCapital || 0) >= 500000000 // Above 10 Crore
+    (profile.paidUpCapital || 0) >= 100000000 // ₹10 Crore or more (Rule 8A)
 
   const xbrlMandatory = 
     profile.isListed ||
@@ -356,13 +356,17 @@ export default function ROCTrackerPage() {
         })
       })
       const data = await res.json()
-      if (data.success) {
+      if (res.ok && data.success) {
         setReminderSent(true)
         setTimeout(() => {
           setShowReminderModal(false)
           setReminderSent(false)
         }, 3000)
+      } else {
+        alert(data?.error || 'Failed to set reminder. Please try again.')
       }
+    } catch {
+      alert('Network error while setting reminder. Please try again.')
     } finally {
       setReminderLoading(false)
     }

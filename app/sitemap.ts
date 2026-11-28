@@ -3,8 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { mcaForms } from '@/data/mca-forms'
 import { parseGlossaryMetadata, getGlossaryTotalWordCount, QUALITY_GATE_WORD_COUNT } from '@/lib/content-quality'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0 // Instant request-time generation to eliminate deploy lag and keep in lockstep with live publishes
+export const revalidate = 300 // 5 minutes ISR; instant on-demand via revalidatePath('/sitemap.xml')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const BASE_URL = 'https://www.corplawupdates.in'
@@ -23,11 +22,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let articlePage = 0
   const pageSize = 1000
 
+  const nowIso = new Date().toISOString()
+
   while (true) {
     const { data, error } = await supabaseAdmin
       .from('updates')
       .select('slug, published_at, updated_at, category, noindex, active_banner_id')
       .not('published_at', 'is', null)
+      .lte('published_at', nowIso)
       .order('published_at', { ascending: false })
       .range(articlePage * pageSize, (articlePage + 1) * pageSize - 1)
 
