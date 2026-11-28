@@ -13,6 +13,7 @@ const nextConfig = {
   serverExternalPackages: ['@resvg/resvg-js', 'sharp'],
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts'],
+    agentUpgrade: 'security',
   },
   images: {
     unoptimized: true,
