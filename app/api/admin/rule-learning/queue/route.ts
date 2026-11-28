@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { supabaseDocumentsAdmin } from '@/lib/supabase-documents-server';
-import { verifyAdminSession } from '@/lib/admin-auth';
+import { requireSuperAdmin } from '@/lib/admin-auth';
 
 const docDb = supabaseDocumentsAdmin || supabaseAdmin;
 
 export async function GET() {
   try {
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
     const { data, error } = await docDb
       .from('learning_queue')
       .select('*')

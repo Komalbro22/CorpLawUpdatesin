@@ -219,11 +219,11 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. Fetch existing slugs in batch to avoid collision / handle conflict
-    const existingSlugsMap = new Map<string, { id: string; slug: string }>()
+    const existingSlugsMap = new Map<string, { id: string; slug: string; is_verified: boolean }>()
     if (slugsToCheck.length > 0) {
       const { data: existingRows } = await supabaseAdmin
         .from('glossary')
-        .select('id, slug')
+        .select('id, slug, is_verified')
         .in('slug', slugsToCheck)
 
       if (existingRows) {
@@ -241,9 +241,14 @@ export async function POST(request: NextRequest) {
 
       if (existing) {
         if (onConflict === 'update') {
+          const updatePayload = { ...prep.insertPayload }
+          // Safety Hard Limit: API keys cannot unverify an already-verified glossary term
+          if (authCheck.auth.type === 'api_key' && existing.is_verified && !updatePayload.is_verified) {
+            updatePayload.is_verified = true
+          }
           toUpdate.push({
             id: existing.id,
-            payload: prep.insertPayload,
+            payload: updatePayload,
             index: prep.index,
           })
           pendingIndexResults.set(prep.index, {

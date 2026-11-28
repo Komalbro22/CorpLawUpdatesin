@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { verifyAdminRole, requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { invalidateCache } from '@/lib/redis-cache'
 
@@ -33,12 +33,8 @@ const ALLOWED_SETTING_KEYS = new Set([
 export async function GET() {
 
       try {
-        if (!await verifyAdminSession()) {
-        return NextResponse.json(
-          { error: 'Unauthorized' },
-          { status: 401 }
-        )
-      }
+        const auth = await requireSuperAdmin()
+        if (!auth.ok) return auth.response
 
       const { data, error } = await supabaseAdmin
         .from('site_settings')
@@ -71,12 +67,8 @@ export async function GET() {
 export async function POST(request: Request) {
 
       try {
-        if (!await verifyAdminSession()) {
-        return NextResponse.json(
-          { error: 'Unauthorized' },
-          { status: 401 }
-        )
-      }
+        const auth = await requireSuperAdmin()
+        if (!auth.ok) return auth.response
 
       const body = await request.json()
       const { key, value } = body

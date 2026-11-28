@@ -12,7 +12,7 @@ export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const authCheck = await verifyAdminOrKey(request, 'partner-interests:read')
+    const authCheck = await verifyAdminOrKey(request, 'partner-interests:read', { allowedRoles: ['admin'] })
     if (!authCheck.success) {
         return authCheck.response
     }
@@ -52,7 +52,7 @@ export async function PATCH(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const authCheck = await verifyAdminOrKey(request, 'partner-interests:write')
+    const authCheck = await verifyAdminOrKey(request, 'partner-interests:write', { allowedRoles: ['admin'] })
     if (!authCheck.success) {
         return authCheck.response
     }
@@ -184,7 +184,7 @@ export async function DELETE(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const authCheck = await verifyAdminOrKey(request, 'partner-interests:write')
+    const authCheck = await verifyAdminOrKey(request, 'partner-interests:write', { allowedRoles: ['admin'] })
     if (!authCheck.success) {
         return authCheck.response
     }

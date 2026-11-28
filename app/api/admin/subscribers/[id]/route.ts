@@ -9,7 +9,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'subscribers:write')
+  const authCheck = await verifyAdminOrKey(request, 'subscribers:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -87,7 +87,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'subscribers:write')
+  const authCheck = await verifyAdminOrKey(request, 'subscribers:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }

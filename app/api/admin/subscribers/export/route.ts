@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { sanitizeCsvCell } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'subscribers:read')
+  const authCheck = await verifyAdminOrKey(request, 'subscribers:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     let csvString = 'email,subscribed_at\n'
     if (allActive) {
       allActive.forEach(sub => {
-        csvString += `${sub.email},${sub.subscribed_at}\n`
+        csvString += `${sanitizeCsvCell(sub.email)},${sanitizeCsvCell(sub.subscribed_at)}\n`
       })
     }
 

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
  * List audit log records. Requires `audit:read` scope or admin session.
  */
 export async function GET(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'audit:read')
+  const authCheck = await verifyAdminOrKey(request, 'audit:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }

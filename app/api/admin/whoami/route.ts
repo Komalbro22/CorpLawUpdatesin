@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdminSession } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
-import { hashApiKey, getClientIp, touchLastUsed, recordInvalidKeyAttempt } from '@/lib/api-key-auth'
+import { hashApiKey, getClientIp, touchLastUsed, recordInvalidKeyAttempt, checkIpLockout } from '@/lib/api-key-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
       {
         error: {
           code: 'INVALID_TRANSPORT',
-          message: 'API keys must be passed exclusively via Authorization: Bearer header. Query string keys are forbidden for security.',
+          message: 'API keys must be passed exclusively via Authorization: Bearer or x-api-key header. Query string keys are forbidden for security.',
         },
       },
       { status: 400 }
@@ -29,14 +29,37 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  // 2. Check Bearer key
+  // 2. Check Bearer or x-api-key header
   const authHeader = request.headers.get('authorization')
+  const xApiKeyHeader = request.headers.get('x-api-key')
+  let rawKey = ''
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    const rawKey = authHeader.substring(7).trim()
+    rawKey = authHeader.substring(7).trim()
+  } else if (xApiKeyHeader) {
+    rawKey = xApiKeyHeader.trim()
+  }
+
+  if (authHeader?.startsWith('Bearer ') || xApiKeyHeader !== null) {
     const clientIp = getClientIp(request)
 
     if (!rawKey) {
-      return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Empty Bearer token' } }, { status: 401 })
+      return NextResponse.json({ error: { code: 'UNAUTHORIZED', message: 'Empty API key token' } }, { status: 401 })
+    }
+
+    const lockout = await checkIpLockout(clientIp)
+    if (lockout.locked) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'IP_LOCKED_OUT',
+            message: `Too many invalid API key attempts from this IP address. Please wait ${lockout.retryAfter || 900} seconds.`,
+          },
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(lockout.retryAfter || 900) },
+        }
+      )
     }
 
     const keyHash = hashApiKey(rawKey)
@@ -64,7 +87,7 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json(
-    { error: { code: 'UNAUTHORIZED', message: 'Authentication required via session cookie or Bearer API key.' } },
+    { error: { code: 'UNAUTHORIZED', message: 'Authentication required via session cookie, Authorization: Bearer, or x-api-key header.' } },
     { status: 401 }
   )
 }

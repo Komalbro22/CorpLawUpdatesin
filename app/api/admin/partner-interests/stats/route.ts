@@ -5,7 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
-    const authCheck = await verifyAdminOrKey(request, 'partner-interests:read')
+    const authCheck = await verifyAdminOrKey(request, 'partner-interests:read', { allowedRoles: ['admin'] })
     if (!authCheck.success) {
         return authCheck.response
     }

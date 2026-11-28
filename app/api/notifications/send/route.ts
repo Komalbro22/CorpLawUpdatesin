@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import webpush from 'web-push'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 
 // Initialize VAPID details once
@@ -19,9 +20,10 @@ function truncateString(str: string, maxLen: number): string {
 }
 
 export async function POST(request: Request) {
-  // 1. Strict Admin Authentication Guard
-  if (!await verifyAdminSession()) {
-    return NextResponse.json({ error: 'Unauthorized: Admin authentication required' }, { status: 401 })
+  // 1. Strict Super Admin Authentication Guard
+  const auth = await requireSuperAdmin()
+  if (!auth.ok) {
+    return auth.response
   }
 
   if (!publicKey || !privateKey) {
@@ -48,7 +50,8 @@ export async function POST(request: Request) {
     // 3. Category Filter Query using GIN Index
     let query = supabaseAdmin.from('push_subscriptions').select('id, endpoint, p256dh, auth, categories')
 
-    const targetCategory = category ? category.toLowerCase() : null
+    const rawCategory = typeof category === 'string' ? sanitizePostgrestFilter(category).toLowerCase() : null
+    const targetCategory = rawCategory && /^[a-z0-9_-]+$/.test(rawCategory) ? rawCategory : null
     if (targetCategory && targetCategory !== 'all') {
       query = query.or(`categories.cs.{"${targetCategory}"},categories.cs.{"all"}`)
     }

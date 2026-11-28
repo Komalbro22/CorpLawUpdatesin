@@ -1,19 +1,13 @@
 // src/app/api/admin/rates/route.ts
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
-import { verifyAdminSession } from '@/lib/admin-auth'
-
-// Authorization check helper
-async function checkAdminAuth() {
-  if (!await verifyAdminSession()) {
-    throw new Error('Unauthorized administrative access.')
-  }
-}
+import { requireSuperAdmin } from '@/lib/admin-auth'
 
 export async function GET() {
-  try {
-    await checkAdminAuth()
+  const auth = await requireSuperAdmin()
+  if (!auth.ok) return auth.response
 
+  try {
     const { data: rates, error } = await supabaseAdmin
       .from('compliance_rates')
       .select('*')
@@ -28,14 +22,16 @@ export async function GET() {
     if (error) throw error
 
     return NextResponse.json({ rates })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Failed to fetch rates' }, { status: 401 })
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch rates' }, { status: 500 })
   }
 }
 
 export async function POST(req: Request) {
+  const auth = await requireSuperAdmin()
+  if (!auth.ok) return auth.response
+
   try {
-    await checkAdminAuth()
     const { key, rate_value, text_value } = await req.json()
 
     if (!key) {
@@ -62,7 +58,7 @@ export async function POST(req: Request) {
     if (error) throw error
 
     return NextResponse.json({ success: true, key })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Failed to update rates' }, { status: 401 })
+  } catch {
+    return NextResponse.json({ error: 'Failed to update rates' }, { status: 500 })
   }
 }

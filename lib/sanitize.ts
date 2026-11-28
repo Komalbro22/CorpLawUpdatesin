@@ -9,17 +9,16 @@ const ALLOWED_TAGS = [
   'div', 'span', 'blockquote', 'code', 'pre', 'hr',
   'section', 'article', 'header', 'footer', 'nav', 'aside', 'main',
   'figure', 'figcaption', 'details', 'summary', 'mark', 'small', 'center',
-  'iframe', 'style',
-  // SVG elements for inline charts, badges, and visual diagrams
+  // SVG elements for inline charts, badges, and visual diagrams (no <foreignObject> or <use>)
   'svg', 'path', 'g', 'rect', 'circle', 'ellipse', 'polyline',
-  'polygon', 'line', 'text', 'tspan', 'use', 'defs', 'marker',
+  'polygon', 'line', 'text', 'tspan', 'defs', 'marker',
   'lineargradient', 'radialgradient', 'linearGradient', 'radialGradient', 'stop',
   'filter', 'feDropShadow', 'fedropshadow', 'feGaussianBlur', 'fegaussianblur',
-  'clippath', 'clipPath', 'mask', 'foreignobject', 'foreignObject'
+  'clippath', 'clipPath', 'mask'
 ]
 
 const ALLOWED_ATTR = [
-  'href', 'src', 'alt', 'title', 'class', 'style', 'id', 'target', 'rel',
+  'alt', 'title', 'class', 'style', 'id', 'target', 'rel',
   'width', 'height', 'border', 'align', 'valign',
   'cellpadding', 'cellspacing', 'colspan', 'rowspan',
   'bgcolor', 'color', 'loading', 'open',
@@ -98,12 +97,18 @@ const SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
       'overflow': [/^\s*[\s\S]+$/],
       'position': [/^\s*[\s\S]+$/],
       'opacity': [/^\s*[\s\S]+$/],
+      'border-collapse': [/^\s*[\s\S]+$/],
+      'letter-spacing': [/^\s*[\s\S]+$/],
+      'white-space': [/^\s*[\s\S]+$/],
+      'word-break': [/^\s*[\s\S]+$/],
+      'list-style': [/^\s*[\s\S]+$/],
+      'list-style-type': [/^\s*[\s\S]+$/],
     }
   },
-  allowedSchemes: ['http', 'https', 'mailto', 'data'],
+  allowedSchemes: ['http', 'https', 'mailto'],
   disallowedTagsMode: 'discard',
-  nonTextTags: ['script', 'textarea', 'option'], // Allow <style> text content
-  allowVulnerableTags: true,
+  nonTextTags: ['script', 'style', 'textarea', 'option'],
+  allowVulnerableTags: false,
   transformTags: {
     'a': (tagName, attribs) => {
       if (attribs.href) attribs.href = attribs.href.trim();
@@ -116,8 +121,47 @@ const SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
   }
 }
 
+const NEWSLETTER_SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
+  allowedTags: [
+    'p', 'br', 'strong', 'em', 'b', 'i', 'u', 's',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'ul', 'ol', 'li', 'a', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+    'hr', 'blockquote', 'code', 'pre', 'div', 'span', 'img', 'center', 'small',
+  ],
+  allowedAttributes: {
+    'a': ['href', 'style', 'target', 'rel', 'class'],
+    'img': ['src', 'alt', 'width', 'height', 'style', 'class'],
+    'table': ['style', 'width', 'border', 'class', 'cellpadding', 'cellspacing', 'align'],
+    'td': ['style', 'width', 'class', 'colspan', 'rowspan', 'align', 'valign'],
+    'th': ['style', 'width', 'class', 'colspan', 'rowspan', 'align', 'valign'],
+    '*': ['style', 'class', 'id'],
+  },
+  allowedStyles: SANITIZE_OPTIONS.allowedStyles,
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowProtocolRelative: false,
+  disallowedTagsMode: 'discard',
+  nonTextTags: ['script', 'style', 'textarea', 'option'],
+  allowVulnerableTags: false,
+}
+
+export function escapeHtml(str: string): string {
+  if (!str) return ''
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+export function sanitizeNewsletterHtml(html: string): string {
+  if (!html) return ''
+  return sanitizeHtmlLib(html, NEWSLETTER_SANITIZE_OPTIONS)
+}
+
 export function sanitizeHtml(html: string): string {
   if (!html) return ''
+  void DOMPurify
   return sanitizeHtmlLib(html, SANITIZE_OPTIONS)
 }
 

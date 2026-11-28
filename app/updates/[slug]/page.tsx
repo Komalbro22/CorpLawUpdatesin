@@ -463,7 +463,7 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
         autoBadgeType = 'explained'
     }
 
-    let leadingFeaturedImage: string | null = null
+    let leadingFeaturedImage: { src: string; alt: string } | null = null
     let fallbackFeaturedImage: string | null = null
 
     if (update.content) {
@@ -505,30 +505,20 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                     // Suppress duplicate leading image in body when active banner is rendered as top hero
                     contentPart1 = contentPart1.slice(match[0].length)
                 } else if (autoBadgeType) {
-                    let processedImg = match[1]
-                    // Fix A1: Guarantee explicit dimensions and 16/9 aspect ratio to eliminate unsized-image and layout shifts
-                    if (!processedImg.includes('width=')) {
-                        processedImg = processedImg.replace(/<img\b/i, '<img width="1200" height="675" style="aspect-ratio: 16/9; max-width: 100%; height: auto;" ')
-                    }
-                    // Fix A4: Guarantee valid alt attribute
-                    if (!processedImg.includes('alt=') || processedImg.includes('alt=""') || processedImg.includes("alt=''")) {
-                        const escapedTitle = (update.title || 'Corporate Law Update').replace(/"/g, '&quot;')
-                        if (processedImg.includes('alt=')) {
-                            processedImg = processedImg.replace(/alt=["']["']/i, `alt="${escapedTitle}"`)
-                        } else {
-                            processedImg = processedImg.replace(/<img\b/i, `<img alt="${escapedTitle}" `)
+                    const imgTag = match[1]
+                    const srcMatch = imgTag.match(/\bsrc=(["'])([^"']+)\1/i)
+                    const altMatch = imgTag.match(/\balt=(["'])([^"']*)\1/i)
+                    const rawSrc = srcMatch?.[2]?.trim() || ''
+                    // Only allow http(s) or relative paths — never javascript:/data:
+                    if (rawSrc && (/^https?:\/\//i.test(rawSrc) || rawSrc.startsWith('/'))) {
+                        const proxied = getProxiedImageUrl(rawSrc, 1200) || rawSrc
+                        const rawAlt = altMatch?.[2]?.trim() || ''
+                        leadingFeaturedImage = {
+                            src: proxied,
+                            alt: rawAlt || update.title || 'Corporate Law Update',
                         }
+                        contentPart1 = contentPart1.slice(match[0].length)
                     }
-                    // Fix A3: Recompress banner via image-proxy
-                    const srcMatch = processedImg.match(/src=["']([^"']+)["']/i)
-                    if (srcMatch && srcMatch[1]) {
-                        const proxied = getProxiedImageUrl(srcMatch[1], 1200)
-                        if (proxied && proxied !== srcMatch[1]) {
-                            processedImg = processedImg.replace(srcMatch[1], proxied)
-                        }
-                    }
-                    leadingFeaturedImage = processedImg
-                    contentPart1 = contentPart1.slice(match[0].length)
                 }
             }
         }
@@ -920,7 +910,17 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                         ) : (
                             <>
                                 {leadingFeaturedImage && (
-                                    <div className="mb-6 overflow-hidden rounded-2xl aspect-video" dangerouslySetInnerHTML={{ __html: leadingFeaturedImage }} />
+                                    <div className="mb-6 overflow-hidden rounded-2xl aspect-video">
+                                        <img
+                                            src={leadingFeaturedImage.src}
+                                            alt={leadingFeaturedImage.alt}
+                                            width={1200}
+                                            height={675}
+                                            decoding="async"
+                                            style={{ aspectRatio: '16/9' }}
+                                            className="w-full h-auto aspect-video object-cover rounded-2xl"
+                                        />
+                                    </div>
                                 )}
                                 {!leadingFeaturedImage && fallbackFeaturedImage && (
                                     <div className="mb-6 overflow-hidden rounded-2xl aspect-video">

@@ -25,7 +25,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'newsletter:read')
+  const authCheck = await verifyAdminOrKey(request, 'newsletter:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -73,7 +73,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'newsletter:write')
+  const authCheck = await verifyAdminOrKey(request, 'newsletter:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }

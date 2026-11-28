@@ -12,6 +12,7 @@ import {
 } from '@/lib/compliance-calendar'
 import { validateRecurrenceRule } from '@/lib/compliance-series-rules'
 import { revalidateComplianceMutation } from '@/lib/content-revalidation'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,12 +58,18 @@ export async function GET(request: NextRequest) {
 
     // Category / Regulator filter
     if (categoryFilter && categoryFilter !== 'all') {
-      query = query.or(`category_slug.eq.${categoryFilter},regulator.eq.${categoryFilter},category_id.eq.${categoryFilter}`)
+      const safeCat = sanitizePostgrestFilter(categoryFilter)
+      if (safeCat) {
+        query = query.or(`category_slug.eq.${safeCat},regulator.eq.${safeCat},category_id.eq.${safeCat}`)
+      }
     }
 
     // Search query
     if (search) {
-      query = query.or(`form_name.ilike.%${search}%,compliance_title.ilike.%${search}%,regulation_reference.ilike.%${search}%,penalty.ilike.%${search}%,description.ilike.%${search}%`)
+      const safeSearch = sanitizePostgrestFilter(search)
+      if (safeSearch) {
+        query = query.or(`form_name.ilike.%${safeSearch}%,compliance_title.ilike.%${safeSearch}%,regulation_reference.ilike.%${safeSearch}%,penalty.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%`)
+      }
     }
 
     // Ordering

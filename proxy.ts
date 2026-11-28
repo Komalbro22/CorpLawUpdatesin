@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { validateCsrf } from '@/lib/csrf'
 
 async function hashHMACSHA256(data: string, secret: string): Promise<string> {
     const encoder = new TextEncoder()
@@ -27,13 +28,49 @@ function timingSafeEqualEdge(a: string, b: string): boolean {
     return result === 0
 }
 
+const SUPER_ADMIN_PREFIXES = [
+    '/admin/settings',
+    '/admin/subscribers',
+    '/admin/newsletter',
+    '/admin/rates',
+    '/admin/repo-rate',
+    '/admin/rule-engine',
+    '/admin/rule-learning',
+    '/admin/partner-interests',
+    '/admin/notifications',
+    '/admin/audit-log',
+    '/api/admin/settings',
+    '/api/admin/api-keys',
+    '/api/admin/subscribers',
+    '/api/admin/newsletter',
+    '/api/admin/rates',
+    '/api/admin/repo-rate',
+    '/api/admin/rules',
+    '/api/admin/rule-learning',
+    '/api/admin/partner-interests',
+    '/api/admin/notifications',
+    '/api/admin/audit-log',
+    '/api/admin/documents/analytics',
+    '/api/admin/push-stats',
+    '/api/admin/seed-intents',
+    '/api/notifications/send',
+]
+
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
-    const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/api/admin')
+    const isAdminRoute =
+        pathname.startsWith('/admin') ||
+        pathname.startsWith('/api/admin') ||
+        pathname === '/api/notifications/send'
     const isLoginPage = pathname === '/admin/login' || pathname === '/api/admin/login'
     const isApi = pathname.startsWith('/api/')
     const authHeader = request.headers.get('authorization')
-    const hasBearerKey = isApi && !!authHeader && authHeader.startsWith('Bearer ')
+    const xApiKey = request.headers.get('x-api-key')
+    const hasApiKeyHeader =
+        isApi &&
+        ((!!authHeader && authHeader.startsWith('Bearer ') && authHeader.substring(7).trim().length > 0) ||
+            Boolean(xApiKey && xApiKey.trim().length > 0))
+    const session = request.cookies.get('admin_session')
 
     // Security: Reject API keys passed in query strings on admin routes
     if (pathname.startsWith('/api/admin')) {
@@ -43,7 +80,7 @@ export async function proxy(request: NextRequest) {
                 {
                     error: {
                         code: 'INVALID_TRANSPORT',
-                        message: 'API keys must be passed exclusively via Authorization: Bearer header. Query string keys are forbidden for security.',
+                        message: 'API keys must be passed exclusively via Authorization: Bearer or x-api-key header. Query string keys are forbidden for security.',
                     },
                 },
                 { status: 400 }
@@ -51,46 +88,31 @@ export async function proxy(request: NextRequest) {
         }
     }
 
-    // CSRF Check on state-changing requests to admin API routes (session cookies only)
-    // Server-to-server API key requests are immune to CSRF and should not be blocked by Origin header
-    if (pathname.startsWith('/api/admin') && !isLoginPage && !hasBearerKey && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method.toUpperCase())) {
-        const originHeader = request.headers.get('origin') || request.headers.get('referer')
-        if (originHeader) {
-            try {
-                const originUrl = new URL(originHeader)
-                const hostHeader = (request.headers.get('host') || '').toLowerCase().split(':')[0]
-                const originHostname = originUrl.hostname.toLowerCase()
-
-                const isTrustedHost =
-                    originHostname === hostHeader ||
-                    originHostname === 'corplawupdates.in' ||
-                    originHostname === 'www.corplawupdates.in' ||
-                    originHostname === 'localhost' ||
-                    originHostname === '127.0.0.1' ||
-                    originHostname.endsWith('.vercel.app')
-
-                if (!isTrustedHost) {
-                    return NextResponse.json({ error: 'CSRF Origin check failed' }, { status: 403 })
-                }
-            } catch {
-                return NextResponse.json({ error: 'CSRF Origin check failed: invalid origin' }, { status: 403 })
-            }
+    // CSRF Check on state-changing requests to admin & notification API routes.
+    // Pure server-to-server API key requests (no admin_session cookie) are immune to CSRF.
+    // If an admin_session cookie is present, always enforce CSRF (prevents Bearer-header CSRF bypass).
+    if (
+        (pathname.startsWith('/api/admin') || pathname === '/api/notifications/send') &&
+        !isLoginPage &&
+        (!hasApiKeyHeader || Boolean(session))
+    ) {
+        const csrfError = validateCsrf(request)
+        if (csrfError) {
+            return csrfError
         }
     }
 
     if (isAdminRoute && !isLoginPage) {
-        // If request provides an Authorization: Bearer <key> for an admin API route, allow it to pass to route handlers
-        // Individual route handlers enforce their own opt-in and required scope checks (verifyAdminOrKey)
-        if (hasBearerKey) {
+        // Pure server-to-server API key requests (no session cookie) pass to route handlers
+        // where verifyAdminOrKey validates the key and scopes (and session-only routes reject with 401).
+        if (hasApiKeyHeader && !session) {
             return NextResponse.next()
         }
 
-        const session = request.cookies.get('admin_session')
-        
         const unauthorizedResponse = () => {
             if (isApi) {
                 return NextResponse.json(
-                    { error: { code: 'UNAUTHORIZED', message: 'Authentication required via session cookie or Bearer API key.' } },
+                    { error: { code: 'UNAUTHORIZED', message: 'Authentication required via session cookie or API key.' } },
                     { status: 401 }
                 )
             }
@@ -118,7 +140,7 @@ export async function proxy(request: NextRequest) {
 
         const [payloadB64, signature] = parts
         const expected = await hashHMACSHA256(payloadB64, adminPassword + adminSalt)
-        
+
         // Timing-safe comparison to prevent timing attacks
         if (!timingSafeEqualEdge(signature, expected)) {
             return unauthorizedResponse()
@@ -129,30 +151,13 @@ export async function proxy(request: NextRequest) {
             if (!payload.exp || Date.now() > payload.exp) {
                 return unauthorizedResponse()
             }
+            if (payload.role !== 'admin' && payload.role !== 'editor') {
+                return unauthorizedResponse()
+            }
 
-            // Editor route access guard
+            // Editor route access guard (cannot be bypassed by adding an Authorization header)
             if (payload.role === 'editor') {
-                const superAdminPrefixes = [
-                    '/admin/settings',
-                    '/admin/subscribers',
-                    '/admin/newsletter',
-                    '/admin/rates',
-                    '/admin/repo-rate',
-                    '/admin/rule-engine',
-                    '/admin/rule-learning',
-                    '/admin/partner-interests',
-                    '/admin/notifications',
-                    '/api/admin/settings',
-                    '/api/admin/subscribers',
-                    '/api/admin/newsletter',
-                    '/api/admin/rates',
-                    '/api/admin/repo-rate',
-                    '/api/admin/rules',
-                    '/api/admin/partner-interests',
-                    '/api/admin/notifications',
-                ]
-
-                const isBlockedForEditor = superAdminPrefixes.some(prefix => pathname.startsWith(prefix))
+                const isBlockedForEditor = SUPER_ADMIN_PREFIXES.some(prefix => pathname.startsWith(prefix))
                 if (isBlockedForEditor) {
                     if (isApi) {
                         return NextResponse.json({ error: 'Forbidden: Access restricted to super administrators' }, { status: 403 })
@@ -160,7 +165,7 @@ export async function proxy(request: NextRequest) {
                     return NextResponse.redirect(new URL('/admin/articles', request.url))
                 }
             }
-        } catch (e) {
+        } catch {
             return unauthorizedResponse()
         }
     }
@@ -169,5 +174,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/admin/:path*', '/api/admin/:path*'],
+    matcher: ['/admin/:path*', '/api/admin/:path*', '/api/notifications/send'],
 }

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 /**
  * CSRF Protection Helper for CorpLawUpdates.in
  * Validates Origin and Referer headers for state-changing requests (POST, PUT, DELETE, PATCH).
+ * Fails closed when both Origin and Referer are missing.
  */
 export function validateCsrf(request: NextRequest): NextResponse | null {
   const method = request.method.toUpperCase()
@@ -12,47 +13,80 @@ export function validateCsrf(request: NextRequest): NextResponse | null {
 
   const origin = request.headers.get('origin')
   const referer = request.headers.get('referer')
-  const allowedHost = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.corplawupdates.in'
-  const host = request.headers.get('host')
+  const host = (request.headers.get('host') || '').toLowerCase()
+  const hostName = host.split(':')[0]
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.corplawupdates.in'
 
-  // Build list of valid origin origins
-  const allowedOrigins = [
-    allowedHost,
-    allowedHost.replace('https://www.', 'https://'),
-    host ? `https://${host}` : null,
-    host ? `http://${host}` : null,
-  ].filter(Boolean) as string[]
+  const allowedOrigins = new Set<string>([
+    'https://www.corplawupdates.in',
+    'https://corplawupdates.in',
+  ])
+
+  const addOrigin = (candidate: string | null | undefined) => {
+    if (!candidate) return
+    try {
+      const parsed = new URL(candidate.trim())
+      allowedOrigins.add(parsed.origin.toLowerCase())
+    } catch {
+      // ignore invalid configured origin
+    }
+  }
+
+  addOrigin(siteUrl)
+  addOrigin(siteUrl.replace('https://www.', 'https://'))
+
+  // Explicit configured origin list (e.g. Amplify preview/staging domains)
+  if (process.env.ALLOWED_ORIGINS) {
+    for (const entry of process.env.ALLOWED_ORIGINS.split(',')) {
+      addOrigin(entry)
+    }
+  }
+
+  if (host) {
+    allowedOrigins.add(`https://${host}`)
+    if (
+      process.env.NODE_ENV !== 'production' ||
+      hostName === 'localhost' ||
+      hostName === '127.0.0.1'
+    ) {
+      allowedOrigins.add(`http://${host}`)
+    }
+  }
 
   if (process.env.NODE_ENV !== 'production') {
-    allowedOrigins.push('http://localhost:3000', 'http://127.0.0.1:3000')
+    allowedOrigins.add('http://localhost:3000')
+    allowedOrigins.add('http://127.0.0.1:3000')
   }
 
   // Check Origin header if present
   if (origin) {
-    const isAllowed = allowedOrigins.some(allowed => origin.toLowerCase() === allowed.toLowerCase())
-    if (!isAllowed) {
-      console.warn(`[CSRF Guard] Blocked request with invalid origin: ${origin}`)
-      return NextResponse.json({ error: 'Forbidden: Invalid request origin (CSRF protection)' }, { status: 403 })
+    try {
+      const originNormalized = new URL(origin).origin.toLowerCase()
+      if (!allowedOrigins.has(originNormalized)) {
+        console.warn(`[CSRF Guard] Blocked request with invalid origin: ${origin}`)
+        return NextResponse.json({ error: 'CSRF Origin check failed' }, { status: 403 })
+      }
+      return null
+    } catch {
+      return NextResponse.json({ error: 'CSRF Origin check failed: invalid origin' }, { status: 403 })
     }
-    return null
   }
 
-  // Fallback to Referer header if Origin is omitted (e.g., some same-site forms)
+  // Fallback to Referer header if Origin is omitted
   if (referer) {
-    const isAllowed = allowedOrigins.some(allowed => referer.toLowerCase().startsWith(allowed.toLowerCase()))
-    if (!isAllowed) {
-      console.warn(`[CSRF Guard] Blocked request with invalid referer: ${referer}`)
-      return NextResponse.json({ error: 'Forbidden: Invalid request referrer (CSRF protection)' }, { status: 403 })
+    try {
+      const refererOrigin = new URL(referer).origin.toLowerCase()
+      if (!allowedOrigins.has(refererOrigin)) {
+        console.warn(`[CSRF Guard] Blocked request with invalid referer: ${referer}`)
+        return NextResponse.json({ error: 'CSRF Origin check failed' }, { status: 403 })
+      }
+      return null
+    } catch {
+      return NextResponse.json({ error: 'CSRF Origin check failed: invalid referer' }, { status: 403 })
     }
-    return null
   }
 
-  // For API endpoints called directly via JS fetch, require X-Requested-With or X-CSRF-Token if no origin/referer
-  const customHeader = request.headers.get('x-requested-with') || request.headers.get('x-csrf-token')
-  if (!customHeader && process.env.NODE_ENV === 'production') {
-    console.warn(`[CSRF Guard] Blocked request lacking Origin, Referer, and CSRF headers`)
-    return NextResponse.json({ error: 'Forbidden: Missing CSRF verification headers' }, { status: 403 })
-  }
-
-  return null
+  // Fail closed when both Origin and Referer are missing on cookie-authenticated mutations
+  console.warn('[CSRF Guard] Blocked mutation lacking both Origin and Referer headers')
+  return NextResponse.json({ error: 'Forbidden: Missing Origin or Referer header (CSRF protection)' }, { status: 403 })
 }

@@ -141,6 +141,11 @@ async function handleArticleUpdate(request: NextRequest, params: Promise<{ id: s
 
     const updateData: Record<string, any> = { ...body }
 
+    // Scope Hard Limit: API keys without `articles:publish` cannot alter published_at
+    if (authCheck.auth.type === 'api_key' && !authCheck.auth.key.scopes.includes('articles:publish')) {
+      delete updateData.published_at
+    }
+
     // Strip alias & helper keys from updateData so they aren't sent to SQL
     delete updateData.key_change_pill
     delete updateData.tldr

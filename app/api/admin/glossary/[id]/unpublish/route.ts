@@ -14,6 +14,19 @@ export async function POST(
     return authCheck.response
   }
 
+  // Safety Hard Limit: API keys cannot unpublish verified glossary terms
+  if (authCheck.auth.type === 'api_key') {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'FORBIDDEN',
+          message: 'API keys cannot unpublish verified glossary terms. Use the admin dashboard.',
+        },
+      },
+      { status: 403 }
+    )
+  }
+
   const { id } = await params
   const clientIp = getClientIp(request)
 
@@ -30,19 +43,6 @@ export async function POST(
     }
 
     revalidateGlossaryMutation(updatedTerm.slug)
-
-    if (authCheck.auth.type === 'api_key') {
-      await logApiAudit({
-        keyId: authCheck.auth.key.id,
-        keyName: authCheck.auth.key.name,
-        action: 'glossary:unpublish',
-        entityType: 'glossary',
-        entityId: id,
-        ip: clientIp,
-        status: 'success',
-        details: { slug: updatedTerm.slug, term: updatedTerm.term },
-      })
-    }
 
     return NextResponse.json({
       success: true,

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
 import { getNewsletterPdfById, replaceNewsletterPdf, deleteNewsletterPdf } from '@/lib/newsletter-pdfs'
 import { revalidateNewsletterMutation } from '@/lib/content-revalidation'
+import { isPdfBuffer } from '@/lib/security-utils'
+import { sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export const dynamic = 'force-dynamic'
 
@@ -76,7 +78,7 @@ export async function PATCH(
       if (file) {
         const isPdfMime = file.type === 'application/pdf'
         const isPdfExt = file.name.toLowerCase().endsWith('.pdf')
-        if (!isPdfMime && !isPdfExt) {
+        if (!isPdfMime || !isPdfExt) {
           return NextResponse.json(
             { error: { code: 'INVALID_FILE_TYPE', message: 'Only PDF documents (application/pdf) are allowed.' } },
             { status: 400 }
@@ -92,6 +94,12 @@ export async function PATCH(
 
         const arrayBuffer = await file.arrayBuffer()
         fileBuffer = Buffer.from(arrayBuffer)
+        if (!isPdfBuffer(fileBuffer)) {
+          return NextResponse.json(
+            { error: { code: 'INVALID_FILE_TYPE', message: 'Uploaded file is not a valid PDF (%PDF- header missing).' } },
+            { status: 400 }
+          )
+        }
         fileName = file.name
       }
 
@@ -112,8 +120,8 @@ export async function PATCH(
           )
         }
 
-        const htmlArrayBuffer = await htmlFile.arrayBuffer()
-        htmlBuffer = Buffer.from(htmlArrayBuffer)
+        const rawHtmlStr = await htmlFile.text()
+        htmlBuffer = Buffer.from(sanitizeNewsletterHtml(rawHtmlStr), 'utf-8')
       }
     } else {
       const json = await request.json()
@@ -122,7 +130,7 @@ export async function PATCH(
       week_end = json.week_end?.trim() || undefined
       slug = json.slug?.trim() || undefined
       if (typeof json.html === 'string' && json.html.trim()) {
-        htmlBuffer = Buffer.from(json.html, 'utf-8')
+        htmlBuffer = Buffer.from(sanitizeNewsletterHtml(json.html), 'utf-8')
       }
     }
 

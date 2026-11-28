@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { detectImageMagicBytes } from '@/lib/security-utils'
 import imageSize from 'image-size'
 
 export const dynamic = 'force-dynamic'
@@ -43,6 +44,14 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
 
+    const detected = detectImageMagicBytes(buffer)
+    if (!detected) {
+      return NextResponse.json(
+        { error: { code: 'INVALID_FILE_TYPE', message: 'Invalid image content. File magic bytes must match JPEG, PNG, WebP, or GIF.' } },
+        { status: 400 }
+      )
+    }
+
     let width: number | null = null
     let height: number | null = null
     try {
@@ -54,18 +63,19 @@ export async function POST(request: NextRequest) {
     }
 
     const timestamp = Date.now().toString()
-    const cleanName = file.name
+    const baseName = file.name
+      .replace(/\.[^.]+$/, '')
       .toLowerCase()
-      .replace(/[^a-z0-9.]/g, '-')
+      .replace(/[^a-z0-9-]/g, '-')
       .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '')
+      .replace(/^-|-$/g, '') || 'image'
 
-    const fileName = `${timestamp}-${cleanName}`
+    const fileName = `${timestamp}-${baseName}.${detected.ext}`
 
     const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
       .from('article-images')
       .upload(fileName, buffer, {
-        contentType: file.type,
+        contentType: detected.mime,
         upsert: true,
       })
 

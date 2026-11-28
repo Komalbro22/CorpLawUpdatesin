@@ -280,6 +280,12 @@ export async function POST(request: NextRequest) {
     const quality = evaluateArticleIndexQuality(content, typeof noindex === 'boolean' ? noindex : undefined)
     const finalNoindex = quality.noindex
 
+    // Scope Hard Limit: API keys without `articles:publish` cannot publish on creation
+    const canPublish =
+      authCheck.auth.type === 'session' ||
+      authCheck.auth.key.scopes.includes('articles:publish')
+    const effectivePublishedAt = canPublish ? (published_at || null) : null
+
     const { data: createdArticle, error } = await supabaseAdmin
       .from('updates')
       .insert({
@@ -295,7 +301,7 @@ export async function POST(request: NextRequest) {
         seo_title: seo_title || null,
         seo_description: seo_description || null,
         featured_image_url: featured_image_url || extractFirstImage(content || '') || null,
-        published_at: published_at || null,
+        published_at: effectivePublishedAt,
         is_featured: is_featured || false,
         is_sponsored: is_sponsored || false,
         sponsor_name: is_sponsored ? sponsor_name?.trim() || null : null,

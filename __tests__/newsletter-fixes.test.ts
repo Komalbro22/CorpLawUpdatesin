@@ -804,7 +804,7 @@ describe('Newsletter Code Fixes F1–F9 Verification Suite', () => {
       )
       const campJson = await campRes.json()
       expect(campRes.status).toBe(200)
-      expect(mockVerify).toHaveBeenCalledWith(expect.any(NextRequest), 'newsletter:read')
+      expect(mockVerify).toHaveBeenCalledWith(expect.any(NextRequest), 'newsletter:read', { allowedRoles: ['admin'] })
       expect(campJson.stats).toEqual({
         sent: 4,
         delivered: 3,

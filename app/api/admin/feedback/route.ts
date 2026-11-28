@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { sanitizeCsvCell } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +16,7 @@ function attachFeedbackNote(item: any) {
 }
 
 export async function GET(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'feedback:read')
+  const authCheck = await verifyAdminOrKey(request, 'feedback:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -44,10 +45,18 @@ export async function GET(request: NextRequest) {
 
         let csv = 'ID,Context Type,Title,URL,Sentiment,Tags,Comment,User Email,Status,Created At\n'
         for (const r of allRows || []) {
-          const tagsStr = `"${(r.tags || []).join('; ')}"`
-          const commentStr = `"${(r.comment || '').replace(/"/g, '""')}"`
-          const titleStr = `"${(r.context_title || '').replace(/"/g, '""')}"`
-          csv += `${r.id},${r.context_type},${titleStr},${r.context_url},${r.sentiment},${tagsStr},${commentStr},${r.user_email || ''},${r.status},${r.created_at}\n`
+          csv += [
+            sanitizeCsvCell(r.id),
+            sanitizeCsvCell(r.context_type),
+            sanitizeCsvCell(r.context_title),
+            sanitizeCsvCell(r.context_url),
+            sanitizeCsvCell(r.sentiment),
+            sanitizeCsvCell((r.tags || []).join('; ')),
+            sanitizeCsvCell(r.comment),
+            sanitizeCsvCell(r.user_email),
+            sanitizeCsvCell(r.status),
+            sanitizeCsvCell(r.created_at),
+          ].join(',') + '\n'
         }
 
         return new Response(csv, {
@@ -177,7 +186,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'feedback:write')
+  const authCheck = await verifyAdminOrKey(request, 'feedback:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -272,9 +281,22 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'feedback:write')
+  const authCheck = await verifyAdminOrKey(request, 'feedback:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
+  }
+
+  // Hard Security Limit: API keys cannot delete feedback submissions
+  if (authCheck.auth.type === 'api_key') {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'FORBIDDEN',
+          message: 'API keys cannot delete feedback submissions. Deletions are restricted to Super Admin dashboard sessions only.',
+        },
+      },
+      { status: 403 }
+    )
   }
 
   const clientIp = getClientIp(request)
@@ -289,34 +311,11 @@ export async function DELETE(request: NextRequest) {
     // Try reader_feedback
     const { error: primaryError } = await supabaseAdmin.from('reader_feedback').delete().eq('id', id)
     if (!primaryError) {
-      if (authCheck.auth.type === 'api_key') {
-        await logApiAudit({
-          keyId: authCheck.auth.key.id,
-          keyName: authCheck.auth.key.name,
-          action: 'feedback:delete',
-          entityType: 'feedback',
-          entityId: id,
-          ip: clientIp,
-          status: 'success',
-        })
-      }
       return NextResponse.json({ success: true })
     }
 
     // Fallback: delete from compliance_suggestions
     await supabaseAdmin.from('compliance_suggestions').delete().eq('id', id)
-
-    if (authCheck.auth.type === 'api_key') {
-      await logApiAudit({
-        keyId: authCheck.auth.key.id,
-        keyName: authCheck.auth.key.name,
-        action: 'feedback:delete',
-        entityType: 'feedback',
-        entityId: id,
-        ip: clientIp,
-        status: 'success',
-      })
-    }
 
     return NextResponse.json({ success: true })
   } catch (err: any) {

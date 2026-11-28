@@ -428,7 +428,10 @@ export async function listNewsletterPdfs(): Promise<{ data: NewsletterPdfRecord[
  */
 export async function getNewsletterPdfBySlug(slug: string): Promise<{ data: NewsletterPdfRecord | null; error: string | null }> {
   try {
-    const cleanSlug = slug.replace(/\.pdf$/i, '').replace(/\.html?$/i, '').trim()
+    const cleanSlug = slug.replace(/\.pdf$/i, '').replace(/\.html?$/i, '').replace(/[^a-zA-Z0-9._-]/g, '').trim()
+    if (!cleanSlug) {
+      return { data: null, error: 'Invalid slug' }
+    }
 
     // 1. Check primary DB
     let { data, error } = await supabaseAdmin

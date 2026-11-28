@@ -2,7 +2,7 @@
 import { sendBatchEmails, parseSender, getActiveEmailProvider } from '@/lib/email-provider'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { generateUnsubscribeToken, BASE_URL } from '@/lib/utils'
-import sanitizeHtml from 'sanitize-html'
+import { escapeHtml, sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export function markdownToHtml(markdown: string): string {
     let html = markdown
@@ -31,6 +31,8 @@ export function buildEmailHtml({ subject, previewText, bodyHtml, unsubscribeUrl 
     unsubscribeUrl: string
 }): string {
     const SITE_URL = BASE_URL || 'https://www.corplawupdates.in'
+    const safeSubject = escapeHtml(subject)
+    const safePreview = escapeHtml(previewText)
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -38,10 +40,10 @@ export function buildEmailHtml({ subject, previewText, bodyHtml, unsubscribeUrl 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>${subject}</title>
+  <title>${safeSubject}</title>
 </head>
 <body style="margin:0;padding:0;background:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
-  ${previewText ? `<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F1F5F9;opacity:0;">${previewText}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>` : ''}
+  ${safePreview ? `<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F1F5F9;opacity:0;">${safePreview}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>` : ''}
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F5F9;padding:24px 0;border-collapse:collapse;">
     <tr>
       <td align="center">
@@ -75,30 +77,14 @@ export function buildEmailHtml({ subject, previewText, bodyHtml, unsubscribeUrl 
           <!-- Subject Heading -->
           <tr>
             <td style="padding:28px 32px 0;">
-              <h2 style="color:#0F172A;font-size:22px;font-weight:800;font-family:Georgia,serif;margin:0 0 16px;line-height:1.35;">${subject}</h2>
+              <h2 style="color:#0F172A;font-size:22px;font-weight:800;font-family:Georgia,serif;margin:0 0 16px;line-height:1.35;">${safeSubject}</h2>
               <div style="height:1px;background:#E2E8F0;font-size:0;line-height:0;margin:0 0 20px;"></div>
             </td>
           </tr>
           <!-- Body -->
           <tr>
             <td style="padding:0 32px 28px;color:#334155;font-size:15px;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-              ${sanitizeHtml(bodyHtml, {
-                allowedTags: ['p','br','strong','em','b','i','u','s','h1','h2','h3','h4','h5','h6','ul','ol','li','a','table','thead','tbody','tr','th','td','hr','blockquote','code','pre','div','span','img'],
-                allowedAttributes: {
-                  'a': ['href', 'style', 'target', 'class'],
-                  'img': ['src', 'alt', 'width', 'height', 'style', 'class'],
-                  'table': ['style', 'width', 'border', 'class', 'cellpadding', 'cellspacing'],
-                  'td': ['style', 'width', 'class', 'colspan', 'rowspan'],
-                  'th': ['style', 'width', 'class', 'colspan', 'rowspan'],
-                  '*': ['style', 'class', 'id'],
-                },
-                allowedStyles: {
-                  '*': {
-                    '.*': [/^\s*[\s\S]+$/]
-                  }
-                },
-                allowedSchemes: ['http', 'https', 'mailto', 'data'],
-              })}
+              ${sanitizeNewsletterHtml(bodyHtml)}
             </td>
           </tr>
           <!-- Refined Footer -->
@@ -238,6 +224,8 @@ export function buildNewsletterTemplateHtml({
     deadlinesThisWeek?: any[] | null
 }): string {
     const SITE_URL = BASE_URL || 'https://www.corplawupdates.in'
+    const safeSubject = escapeHtml(subject)
+    const safePreview = escapeHtml(previewText)
 
     // Formatted Edition Date
     const now = new Date()
@@ -641,13 +629,13 @@ export function buildNewsletterTemplateHtml({
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>${subject}</title>
+  <title>${safeSubject}</title>
 </head>
 <body style="margin:0;padding:0;background:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
 
   <!-- Preheader ghost snippet for inbox teaser -->
   <div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F1F5F9;opacity:0;">
-    ${previewText || "Curated weekly intelligence across MCA, SEBI, RBI, NCLT, and IBC for corporate practitioners."}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+    ${safePreview || "Curated weekly intelligence across MCA, SEBI, RBI, NCLT, and IBC for corporate practitioners."}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
   </div>
 
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F5F9;padding:24px 0;border-collapse:collapse;">
@@ -1261,34 +1249,7 @@ export async function sendNewsletterEmails({
             rawHtml = markdownToHtml(emailBody)
         }
 
-        bodyHtml = sanitizeHtml(rawHtml, {
-            allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h1', 'h2', 'h3', 'span', 'div', 'p', 'br', 'hr', 'a', 'b', 'i', 'strong', 'em', 'u', 'table', 'thead', 'tbody', 'tr', 'th', 'td']),
-            allowedAttributes: {
-                '*': ['style', 'class', 'id'],
-                'a': ['href', 'target', 'rel'],
-                'img': ['src', 'alt', 'width', 'height']
-            },
-            allowedStyles: {
-                '*': {
-                    'color': [/^.*$/],
-                    'text-align': [/^.*$/],
-                    'background-color': [/^.*$/],
-                    'font-size': [/^.*$/],
-                    'font-family': [/^.*$/],
-                    'font-weight': [/^.*$/],
-                    'padding': [/^.*$/],
-                    'margin': [/^.*$/],
-                    'border': [/^.*$/],
-                    'border-radius': [/^.*$/],
-                    'line-height': [/^.*$/],
-                    'text-decoration': [/^.*$/],
-                    'max-width': [/^.*$/],
-                    'width': [/^.*$/],
-                    'height': [/^.*$/],
-                    'display': [/^.*$/]
-                }
-            }
-        })
+        bodyHtml = sanitizeNewsletterHtml(rawHtml)
     }
 
     // Dynamic fetch subscribers based on confirmed field (fallback to is_active if column does not exist)

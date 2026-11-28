@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminOrKey } from '@/lib/api-key-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { sanitizeCsvCell, sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +33,7 @@ export function formatPartnerInterest(item: any) {
 }
 
 export async function GET(request: NextRequest) {
-    const authCheck = await verifyAdminOrKey(request, 'partner-interests:read')
+    const authCheck = await verifyAdminOrKey(request, 'partner-interests:read', { allowedRoles: ['admin'] })
     if (!authCheck.success) {
         return authCheck.response
     }
@@ -57,13 +58,22 @@ export async function GET(request: NextRequest) {
             let csvString = 'id,firm_or_individual_name,qualification,experience_years,services,partnership_types,product_description,website,contact_preference,contact_value,status,created_at,message,additional_notes\n'
             if (allPartners) {
                 allPartners.forEach((item) => {
-                    const servicesStr = `"${(item.services || []).join('; ')}"`
-                    const typesStr = `"${(item.partnership_types || []).join('; ')}"`
-                    const nameEscaped = `"${(item.firm_or_individual_name || '').replace(/"/g, '""')}"`
-                    const productEscaped = `"${(item.product_description || '').replace(/"/g, '""')}"`
-                    const messageEscaped = `"${(item.message || '').replace(/"/g, '""')}"`
-                    const notesEscaped = `"${(item.additional_notes || '').replace(/"/g, '""')}"`
-                    csvString += `${item.id},${nameEscaped},${item.qualification || ''},${item.experience_years || ''},${servicesStr},${typesStr},${productEscaped},${item.website || ''},${item.contact_preference || ''},${item.contact_value || ''},${item.status || ''},${item.created_at || ''},${messageEscaped},${notesEscaped}\n`
+                    csvString += [
+                        sanitizeCsvCell(item.id),
+                        sanitizeCsvCell(item.firm_or_individual_name),
+                        sanitizeCsvCell(item.qualification),
+                        sanitizeCsvCell(item.experience_years),
+                        sanitizeCsvCell((item.services || []).join('; ')),
+                        sanitizeCsvCell((item.partnership_types || []).join('; ')),
+                        sanitizeCsvCell(item.product_description),
+                        sanitizeCsvCell(item.website),
+                        sanitizeCsvCell(item.contact_preference),
+                        sanitizeCsvCell(item.contact_value),
+                        sanitizeCsvCell(item.status),
+                        sanitizeCsvCell(item.created_at),
+                        sanitizeCsvCell(item.message),
+                        sanitizeCsvCell(item.additional_notes),
+                    ].join(',') + '\n'
                 })
             }
 
@@ -108,7 +118,10 @@ export async function GET(request: NextRequest) {
         }
 
         if (partnershipType !== 'all') {
-            query = query.or(`partnership_types.cs.{${partnershipType}},additional_notes.ilike.%${partnershipType}%`)
+            const safePartnership = sanitizePostgrestFilter(partnershipType)
+            if (safePartnership) {
+                query = query.or(`partnership_types.cs.{${safePartnership}},additional_notes.ilike.%${safePartnership}%`)
+            }
         }
 
         if (since) {
@@ -119,7 +132,10 @@ export async function GET(request: NextRequest) {
         }
 
         if (search) {
-            query = query.or(`firm_or_individual_name.ilike.%${search}%,contact_value.ilike.%${search}%,qualification.ilike.%${search}%,additional_notes.ilike.%${search}%`)
+            const safeSearch = sanitizePostgrestFilter(search)
+            if (safeSearch) {
+                query = query.or(`firm_or_individual_name.ilike.%${safeSearch}%,contact_value.ilike.%${safeSearch}%,qualification.ilike.%${safeSearch}%,additional_notes.ilike.%${safeSearch}%`)
+            }
         }
 
         const from = (page - 1) * limit

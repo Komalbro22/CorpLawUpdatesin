@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminSession } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { detectImageMagicBytes } from '@/lib/security-utils'
 
 export async function POST(request: NextRequest) {
     if (!await verifyAdminSession()) {
@@ -27,16 +28,20 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Invalid file type' }, { status: 400 })
         }
 
-        const ext = file.name.split('.').pop()
-        const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
-
         const arrayBuffer = await file.arrayBuffer()
-        const uint8Array = new Uint8Array(arrayBuffer)
+        const buffer = Buffer.from(arrayBuffer)
+
+        const detected = detectImageMagicBytes(buffer)
+        if (!detected) {
+            return NextResponse.json({ error: 'Invalid image content' }, { status: 400 })
+        }
+
+        const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${detected.ext}`
 
         const { error } = await supabaseAdmin.storage
             .from('article-images')
-            .upload(filename, uint8Array, {
-                contentType: file.type,
+            .upload(filename, buffer, {
+                contentType: detected.mime,
                 upsert: false
             })
 

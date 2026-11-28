@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 import type { AdminRole } from './utils'
 
@@ -46,8 +47,12 @@ export async function getAdminSession(): Promise<AdminSessionData | null> {
         if (!payload.exp || Date.now() > payload.exp) {
             return null
         }
+        // Fail closed on unrecognized or missing role claims
+        if (payload.role !== 'admin' && payload.role !== 'editor') {
+            return null
+        }
         return {
-            role: (payload.role === 'editor' ? 'editor' : 'admin') as AdminRole,
+            role: payload.role as AdminRole,
             exp: payload.exp
         }
     } catch {
@@ -70,5 +75,32 @@ export async function verifyAdminRole(allowedRoles: AdminRole[] = ['admin']): Pr
     const session = await getAdminSession()
     if (!session) return false
     return allowedRoles.includes(session.role)
+}
+
+/**
+ * Enforces Super Admin ('admin') session on session-only admin routes.
+ * Distinguishes 401 Unauthorized from 403 Forbidden.
+ */
+export async function requireSuperAdmin(): Promise<
+    | { ok: true; session: AdminSessionData }
+    | { ok: false; response: NextResponse }
+> {
+    const session = await getAdminSession()
+    if (!session) {
+        return {
+            ok: false,
+            response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+        }
+    }
+    if (session.role !== 'admin') {
+        return {
+            ok: false,
+            response: NextResponse.json(
+                { error: 'Forbidden: Super Admin access required' },
+                { status: 403 }
+            ),
+        }
+    }
+    return { ok: true, session }
 }
 

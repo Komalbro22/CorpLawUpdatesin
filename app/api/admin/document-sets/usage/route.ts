@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminOrKey } from '@/lib/api-key-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { sanitizeCsvCell } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,7 +32,13 @@ export async function GET(req: NextRequest) {
     if (format === 'csv') {
       let csv = 'Set Slug,Document Slug,Event Type,Date,Count\n'
       for (const r of rows) {
-        csv += `"${r.set_slug}","${r.document_slug}","${r.event_type}","${r.event_date}",${r.count}\n`
+        csv += [
+          sanitizeCsvCell(r.set_slug),
+          sanitizeCsvCell(r.document_slug),
+          sanitizeCsvCell(r.event_type),
+          sanitizeCsvCell(r.event_date),
+          sanitizeCsvCell(r.count),
+        ].join(',') + '\n'
       }
       return new NextResponse(csv, {
         headers: {

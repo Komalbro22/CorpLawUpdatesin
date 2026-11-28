@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { supabaseDocumentsAdmin } from '@/lib/supabase-documents-server';
-import { verifyAdminSession } from '@/lib/admin-auth';
+import { requireSuperAdmin } from '@/lib/admin-auth';
 
 const docDb = supabaseDocumentsAdmin || supabaseAdmin;
 
@@ -9,9 +9,8 @@ type PlacementDSL = { action: string; anchor: string; anchor_type: string; fallb
 
 export async function POST(request: Request) {
   try {
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
     const { queueItemId, proposed_intent, ai_clause_draft, variables_schema } = await request.json();
 
     // Fetch the queue item

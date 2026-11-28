@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminSession } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { detectImageMagicBytes } from '@/lib/security-utils'
 
 export async function POST(request: NextRequest) {
     if (!await verifyAdminSession()) {
@@ -30,20 +31,26 @@ export async function POST(request: NextRequest) {
         const bytes = await file.arrayBuffer()
         const buffer = Buffer.from(bytes)
 
-        const timestamp = Date.now().toString()
-        const cleanName = file.name
-          .toLowerCase()
-          .replace(/[^a-z0-9.]/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^-|-$/g, '')
+        const detected = detectImageMagicBytes(buffer)
+        if (!detected) {
+            return NextResponse.json({ error: 'Invalid image content. Magic bytes must match JPEG, PNG, WebP, or GIF.' }, { status: 400 })
+        }
 
-        const fileName = `${timestamp}-${cleanName}`
+        const timestamp = Date.now().toString()
+        const baseName = file.name
+          .replace(/\.[^.]+$/, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '') || 'image'
+
+        const fileName = `${timestamp}-${baseName}.${detected.ext}`
 
         const { data, error } = await supabaseAdmin
             .storage
             .from('article-images')
             .upload(fileName, buffer, {
-                contentType: file.type,
+                contentType: detected.mime,
                 upsert: true
             })
 

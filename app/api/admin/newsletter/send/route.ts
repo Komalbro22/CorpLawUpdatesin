@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendEmail, parseSender } from '@/lib/email-provider'
 import { buildEmailHtml, markdownToHtml, sendNewsletterEmails, buildNewsletterTemplateHtml } from '@/lib/newsletter'
@@ -23,10 +23,10 @@ export async function POST(request: Request) {
     try {
         console.log('=== NEWSLETTER SEND START ===')
 
-        // 1. Authenticate admin
-        const isValid = await verifyAdminSession()
-        if (!isValid) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        // 1. Authenticate super admin
+        const auth = await requireSuperAdmin()
+        if (!auth.ok) {
+            return auth.response
         }
 
         // 2. Parse request payload

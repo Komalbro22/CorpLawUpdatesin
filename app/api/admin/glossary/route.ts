@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { slugify } from '@/lib/utils'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
 import { evaluateGlossaryIndexQuality } from '@/lib/content-quality'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +27,10 @@ export async function GET(request: NextRequest) {
       .select('id, term, slug, definition, category, keywords, synonyms, is_verified, related_terms, extended_note, faqs, created_at', { count: 'exact' })
 
     if (search) {
-      query = query.or(`term.ilike.%${search}%,definition.ilike.%${search}%`)
+      const safeSearch = sanitizePostgrestFilter(search)
+      if (safeSearch) {
+        query = query.or(`term.ilike.%${safeSearch}%,definition.ilike.%${safeSearch}%`)
+      }
     }
     if (category) {
       query = query.ilike('category', category)

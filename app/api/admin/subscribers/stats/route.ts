@@ -5,7 +5,7 @@ import { verifyAdminOrKey } from '@/lib/api-key-auth'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'subscribers:read')
+  const authCheck = await verifyAdminOrKey(request, 'subscribers:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }

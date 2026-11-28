@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 
 export async function GET() {
 
       try {
-        if (!await verifyAdminSession()) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-      }
+        const auth = await requireSuperAdmin()
+        if (!auth.ok) return auth.response
 
       const { data: history } = await supabaseAdmin
         .from('repo_rate_history')
@@ -41,9 +40,8 @@ export async function GET() {
 export async function POST(request: Request) {
 
       try {
-        if (!await verifyAdminSession()) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-      }
+        const auth = await requireSuperAdmin()
+        if (!auth.ok) return auth.response
 
       const body = await request.json()
       const { action } = body

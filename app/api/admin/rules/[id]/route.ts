@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { supabaseDocumentsAdmin } from '@/lib/supabase-documents-server';
 import { getEmbedding } from '@/lib/gemini';
-import { verifyAdminSession } from '@/lib/admin-auth';
+import { requireSuperAdmin } from '@/lib/admin-auth';
 
 const docDb = supabaseDocumentsAdmin || supabaseAdmin;
 
@@ -11,9 +11,8 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
 
     const { id: rule_id } = await params;
     const body = await request.json();
@@ -139,9 +138,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
 
     const { id: rule_id } = await params;
 

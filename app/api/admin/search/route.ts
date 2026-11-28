@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import { verifyAdminSession } from '@/lib/admin-auth'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -93,7 +94,7 @@ export async function GET(request: Request) {
 
     // Fallback if migration is not run / column doesn't exist yet
     if (error || !articles) {
-      const escapedQ = q.replace(/[%_\\]/g, '\\$&')
+      const escapedQ = sanitizePostgrestFilter(q).replace(/[%_\\]/g, '\\$&')
       let fallbackQuery = supabase
         .from('updates')
         .select(
@@ -151,7 +152,7 @@ export async function GET(request: Request) {
 
     // Fallback if migration is not run / column doesn't exist yet
     if (calError || !calEntries) {
-      const escapedQ = q.replace(/[%_\\]/g, '\\$&')
+      const escapedQ = sanitizePostgrestFilter(q).replace(/[%_\\]/g, '\\$&')
       let fallbackCalQuery = supabase
         .from('compliance_entries')
         .select(
@@ -198,7 +199,7 @@ export async function GET(request: Request) {
 
     // Fallback if migration is not run / column doesn't exist yet
     if (glossError || !glossary) {
-      const escapedQ = q.replace(/[%_\\]/g, '\\$&')
+      const escapedQ = sanitizePostgrestFilter(q).replace(/[%_\\]/g, '\\$&')
       let fallbackGlossQuery = supabase
         .from('glossary')
         .select('id, term, slug, definition, category')

@@ -3,15 +3,14 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { supabaseDocumentsAdmin } from '@/lib/supabase-documents-server';
 import { getEmbedding } from '@/lib/gemini';
-import { verifyAdminSession } from '@/lib/admin-auth';
+import { requireSuperAdmin } from '@/lib/admin-auth';
 
 const docDb = supabaseDocumentsAdmin || supabaseAdmin;
 
 // ─── GET — fetch all rules with intent + clause details ───────────────────────
 export async function GET() {
-  if (!await verifyAdminSession()) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const auth = await requireSuperAdmin();
+  if (!auth.ok) return auth.response;
   const { data, error } = await docDb
     .from('rules')
     .select(`
@@ -36,9 +35,8 @@ export async function GET() {
 // ─── POST — create a new intent + aliases + clause + rule ─────────────────────
 export async function POST(request: Request) {
   try {
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
     const body = await request.json();
     const {
       intent_name,

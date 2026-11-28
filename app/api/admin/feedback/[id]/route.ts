@@ -18,7 +18,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'feedback:read')
+  const authCheck = await verifyAdminOrKey(request, 'feedback:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -61,7 +61,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'feedback:write')
+  const authCheck = await verifyAdminOrKey(request, 'feedback:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }

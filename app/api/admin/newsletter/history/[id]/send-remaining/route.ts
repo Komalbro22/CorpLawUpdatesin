@@ -4,9 +4,10 @@ import { verifyAdminOrKey } from '@/lib/api-key-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendBatchEmails, getActiveEmailProvider, parseSender } from '@/lib/email-provider'
 import { generateUnsubscribeToken, BASE_URL } from '@/lib/utils'
+import { sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-    const authCheck = await verifyAdminOrKey(request, 'newsletter:send')
+    const authCheck = await verifyAdminOrKey(request, 'newsletter:send', { allowedRoles: ['admin'] })
     if (!authCheck.success) {
         return authCheck.response
     }
@@ -101,8 +102,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             const token = generateUnsubscribeToken(sub.email)
             const unsubUrl = `${BASE_URL}/api/unsubscribe?email=${encodeURIComponent(sub.email)}&token=${token}`
             
-            // Personalize unsubscribe link in the rendered HTML snapshot
-            let recipientHtml = campaign.rendered_html || ''
+            // Personalize unsubscribe link in the sanitized rendered HTML snapshot
+            let recipientHtml = sanitizeNewsletterHtml(campaign.rendered_html || '')
             if (recipientHtml.includes('/api/unsubscribe')) {
                 recipientHtml = recipientHtml.replace(/https?:\/\/[^"'\s]+\/api\/unsubscribe\?[^"'\s]+/g, unsubUrl)
             } else if (recipientHtml.includes('Unsubscribe</a>')) {

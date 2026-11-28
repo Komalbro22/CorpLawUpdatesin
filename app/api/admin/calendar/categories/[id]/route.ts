@@ -3,6 +3,7 @@ import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { computeFieldDiff } from '@/lib/compliance-calendar'
 import { revalidateComplianceMutation } from '@/lib/content-revalidation'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,12 +20,16 @@ export async function GET(
   }
 
   const { id } = await params
+  const safeId = sanitizePostgrestFilter(id)
+  if (!safeId) {
+    return NextResponse.json({ error: 'Invalid category identifier' }, { status: 400 })
+  }
 
   try {
     const { data: category, error } = await supabaseAdmin
       .from('compliance_categories')
       .select('*')
-      .or(`id.eq.${id},slug.eq.${id}`)
+      .or(`id.eq.${safeId},slug.eq.${safeId}`)
       .single()
 
     if (error || !category) {
@@ -66,6 +71,10 @@ export async function PATCH(
   }
 
   const { id } = await params
+  const safeId = sanitizePostgrestFilter(id)
+  if (!safeId) {
+    return NextResponse.json({ error: 'Invalid category identifier' }, { status: 400 })
+  }
   const clientIp = getClientIp(request)
   const keyName = authCheck.auth.type === 'api_key' ? authCheck.auth.key.name : 'admin-session'
   const keyId = authCheck.auth.type === 'api_key' ? authCheck.auth.key.id : null
@@ -75,7 +84,7 @@ export async function PATCH(
     const { data: existing, error: fetchErr } = await supabaseAdmin
       .from('compliance_categories')
       .select('*')
-      .or(`id.eq.${id},slug.eq.${id}`)
+      .or(`id.eq.${safeId},slug.eq.${safeId}`)
       .single()
 
     if (fetchErr || !existing) {
@@ -176,6 +185,10 @@ export async function DELETE(
   }
 
   const { id } = await params
+  const safeId = sanitizePostgrestFilter(id)
+  if (!safeId) {
+    return NextResponse.json({ error: 'Invalid category identifier' }, { status: 400 })
+  }
   const clientIp = getClientIp(request)
   const keyName = authCheck.auth.type === 'api_key' ? authCheck.auth.key.name : 'admin-session'
   const keyId = authCheck.auth.type === 'api_key' ? authCheck.auth.key.id : null
@@ -184,7 +197,7 @@ export async function DELETE(
     const { data: existing, error: fetchErr } = await supabaseAdmin
       .from('compliance_categories')
       .select('*')
-      .or(`id.eq.${id},slug.eq.${id}`)
+      .or(`id.eq.${safeId},slug.eq.${safeId}`)
       .single()
 
     if (fetchErr || !existing) {

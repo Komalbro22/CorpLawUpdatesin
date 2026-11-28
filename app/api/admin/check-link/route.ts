@@ -1,53 +1,39 @@
 import { NextResponse } from 'next/server'
 import { verifyAdminSession } from '@/lib/admin-auth'
+import { validateExternalUrlWithDns } from '@/lib/security-utils'
 
-function isSafeUrl(urlString: string): boolean {
-  try {
-    const parsed = new URL(urlString)
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return false
+async function safeFetchWithRedirects(
+  initialUrl: string,
+  method: 'HEAD' | 'GET',
+  maxRedirects = 3
+): Promise<Response> {
+  let currentUrl = initialUrl
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const check = await validateExternalUrlWithDns(currentUrl)
+    if (!check.ok) {
+      throw new Error(check.reason)
+    }
+    const res = await fetch(check.url.toString(), {
+      method,
+      redirect: 'manual',
+      headers: {
+        'User-Agent': 'CorpLawUpdates-LinkChecker/1.0',
+      },
+      signal: AbortSignal.timeout(5000),
+    })
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('location')
+      if (!location || hop === maxRedirects) {
+        return res
+      }
+      currentUrl = new URL(location, check.url).toString()
+      continue
     }
 
-    const hostname = parsed.hostname.toLowerCase()
-
-    // Block loopback, localhost, and special addresses
-    if (
-      hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      hostname === '[::1]' ||
-      hostname === '0.0.0.0'
-    ) {
-      return false
-    }
-
-    // Block private/internal domains
-    if (
-      hostname.endsWith('.local') ||
-      hostname.endsWith('.internal') ||
-      hostname.endsWith('.lan')
-    ) {
-      return false
-    }
-
-    // Block RFC 1918 Private IPv4 ranges and Link-Local/Metadata IPs
-    const ipv4Pattern = /^(10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+|192\.168\.\d+\.\d+|169\.254\.\d+\.\d+|127\.\d+\.\d+\.\d+|0\.\d+\.\d+\.\d+)$/
-    if (ipv4Pattern.test(hostname)) {
-      return false
-    }
-
-    // Block IPv6 link-local/private ranges
-    if (
-      hostname.startsWith('[fe80:') ||
-      hostname.startsWith('[fc00:') ||
-      hostname.startsWith('[fd00:')
-    ) {
-      return false
-    }
-
-    return true
-  } catch {
-    return false
+    return res
   }
+  throw new Error('Too many redirects')
 }
 
 export async function GET(request: Request) {
@@ -66,20 +52,15 @@ export async function GET(request: Request) {
     )
   }
 
-  if (!isSafeUrl(url)) {
+  const validation = await validateExternalUrlWithDns(url)
+  if (!validation.ok) {
     return NextResponse.json(
       { error: 'Invalid or unsafe URL' }, { status: 400 }
     )
   }
 
   try {
-    const res = await fetch(url, {
-      method: 'HEAD',
-      headers: {
-        'User-Agent': 'CorpLawUpdates-LinkChecker/1.0',
-      },
-      signal: AbortSignal.timeout(5000),
-    })
+    const res = await safeFetchWithRedirects(validation.url.toString(), 'HEAD')
 
     return NextResponse.json({
       ok: res.ok,
@@ -88,13 +69,7 @@ export async function GET(request: Request) {
   } catch {
     // Fallback to GET in case HEAD request is not allowed/supported
     try {
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'User-Agent': 'CorpLawUpdates-LinkChecker/1.0',
-        },
-        signal: AbortSignal.timeout(5000),
-      })
+      const res = await safeFetchWithRedirects(validation.url.toString(), 'GET')
       return NextResponse.json({
         ok: res.ok,
         status: res.status,

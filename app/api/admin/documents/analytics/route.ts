@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server'
 export const dynamic = 'force-dynamic'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { resolveGeoFromIp, GeoLocation } from '@/lib/geo-ip'
 
 export async function GET(request: Request) {
-  if (!await verifyAdminSession()) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSuperAdmin()
+  if (!auth.ok) return auth.response
 
   try {
     const { searchParams } = new URL(request.url)

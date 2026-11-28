@@ -2,13 +2,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendEmail, sendBatchEmails, parseSender } from '@/lib/email-provider'
 import { generateUnsubscribeToken, BASE_URL } from '@/lib/utils'
+import { sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export async function POST(request: NextRequest) {
-    if (!await verifyAdminSession()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const auth = await requireSuperAdmin()
+    if (!auth.ok) return auth.response
 
     const { email: fromEmail, name: fromName } = parseSender()
 
@@ -19,12 +21,14 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Subject and content are required' }, { status: 400 })
         }
 
-        const buildEmailHtml = (body: string, email: string) => {
+        const sanitizedContent = sanitizeNewsletterHtml(String(content).replace(/\n/g, '<br/>'))
+
+        const buildEmailHtml = (safeBody: string, email: string) => {
             const token = generateUnsubscribeToken(email)
             const unsubLink = `${BASE_URL}/api/unsubscribe?email=${encodeURIComponent(email)}&token=${token}`
             return `
                 <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-                    ${body.replace(/\n/g, '<br/>')}
+                    ${safeBody}
                     <hr style="margin-top: 30px; border-color: #eee; border-style: solid;" />
                     <p style="font-size: 12px; color: #888; text-align: center;">
                         You received this because you subscribed to CorpLawUpdates.in.<br/>
@@ -40,7 +44,7 @@ export async function POST(request: NextRequest) {
                 fromName,
                 to: testEmail,
                 subject: `[TEST] ${subject}`,
-                html: buildEmailHtml(content, testEmail)
+                html: buildEmailHtml(sanitizedContent, testEmail)
             })
 
             if (!testRes.success) {
@@ -78,7 +82,7 @@ export async function POST(request: NextRequest) {
         const emailItems = allSubscribers.map(sub => ({
             to: sub.email,
             subject,
-            html: buildEmailHtml(content, sub.email)
+            html: buildEmailHtml(sanitizedContent, sub.email)
         }))
 
         const batchResult = await sendBatchEmails({

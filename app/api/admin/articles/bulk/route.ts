@@ -228,6 +228,10 @@ export async function POST(request: NextRequest) {
         : false
       const isIndexable = isPublished && isPastOrPresent && !quality.noindex
 
+      const canPublish =
+        authCheck.auth.type === 'session' ||
+        authCheck.auth.key.scopes.includes('articles:publish')
+
       const payload = {
         title,
         slug,
@@ -241,7 +245,7 @@ export async function POST(request: NextRequest) {
         seo_title: articleData.seo_title || null,
         seo_description: articleData.seo_description || null,
         featured_image_url: articleData.featured_image_url || extractFirstImage(articleData.content || '') || null,
-        published_at: articleData.published_at || null,
+        published_at: canPublish ? (articleData.published_at || null) : null,
         is_featured: articleData.is_featured || false,
         is_sponsored: articleData.is_sponsored || false,
         sponsor_name: articleData.is_sponsored ? articleData.sponsor_name?.trim() || null : null,
@@ -304,9 +308,13 @@ export async function POST(request: NextRequest) {
 
       if (existing) {
         if (onConflict === 'update') {
+          const updatePayload: Record<string, any> = { ...prep.insertPayload, updated_at: new Date().toISOString() }
+          if (authCheck.auth.type === 'api_key' && !authCheck.auth.key.scopes.includes('articles:publish')) {
+            delete updatePayload.published_at
+          }
           toUpdate.push({
             id: existing.id,
-            payload: { ...prep.insertPayload, updated_at: new Date().toISOString() },
+            payload: updatePayload,
             index: prep.index,
           })
           pendingIndexResults.set(prep.index, {

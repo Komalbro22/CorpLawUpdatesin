@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
 import { listNewsletterPdfs, uploadNewsletterPdf } from '@/lib/newsletter-pdfs'
 import { revalidateNewsletterMutation } from '@/lib/content-revalidation'
+import { isPdfBuffer } from '@/lib/security-utils'
+import { sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,7 +76,7 @@ export async function POST(request: NextRequest) {
     // 2. Validate MIME Type & Extension (PDF only)
     const isPdfMime = file.type === 'application/pdf'
     const isPdfExt = file.name.toLowerCase().endsWith('.pdf')
-    if (!isPdfMime && !isPdfExt) {
+    if (!isPdfMime || !isPdfExt) {
       return NextResponse.json(
         { error: { code: 'INVALID_FILE_TYPE', message: 'Only PDF documents (application/pdf) are allowed.' } },
         { status: 400 }
@@ -85,6 +87,14 @@ export async function POST(request: NextRequest) {
     if (file.size > MAX_PDF_SIZE_BYTES) {
       return NextResponse.json(
         { error: { code: 'FILE_TOO_LARGE', message: `File size exceeds the 10 MB limit (provided: ${(file.size / (1024 * 1024)).toFixed(2)} MB).` } },
+        { status: 400 }
+      )
+    }
+
+    const pdfCheckBuffer = Buffer.from(await file.slice(0, 16).arrayBuffer())
+    if (!isPdfBuffer(pdfCheckBuffer)) {
+      return NextResponse.json(
+        { error: { code: 'INVALID_FILE_TYPE', message: 'Uploaded file is not a valid PDF (%PDF- header missing).' } },
         { status: 400 }
       )
     }
@@ -108,8 +118,9 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      const htmlArrayBuffer = await htmlFile.arrayBuffer()
-      htmlBuffer = Buffer.from(htmlArrayBuffer)
+      const rawHtmlStr = await htmlFile.text()
+      const safeHtmlStr = sanitizeNewsletterHtml(rawHtmlStr)
+      htmlBuffer = Buffer.from(safeHtmlStr, 'utf-8')
     }
 
     // 5. Validate Metadata Fields

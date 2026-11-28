@@ -3,19 +3,21 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendEmail, parseSender } from '@/lib/email-provider'
 import { generateUnsubscribeToken, BASE_URL } from '@/lib/utils'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export const dynamic = 'force-dynamic'
 
 function buildEmailHtml(body: string, email: string): string {
   const token = generateUnsubscribeToken(email)
   const unsubLink = `${BASE_URL}/api/unsubscribe?email=${encodeURIComponent(email)}&token=${token}`
+  const safeBody = sanitizeNewsletterHtml(body.includes('<') ? body : body.replace(/\n/g, '<br/>'))
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
       <div style="padding: 10px 16px; background-color: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; font-size: 12px; color: #92400e; margin-bottom: 20px;">
         ⚠️ This is a TEST dispatch of CorpLawUpdates Newsletter.
       </div>
       <div>
-        ${body.includes('<') ? body : body.replace(/\n/g, '<br/>')}
+        ${safeBody}
       </div>
       <hr style="margin-top: 32px; border: 0; border-top: 1px solid #e2e8f0;" />
       <p style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 16px;">
@@ -30,7 +32,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authCheck = await verifyAdminOrKey(request, 'newsletter:write')
+  const authCheck = await verifyAdminOrKey(request, 'newsletter:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { sanitizeNewsletterHtml } from '@/lib/sanitize'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ function formatCampaign(c: any) {
  * List newsletter campaigns with pagination and status
  */
 export async function GET(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'newsletter:read')
+  const authCheck = await verifyAdminOrKey(request, 'newsletter:read', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest) {
  * Create a new campaign draft
  */
 export async function POST(request: NextRequest) {
-  const authCheck = await verifyAdminOrKey(request, 'newsletter:write')
+  const authCheck = await verifyAdminOrKey(request, 'newsletter:write', { allowedRoles: ['admin'] })
   if (!authCheck.success) {
     return authCheck.response
   }
@@ -100,11 +101,13 @@ export async function POST(request: NextRequest) {
 
     const preview = (preview_text || previewText || null)
 
+    const safeHtml = sanitizeNewsletterHtml(rawHtml.trim())
+
     const insertData: Record<string, any> = {
       subject: subject.trim(),
       preview_text: typeof preview === 'string' && preview.trim() ? preview.trim() : null,
-      content: rawHtml.trim(),
-      rendered_html: rawHtml.trim(),
+      content: safeHtml,
+      rendered_html: safeHtml,
       content_type: 'html',
       is_test: Boolean(is_test),
       status: 'draft',

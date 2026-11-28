@@ -5,6 +5,18 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { invalidateCache } from '@/lib/redis-cache'
 import { revalidateComplianceMutation } from '@/lib/content-revalidation'
 
+const ALLOWED_SUGGESTION_FIELDS = new Set([
+  'form_name',
+  'compliance_title',
+  'due_date',
+  'applicable_to',
+  'penalty',
+  'regulation_reference',
+  'frequency',
+  'official_link',
+  'description',
+])
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -62,6 +74,13 @@ export async function PATCH(
           suggestion.error_field &&
           suggestion.suggested_correction
         ) {
+          if (!ALLOWED_SUGGESTION_FIELDS.has(suggestion.error_field)) {
+            return NextResponse.json(
+              { error: `Disallowed error_field "${suggestion.error_field}"` },
+              { status: 400 }
+            )
+          }
+
           const { data: currentEntry } = await supabaseAdmin
             .from('compliance_entries')
             .select('correction_count')

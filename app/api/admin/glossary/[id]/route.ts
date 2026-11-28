@@ -199,7 +199,21 @@ async function handleGlossaryUpdate(
     if (isDirty('category')) dbUpdates.category = (rawBody.category || 'MCA').trim().toUpperCase()
     if (isDirty('keywords')) dbUpdates.keywords = rawBody.keywords || []
     if (isDirty('synonyms')) dbUpdates.synonyms = rawBody.synonyms || []
-    if (isDirty('is_verified')) dbUpdates.is_verified = Boolean(rawBody.is_verified)
+    if (isDirty('is_verified')) {
+      const nextVerified = Boolean(rawBody.is_verified)
+      if (authCheck.auth.type === 'api_key' && oldTerm.is_verified && !nextVerified) {
+        return NextResponse.json(
+          {
+            error: {
+              code: 'FORBIDDEN',
+              message: 'API keys cannot unverify or unpublish a verified glossary term.',
+            },
+          },
+          { status: 403 }
+        )
+      }
+      dbUpdates.is_verified = nextVerified
+    }
     if (isDirty('related_terms')) dbUpdates.related_terms = rawBody.related_terms || []
     if (isDirty('faqs')) dbUpdates.faqs = rawBody.faqs || []
 

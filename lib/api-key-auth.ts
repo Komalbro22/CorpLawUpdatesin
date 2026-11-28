@@ -227,7 +227,7 @@ export async function logApiAudit(entry: {
 /**
  * Check if an IP address is currently locked out due to repeated invalid key attempts
  */
-async function checkIpLockout(ip: string): Promise<{ locked: boolean; retryAfter?: number }> {
+export async function checkIpLockout(ip: string): Promise<{ locked: boolean; retryAfter?: number }> {
   const now = Date.now()
 
   // 1. In-memory check
@@ -404,11 +404,13 @@ export async function storeIdempotentResponse(
  */
 export async function verifyAdminOrKey(
   request: NextRequest,
-  requiredScope: ApiKeyScope
+  requiredScope: ApiKeyScope,
+  options?: { allowedRoles?: AdminRole[] }
 ): Promise<
   | { success: true; auth: AuthContext }
   | { success: false; response: NextResponse }
 > {
+  const allowedRoles = options?.allowedRoles ?? ['admin', 'editor']
   const url = new URL(request.url)
   const clientIp = getClientIp(request)
 
@@ -431,6 +433,20 @@ export async function verifyAdminOrKey(
   // 1. Check Session Cookie (Human Admin Panel)
   const session = await getAdminSession()
   if (session) {
+    if (!allowedRoles.includes(session.role)) {
+      return {
+        success: false,
+        response: NextResponse.json(
+          {
+            error: {
+              code: 'FORBIDDEN',
+              message: 'Forbidden: Super Admin access required.',
+            },
+          },
+          { status: 403 }
+        ),
+      }
+    }
     return {
       success: true,
       auth: { type: 'session', role: session.role },
@@ -458,15 +474,6 @@ export async function verifyAdminOrKey(
             message: 'Authentication required. Provide a valid admin session cookie, Authorization: Bearer <key>, or x-api-key header.',
           },
         },
-        { status: 401 }
-      ),
-    }
-  }
-  if (!rawKey) {
-    return {
-      success: false,
-      response: NextResponse.json(
-        { error: { code: 'UNAUTHORIZED', message: 'Missing API key in Bearer authorization header.' } },
         { status: 401 }
       ),
     }

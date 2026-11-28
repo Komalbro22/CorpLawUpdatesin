@@ -1,6 +1,18 @@
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
+const ALLOWED_SUGGESTION_FIELDS = new Set([
+  'form_name',
+  'compliance_title',
+  'due_date',
+  'applicable_to',
+  'penalty',
+  'regulation_reference',
+  'frequency',
+  'official_link',
+  'description',
+])
+
 export async function POST(request: Request) {
   try {
     const body = await request.json()
@@ -27,6 +39,13 @@ export async function POST(request: Request) {
     if (!suggestion_type || !user_email) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      )
+    }
+
+    if (error_field && !ALLOWED_SUGGESTION_FIELDS.has(error_field)) {
+      return NextResponse.json(
+        { error: 'Invalid error_field' },
         { status: 400 }
       )
     }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminOrKey } from '@/lib/api-key-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { getSpokeDocument } from '@/lib/document-sets-data'
+import { isDocxZipBuffer, isPdfBuffer } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +21,20 @@ export async function POST(req: NextRequest) {
     if (!file || !spokeSlug) {
       return NextResponse.json(
         { error: 'Missing required fields: file and spoke_slug' },
+        { status: 400 }
+      )
+    }
+
+    if (!/^[a-z0-9-]+$/.test(spokeSlug)) {
+      return NextResponse.json(
+        { error: 'Invalid spoke_slug format.' },
+        { status: 400 }
+      )
+    }
+
+    if (!/^[a-zA-Z0-9._-]+$/.test(newVersion) || newVersion.includes('..')) {
+      return NextResponse.json(
+        { error: 'Invalid version format.' },
         { status: 400 }
       )
     }
@@ -63,6 +78,12 @@ export async function POST(req: NextRequest) {
 
     // 5. Store / save path
     const fileBuffer = Buffer.from(await file.arrayBuffer())
+    if ((ext === 'pdf' && !isPdfBuffer(fileBuffer)) || (ext === 'docx' && !isDocxZipBuffer(fileBuffer))) {
+      return NextResponse.json(
+        { error: `File content does not match expected .${ext} format.` },
+        { status: 400 }
+      )
+    }
     const filename = `${spokeSlug}-${newVersion}.${ext}`
 
     // Upload to Supabase Storage if bucket exists, or save reference

@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { requireSuperAdmin } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-server'
 
 
 export async function GET() {
-  if (!await verifyAdminSession()) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await requireSuperAdmin()
+  if (!auth.ok) return auth.response
 
   try {
     const [{ count, error: countErr }, { data: logs, error: logsErr }] = await Promise.all([

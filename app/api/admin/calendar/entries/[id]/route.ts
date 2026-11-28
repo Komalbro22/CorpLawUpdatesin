@@ -12,6 +12,7 @@ import {
 } from '@/lib/compliance-calendar'
 import { validateRecurrenceRule } from '@/lib/compliance-series-rules'
 import { revalidateComplianceMutation } from '@/lib/content-revalidation'
+import { sanitizePostgrestFilter } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -235,10 +236,11 @@ export async function PATCH(
     // Move category if category_id or category specified
     const targetCategory = canonical.category_id || canonical.category
     if (targetCategory) {
+      const safeCat = sanitizePostgrestFilter(String(targetCategory))
       const { data: cat } = await supabaseAdmin
         .from('compliance_categories')
         .select('id, slug')
-        .or(`id.eq.${targetCategory},slug.eq.${targetCategory}`)
+        .or(`id.eq.${safeCat},slug.eq.${safeCat}`)
         .limit(1)
         .single()
 

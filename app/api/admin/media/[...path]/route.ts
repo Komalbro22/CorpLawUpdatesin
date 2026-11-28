@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { isSafeStoragePath } from '@/lib/security-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,9 +20,9 @@ export async function DELETE(
     const { path: pathSegments } = await params
     const filePath = pathSegments.join('/')
 
-    if (!filePath) {
+    if (!filePath || !isSafeStoragePath(filePath)) {
       return NextResponse.json(
-        { error: { code: 'VALIDATION_ERROR', message: 'File path is required' } },
+        { error: { code: 'VALIDATION_ERROR', message: 'Valid file path is required' } },
         { status: 400 }
       )
     }
