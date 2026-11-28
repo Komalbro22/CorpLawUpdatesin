@@ -56,10 +56,14 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const nowIso = new Date().toISOString();
   const { data: rawData, error } = await supabase
     .from('updates')
     .select(SAFE_COLUMNS)
     .eq('slug', slug)
+    .not('published_at', 'is', null)
+    .lte('published_at', nowIso)
+    .eq('hide_from_listings', false)
     .single();
 
   if (error || !rawData) {

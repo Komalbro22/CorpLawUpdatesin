@@ -41,8 +41,13 @@ function segmentsForPath(pathname: string): BreadcrumbSegment[] {
     if (pathname === '/admin/compliance') return [base, { label: 'Compliance' }]
     if (pathname === '/admin/compliance/suggestions') return [base, { label: 'Compliance', href: '/admin/compliance' }, { label: 'Suggestions' }]
     if (pathname === '/admin/notifications') return [base, { label: 'Push Broadcast' }]
+    if (pathname === '/admin/feedback') return [base, { label: 'Reader Feedback' }]
+    if (pathname === '/admin/company-data') return [base, { label: 'Company Data' }]
+    if (pathname.startsWith('/admin/company-data/')) return [base, { label: 'Company Data', href: '/admin/company-data' }, { label: 'Record Details' }]
     if (pathname === '/admin/partner-interests') return [base, { label: 'Partner Interests' }]
     if (pathname === '/admin/settings') return [base, { label: 'Settings' }]
+    if (pathname === '/admin/settings/api-keys') return [base, { label: 'Settings', href: '/admin/settings' }, { label: 'API Keys' }]
+    if (pathname === '/admin/audit-log') return [base, { label: 'Audit Log' }]
     return [base]
 }
 
@@ -113,7 +118,7 @@ export default function TopBar() {
 
     // Scroll shadow on parent scrollable
     useEffect(() => {
-        const main = document.getElementById('admin-main-scroll')
+        const main = document.getElementById('main-content') || document.getElementById('admin-main-scroll')
         if (!main) return
         const onScroll = () => setScrolled(main.scrollTop > 4)
         main.addEventListener('scroll', onScroll, { passive: true })

@@ -13,6 +13,15 @@ export default function AdminSingleCompanyPage() {
   const [company, setCompany] = useState<any>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  const [editForm, setEditForm] = useState({
+    company_name: '',
+    company_status: '',
+    company_class: '',
+    registered_state: '',
+    authorised_capital: '',
+    paid_up_capital: '',
+  })
   const [isResyncing, setIsResyncing] = useState(false)
   const [msg, setMsg] = useState('')
 
@@ -20,16 +29,61 @@ export default function AdminSingleCompanyPage() {
     fetchCompany()
   }, [cin])
 
+  const syncFormFromCompany = (c: any) => {
+    if (!c) return
+    setEditForm({
+      company_name: c.company_name || '',
+      company_status: c.company_status || '',
+      company_class: c.company_class || '',
+      registered_state: c.registered_state || '',
+      authorised_capital: c.authorised_capital != null ? String(c.authorised_capital) : '',
+      paid_up_capital: c.paid_up_capital != null ? String(c.paid_up_capital) : '',
+    })
+  }
+
   const fetchCompany = async () => {
     setIsLoading(true)
     try {
-      const res = await fetch(`/api/company/${cin}`)
+      const res = await fetch(`/api/admin/company-data/${cin}`)
       const data = await res.json()
       setCompany(data.company || null)
+      syncFormFromCompany(data.company)
     } catch (e) {
       console.error(e)
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSaving(true)
+    setMsg('')
+    try {
+      const res = await fetch(`/api/admin/company-data/${cin}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          company_name: editForm.company_name.trim(),
+          company_status: editForm.company_status.trim(),
+          company_class: editForm.company_class.trim(),
+          registered_state: editForm.registered_state.trim(),
+          authorised_capital: editForm.authorised_capital ? Number(editForm.authorised_capital) : null,
+          paid_up_capital: editForm.paid_up_capital ? Number(editForm.paid_up_capital) : null,
+        })
+      })
+      const data = await res.json()
+      if (res.ok && data.company) {
+        setCompany((prev: any) => ({ ...prev, ...data.company }))
+        setIsEditing(false)
+        setMsg('Saved manual corrections (marked as Manually Overridden).')
+      } else {
+        setMsg('Save failed: ' + (data.error || `HTTP ${res.status}`))
+      }
+    } catch (e: any) {
+      setMsg('Save error: ' + e.message)
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -95,15 +149,63 @@ export default function AdminSingleCompanyPage() {
           <p className="text-xs font-mono text-slate-400 mt-1">CIN: {company.cin}</p>
         </div>
 
-        <button
-          onClick={handleForceResync}
-          disabled={isResyncing}
-          className="bg-navy hover:bg-slate-800 text-white dark:bg-amber-400 dark:hover:bg-amber-500 dark:text-navy px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all disabled:opacity-50"
-        >
-          {isResyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-          Force Re-sync from data.gov.in API
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsEditing(v => !v)}
+            className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all"
+          >
+            <Save className="w-4 h-4" />
+            {isEditing ? 'Cancel Edit' : 'Edit Record'}
+          </button>
+          <button
+            onClick={handleForceResync}
+            disabled={isResyncing}
+            className="bg-navy hover:bg-slate-800 text-white dark:bg-amber-400 dark:hover:bg-amber-500 dark:text-navy px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all disabled:opacity-50"
+          >
+            {isResyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+            Force Re-sync from data.gov.in API
+          </button>
+        </div>
       </div>
+
+      {isEditing && (
+        <form onSubmit={handleSaveEdit} className="bg-white border border-amber-300 rounded-2xl p-6 shadow-xs space-y-4">
+          <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Edit Company Record</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Company Name</label>
+              <input value={editForm.company_name} onChange={e => setEditForm(f => ({ ...f, company_name: e.target.value }))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" required />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Company Status</label>
+              <input value={editForm.company_status} onChange={e => setEditForm(f => ({ ...f, company_status: e.target.value }))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Company Class</label>
+              <input value={editForm.company_class} onChange={e => setEditForm(f => ({ ...f, company_class: e.target.value }))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Registered State</label>
+              <input value={editForm.registered_state} onChange={e => setEditForm(f => ({ ...f, registered_state: e.target.value }))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Authorised Capital (INR)</label>
+              <input type="number" value={editForm.authorised_capital} onChange={e => setEditForm(f => ({ ...f, authorised_capital: e.target.value }))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Paid-Up Capital (INR)</label>
+              <input type="number" value={editForm.paid_up_capital} onChange={e => setEditForm(f => ({ ...f, paid_up_capital: e.target.value }))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900" />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setIsEditing(false)} className="px-4 py-2 text-xs font-bold text-slate-600 border border-slate-300 rounded-xl">Cancel</button>
+            <button type="submit" disabled={isSaving} className="px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl disabled:opacity-50">
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      )}
 
       {msg && (
         <div className="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-200">

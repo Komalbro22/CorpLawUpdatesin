@@ -45,7 +45,7 @@ export async function PATCH(
         // New entry — insert into compliance_entries
         if (suggestion.suggestion_type === 'new_entry') {
           const entryData = body.override_data || {}
-          await supabaseAdmin
+          const { error: insertErr } = await supabaseAdmin
             .from('compliance_entries')
             .insert({
               regulator: entryData.regulator || suggestion.regulator,
@@ -65,6 +65,13 @@ export async function PATCH(
               is_verified: false,
               is_active: true,
             })
+
+          if (insertErr) {
+            return NextResponse.json(
+              { error: `Failed to create compliance entry: ${insertErr.message}` },
+              { status: 400 }
+            )
+          }
         }
 
         // Error report — update existing entry with correction and contributor credit
@@ -87,7 +94,7 @@ export async function PATCH(
             .eq('id', suggestion.compliance_entry_id)
             .single()
 
-          await supabaseAdmin
+          const { error: updateEntryErr } = await supabaseAdmin
             .from('compliance_entries')
             .update({
               [suggestion.error_field]: suggestion.suggested_correction,
@@ -98,10 +105,17 @@ export async function PATCH(
               updated_at: new Date().toISOString(),
             })
             .eq('id', suggestion.compliance_entry_id)
+
+          if (updateEntryErr) {
+            return NextResponse.json(
+              { error: `Failed to apply correction: ${updateEntryErr.message}` },
+              { status: 400 }
+            )
+          }
         }
 
         // Mark suggestion as live
-        await supabaseAdmin
+        const { error: markLiveErr } = await supabaseAdmin
           .from('compliance_suggestions')
           .update({
             status: 'live',
@@ -110,6 +124,10 @@ export async function PATCH(
             reviewed_by: 'admin',
           })
           .eq('id', (await params).id)
+
+        if (markLiveErr) {
+          return NextResponse.json({ error: markLiveErr.message }, { status: 500 })
+        }
 
         // Invalidate active calendar entries cache and revalidate pages
         await invalidateCache('compliance_entries:active')

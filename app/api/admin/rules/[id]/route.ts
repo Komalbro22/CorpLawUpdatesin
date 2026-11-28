@@ -69,12 +69,9 @@ export async function PUT(
       return NextResponse.json({ error: 'Failed to update intent: ' + intentError.message }, { status: 500 });
     }
 
-    // 3. Update aliases
-    // First, delete old aliases
-    await docDb.from('intent_aliases').delete().eq('intent_id', intent_id);
-
-    // Then insert new ones
-    if (aliases) {
+    // 3. Update aliases only when non-empty aliases are explicitly provided
+    if (typeof aliases === 'string' && aliases.trim().length > 0) {
+      await docDb.from('intent_aliases').delete().eq('intent_id', intent_id);
       const aliasList = aliases.split(',').map((a: string) => a.trim().toLowerCase()).filter(Boolean);
       for (const phrase of aliasList) {
         const normalized = phrase
@@ -122,6 +119,16 @@ export async function PUT(
 
     if (clauseError) {
       return NextResponse.json({ error: 'Failed to update clause: ' + clauseError.message }, { status: 500 });
+    }
+
+    // 6. Keep rules.document_type in sync with clause.document_type
+    const { error: ruleUpdateError } = await docDb
+      .from('rules')
+      .update({ document_type })
+      .eq('id', rule_id);
+
+    if (ruleUpdateError) {
+      return NextResponse.json({ error: 'Failed to update rule document_type: ' + ruleUpdateError.message }, { status: 500 });
     }
 
     return NextResponse.json({

@@ -57,6 +57,7 @@ export async function submitToGoogleIndexing(
         url: fullUrl,
         type: action,
       }),
+      signal: AbortSignal.timeout(4000),
     })
 
     const data = await response.json()
@@ -132,6 +133,7 @@ export async function pingGoogleWebSub(): Promise<boolean> {
         'hub.mode': 'publish',
         'hub.url': feedUrl,
       }),
+      signal: AbortSignal.timeout(4000),
     })
     const ok = res.ok || res.status === 204
     if (ok) {

@@ -20,13 +20,26 @@ export default function AdminROCFormsPage() {
   ) {
     setSaving(true)
     try {
-      await fetch('/api/admin/roc/forms', {
+      const sanitized = {
+        ...updates,
+        flat_late_fee: updates.flat_late_fee === '' ? null : Number(updates.flat_late_fee),
+        last_verified: updates.last_verified === '' ? null : updates.last_verified,
+        more_info_url: updates.more_info_url?.trim() || null,
+        notes: updates.notes?.trim() || null,
+      }
+      const res = await fetch('/api/admin/roc/forms', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, ...updates }),
+        body: JSON.stringify({ id, ...sanitized }),
       })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        const msg = typeof err?.error === 'string' ? err.error : (err?.error?.message || `Failed to save (${res.status})`)
+        alert(msg)
+        return
+      }
       setForms(prev => prev.map(f => 
-        f.id === id ? { ...f, ...updates } : f
+        f.id === id ? { ...f, ...sanitized } : f
       ))
       setEditingId(null)
     } finally {
@@ -50,13 +63,13 @@ export default function AdminROCFormsPage() {
           </h1>
           <p className="text-slate-500 text-sm">
             Update fees, dates and descriptions 
-            without code changes. Data stored in Supabase2.
+            without code changes. Data stored in Supabase.
           </p>
         </div>
         <div className="text-xs bg-green-100 
                         text-green-700 px-3 py-1.5 
                         rounded-full font-semibold">
-          {forms.length} forms in Supabase2
+          {forms.length} forms in Supabase
         </div>
       </div>
 

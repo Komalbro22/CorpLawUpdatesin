@@ -18,7 +18,8 @@ export default function AdminArticles() {
     const searchParams = useSearchParams()
     const { showToast } = useToast()
 
-    const initialPage = parseInt(searchParams.get('page') || '1', 10)
+    const rawPage = parseInt(searchParams.get('page') || '1', 10)
+    const initialPage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1
 
     const [search, setSearch] = useState('')
     const [debouncedSearch, setDebouncedSearch] = useState('')

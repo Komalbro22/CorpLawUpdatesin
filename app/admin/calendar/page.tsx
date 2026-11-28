@@ -185,9 +185,9 @@ export default function AdminComplianceCalendarPage() {
       case 'month_end_plus_days':
         return { template: 'month_end_plus_days', days: Number(ruleDays) }
       case 'period_end_plus_days':
-        return { template: 'period_end_plus_days', days: Number(ruleDays), period_type: rulePeriodType }
+        return { template: 'period_end_plus_days', days: Number(ruleDays), period: rulePeriodType }
       case 'day_after_period_end':
-        return { template: 'day_after_period_end', day: Number(ruleDay), period_type: rulePeriodType === 'half_year' ? 'quarter' : rulePeriodType }
+        return { template: 'day_after_period_end', day: Number(ruleDay), period: rulePeriodType === 'half_year' ? 'quarter' : rulePeriodType }
       case 'quarter_map':
         return { template: 'quarter_map', map: ruleQuarterMap }
       case 'fixed_annual':
@@ -438,10 +438,10 @@ export default function AdminComplianceCalendarPage() {
         setRuleDays(ruleObj.days ?? 30)
       } else if (ruleObj.template === 'period_end_plus_days') {
         setRuleDays(ruleObj.days ?? 21)
-        setRulePeriodType(ruleObj.period_type || 'quarter')
+        setRulePeriodType(ruleObj.period || ruleObj.period_type || 'quarter')
       } else if (ruleObj.template === 'day_after_period_end') {
         setRuleDay(ruleObj.day ?? 15)
-        setRulePeriodType(ruleObj.period_type || 'quarter')
+        setRulePeriodType(ruleObj.period || ruleObj.period_type || 'quarter')
       } else if (ruleObj.template === 'quarter_map' && ruleObj.map) {
         setRuleQuarterMap(ruleObj.map)
       } else if (ruleObj.template === 'fixed_annual') {
@@ -526,7 +526,6 @@ export default function AdminComplianceCalendarPage() {
         extension_ref: entryForm.extension_ref.trim() || null,
         extension_note: entryForm.extension_note.trim() || null,
         is_live: entryForm.is_live,
-        force: true, // User confirmed via modal
       }
 
       const res = await fetch(url, {
@@ -743,9 +742,9 @@ export default function AdminComplianceCalendarPage() {
       let payload: any = {}
       try {
         const parsed = JSON.parse(importText)
-        payload = { entries: Array.isArray(parsed) ? parsed : (parsed.entries || []), dry_run: false, force: true }
+        payload = { entries: Array.isArray(parsed) ? parsed : (parsed.entries || []), dry_run: false }
       } catch {
-        payload = { csv: importText, dry_run: false, force: true }
+        payload = { csv: importText, dry_run: false }
       }
 
       const res = await fetch('/api/admin/calendar/import', {

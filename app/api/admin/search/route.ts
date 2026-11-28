@@ -78,7 +78,7 @@ export async function GET(request: Request) {
       )
 
     if (category) {
-      query = query.eq('category', category)
+      query = query.ilike('category', category)
     }
     if (impact) {
       query = query.eq('impact_level', impact)
@@ -104,7 +104,7 @@ export async function GET(request: Request) {
         .or(`title.ilike.%${escapedQ}%,summary.ilike.%${escapedQ}%,key_change.ilike.%${escapedQ}%`)
 
       if (category) {
-        fallbackQuery = fallbackQuery.eq('category', category)
+        fallbackQuery = fallbackQuery.ilike('category', category)
       }
       if (impact) {
         fallbackQuery = fallbackQuery.eq('impact_level', impact)
@@ -140,7 +140,7 @@ export async function GET(request: Request) {
       )
 
     if (category) {
-      calQuery = calQuery.eq('regulator', category)
+      calQuery = calQuery.ilike('regulator', category)
     }
 
     // Try Full-Text Search first
@@ -162,7 +162,7 @@ export async function GET(request: Request) {
         .or(`form_name.ilike.%${escapedQ}%,compliance_title.ilike.%${escapedQ}%,applicable_to.ilike.%${escapedQ}%`)
 
       if (category) {
-        fallbackCalQuery = fallbackCalQuery.eq('regulator', category)
+        fallbackCalQuery = fallbackCalQuery.ilike('regulator', category)
       }
 
       const { data: fallbackCalData } = await fallbackCalQuery.limit(5) as { data: CalendarRecord[] | null }
@@ -187,7 +187,7 @@ export async function GET(request: Request) {
       .select('id, term, slug, definition, category')
 
     if (category) {
-      glossQuery = glossQuery.eq('category', category)
+      glossQuery = glossQuery.ilike('category', category)
     }
 
     // Try Full-Text Search first
@@ -206,7 +206,7 @@ export async function GET(request: Request) {
         .or(`term.ilike.%${escapedQ}%,definition.ilike.%${escapedQ}%`)
 
       if (category) {
-        fallbackGlossQuery = fallbackGlossQuery.eq('category', category)
+        fallbackGlossQuery = fallbackGlossQuery.ilike('category', category)
       }
 
       const { data: fallbackGlossData } = await fallbackGlossQuery.limit(5) as { data: GlossaryRecord[] | null }

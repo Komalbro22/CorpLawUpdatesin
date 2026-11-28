@@ -117,7 +117,7 @@ function RuleCard({ rule, onEdit, onDelete }: { rule: Rule; onEdit: (rule: Rule)
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
               <FileText className="w-3 h-3" /> Clause Content
             </p>
-            <pre className="bg-black/30 border border-white/6 rounded-lg p-3 text-xs text-slate-700 whitespace-pre-wrap font-mono leading-relaxed max-h-40 overflow-y-auto">
+            <pre className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-800 whitespace-pre-wrap font-mono leading-relaxed max-h-40 overflow-y-auto">
               {rule.clauses?.content || '—'}
             </pre>
           </div>
@@ -248,21 +248,21 @@ function RuleModal({ rule, onClose, onSuccess }: { rule?: Rule; onClose: () => v
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button className="absolute inset-0 bg-black/70 backdrop-blur-xs" onClick={onClose} aria-label="Close" />
-      <div className="relative w-full max-w-2xl bg-linear-to-b from-[#0d1627] to-[#080f1e] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title">
+      <button className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} aria-label="Close" />
+      <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/6 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-3">
             <div className="admin-icon-amber w-9 h-9 rounded-lg flex items-center justify-center">
               <Plus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-slate-900 font-heading font-bold text-base">{rule ? 'Edit Rule' : 'Add New Rule'}</h2>
+              <h2 id="rule-modal-title" className="text-slate-900 font-heading font-bold text-base">{rule ? 'Edit Rule' : 'Add New Rule'}</h2>
               <p className="text-slate-500 text-xs">{rule ? 'Update intent and clause in Supabase' : 'Create intent + clause + rule in Supabase'}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-900 p-1 rounded-lg hover:bg-white/10 transition-colors">
+          <button onClick={onClose} aria-label="Close modal" className="text-slate-500 hover:text-slate-900 p-1 rounded-lg hover:bg-slate-100 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -272,81 +272,81 @@ function RuleModal({ rule, onClose, onSuccess }: { rule?: Rule; onClose: () => v
 
           {/* Intent Name */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Intent Name <span className="text-red-400">*</span></label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Intent Name <span className="text-red-500">*</span></label>
             <input
               value={form.intent_name}
               onChange={e => set('intent_name', e.target.value)}
               placeholder="e.g. ADD_PENALTY_CLAUSE"
               required
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 focus:bg-white/6 transition-all font-mono"
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all font-mono"
             />
-            <p className="text-[10px] text-slate-600 mt-1">Will be auto-uppercased and underscored. e.g. ADD_MY_CLAUSE</p>
+            <p className="text-[10px] text-slate-500 mt-1">Will be auto-uppercased and underscored. e.g. ADD_MY_CLAUSE</p>
           </div>
 
           {/* Intent Description */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Intent Description <span className="text-red-400">*</span></label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Intent Description <span className="text-red-500">*</span></label>
             <input
               value={form.intent_description}
               onChange={e => set('intent_description', e.target.value)}
               placeholder="e.g. Add a penalty clause for breach of contract"
               required
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all"
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
             />
           </div>
 
           {/* Aliases */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Trigger Aliases</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Trigger Aliases</label>
             <input
               value={form.aliases}
               onChange={e => set('aliases', e.target.value)}
               placeholder="add penalty, add breach penalty, insert penalty clause"
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all"
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
             />
-            <p className="text-[10px] text-slate-600 mt-1">Comma-separated. Users can type these exact phrases to trigger this rule.</p>
+            <p className="text-[10px] text-slate-500 mt-1">Comma-separated. Users can type these exact phrases to trigger this rule.</p>
           </div>
 
           {/* Document Type */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Document Type <span className="text-red-400">*</span></label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Document Type <span className="text-red-500">*</span></label>
             <select
               value={form.document_type}
               onChange={e => set('document_type', e.target.value)}
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500/50 transition-all"
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
             >
-              {DOC_TYPE_OPTIONS.map(t => <option key={t} value={t} className="bg-[#0d1627]">{t}</option>)}
+              {DOC_TYPE_OPTIONS.map(t => <option key={t} value={t} className="bg-white text-slate-900">{t}</option>)}
             </select>
           </div>
 
           {/* Clause Content */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Clause Content <span className="text-red-400">*</span></label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Clause Content <span className="text-red-500">*</span></label>
             <textarea
               value={form.clause_content}
               onChange={e => set('clause_content', e.target.value)}
               rows={5}
               required
               placeholder="PENALTY: In the event of breach... Use {{variable_name}} for dynamic values."
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all font-mono resize-none leading-relaxed"
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all font-mono resize-none leading-relaxed"
             />
-            <p className="text-[10px] text-slate-600 mt-1">Use {`{{variable_name}}`} syntax for dynamic values.</p>
+            <p className="text-[10px] text-slate-500 mt-1">Use {`{{variable_name}}`} syntax for dynamic values.</p>
           </div>
 
           {/* Category + Placement in 2 cols */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Category</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
               <select value={form.clause_category} onChange={e => set('clause_category', e.target.value)}
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500/50 transition-all">
-                {CATEGORIES.map(c => <option key={c} value={c} className="bg-[#0d1627]">{c}</option>)}
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all">
+                {CATEGORIES.map(c => <option key={c} value={c} className="bg-white text-slate-900">{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Placement Action</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Placement Action</label>
               <select value={form.placement_action} onChange={e => set('placement_action', e.target.value)}
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500/50 transition-all">
-                {PLACEMENT_ACTIONS.map(a => <option key={a} value={a} className="bg-[#0d1627]">{a}</option>)}
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all">
+                {PLACEMENT_ACTIONS.map(a => <option key={a} value={a} className="bg-white text-slate-900">{a}</option>)}
               </select>
             </div>
           </div>
@@ -354,62 +354,62 @@ function RuleModal({ rule, onClose, onSuccess }: { rule?: Rule; onClose: () => v
           {/* Anchor + Anchor Type + Fallback */}
           <div className="grid grid-cols-3 gap-4">
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Anchor Keyword</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Anchor Keyword</label>
               <input value={form.placement_anchor} onChange={e => set('placement_anchor', e.target.value)}
                 placeholder="TERMINATION"
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all" />
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Anchor Type</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Anchor Type</label>
               <select value={form.placement_anchor_type} onChange={e => set('placement_anchor_type', e.target.value)}
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500/50 transition-all">
-                {ANCHOR_TYPES.map(t => <option key={t} value={t} className="bg-[#0d1627]">{t}</option>)}
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all">
+                {ANCHOR_TYPES.map(t => <option key={t} value={t} className="bg-white text-slate-900">{t}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Fallback</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Fallback</label>
               <select value={form.placement_fallback} onChange={e => set('placement_fallback', e.target.value)}
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500/50 transition-all">
-                {FALLBACK_OPTIONS.map(f => <option key={f} value={f} className="bg-[#0d1627]">{f}</option>)}
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all">
+                {FALLBACK_OPTIONS.map(f => <option key={f} value={f} className="bg-white text-slate-900">{f}</option>)}
               </select>
             </div>
           </div>
 
           {/* Variables JSON */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Variables Schema (JSON)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Variables Schema (JSON)</label>
             <input value={form.variables_raw} onChange={e => set('variables_raw', e.target.value)}
               placeholder='{"name":"STRING","amount":"NUMBER","date":"DATE"}'
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all font-mono" />
-            <p className="text-[10px] text-slate-600 mt-1">Types: STRING, NUMBER, DATE, CITY, CURRENCY</p>
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all font-mono" />
+            <p className="text-[10px] text-slate-500 mt-1">Types: STRING, NUMBER, DATE, CITY, CURRENCY</p>
           </div>
 
           {/* Legal Basis */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">Legal Basis</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Legal Basis</label>
             <input value={form.legal_basis} onChange={e => set('legal_basis', e.target.value)}
               placeholder="Section 74 of the Indian Contract Act, 1872"
-              className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all" />
+              className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all" />
           </div>
 
           {/* Related Forms + Deadline */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Related Forms</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Related Forms</label>
               <input value={form.related_forms_raw} onChange={e => set('related_forms_raw', e.target.value)}
                 placeholder="DIR-12, MBP-1"
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all" />
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1.5">Compliance Deadline</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Compliance Deadline</label>
               <input value={form.compliance_deadline} onChange={e => set('compliance_deadline', e.target.value)}
                 placeholder="Within 30 days of..."
-                className="w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-hidden focus:border-amber-500/50 transition-all" />
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all" />
             </div>
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-300">
+            <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               {error}
             </div>
@@ -417,8 +417,8 @@ function RuleModal({ rule, onClose, onSuccess }: { rule?: Rule; onClose: () => v
         </form>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-white/6 flex items-center justify-end gap-3 shrink-0 bg-black/20">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-500 hover:text-slate-900 rounded-lg hover:bg-white/5 transition-all">
+        <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0 bg-slate-50">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200/70 transition-all">
             Cancel
           </button>
           <button

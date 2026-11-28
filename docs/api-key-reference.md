@@ -42,15 +42,25 @@ Every route strictly verifies that the API key holds the required permission sco
 | `partner-interests:write` | Update Partner Status & Notes | Transition status (pending/reviewed/contacted/onboarded) & notes only |
 | `analytics:read` | Read Analytics | Read-only article views & CMS totals |
 | `audit:read` | Read Audit Log | Read API write audit records |
+| `document-sets:read` | Read Document Sets | List document sets, templates & versions |
+| `document-sets:write` | Manage Document Sets | Create/update document sets & upload templates |
+| `document-sets:usage` | Read Document Usage | Read document set generation analytics |
+| `banner:preview` | Preview Banners | Read banner catalog & render preview PNGs |
+| `banner:write` | Generate Banners | Save & render article banners |
+| `banner:activate` | Activate Banners | Set active banner or deactivate article banner |
+| `calendar:read` | Read Compliance Calendar | List calendar entries & categories |
+| `calendar:write` | Manage Compliance Calendar | Create, update & import compliance calendar entries |
 
 ### Safety Hard Limits
 Regardless of assigned scopes, API keys:
 1. **Can NEVER delete a published article or verified glossary term.** If an API key attempts to delete a published record, the server returns `403 Forbidden`. Deletes apply to drafts/unpublished items only.
-2. **Can NEVER touch user accounts, roles, or passwords.**
-3. **Can NEVER modify site settings or rate limiting policies.**
-4. **Can NEVER create, view, or revoke API keys** (restricted to Super Admin session cookies).
-5. **Can NEVER delete partner interest submissions.** API keys attempting `DELETE /api/admin/partner-interests/<id>` receive `403 Forbidden`. Lead deletions are restricted to admin UI sessions only.
-6. **Can NEVER delete or unsubscribe subscribers.** API keys attempting `DELETE /api/admin/subscribers/<id>` or `PATCH /api/admin/subscribers/<id>` with `is_active: false` (or omitting `is_active`) receive `403 Forbidden`. Subscriber deletions are restricted to Super Admin dashboard sessions only, and unsubscriptions are restricted to subscriber self-service (via signed email link) or dashboard admin sessions.
+2. **Can NEVER publish/unpublish articles without `articles:publish`.** Keys holding only `articles:write` have `published_at` stripped on create/update/bulk.
+3. **Can NEVER unverify/unpublish glossary terms via `glossary:write`** or delete feedback via `feedback:write` (`403 Forbidden`).
+4. **Can NEVER touch user accounts, roles, or passwords.**
+5. **Can NEVER modify site settings or rate limiting policies.**
+6. **Can NEVER create, view, or revoke API keys** (restricted to Super Admin session cookies).
+7. **Can NEVER delete partner interest submissions.** API keys attempting `DELETE /api/admin/partner-interests/<id>` receive `403 Forbidden`. Lead deletions are restricted to admin UI sessions only.
+8. **Can NEVER delete or unsubscribe subscribers.** API keys attempting `DELETE /api/admin/subscribers/<id>` or `PATCH /api/admin/subscribers/<id>` with `is_active: false` (or omitting `is_active`) receive `403 Forbidden`. Subscriber deletions are restricted to Super Admin dashboard sessions only, and unsubscriptions are restricted to subscriber self-service (via signed email link) or dashboard admin sessions.
 
 ---
 
@@ -333,7 +343,7 @@ Tests connection and returns identity.
 
 #### `POST /api/admin/newsletter/campaigns/<id>/send`
 - **Required Scope**: `newsletter:send` (Separate, revocable scope)
-- **Double-Send Protection**: Idempotent. If the campaign is already sent, immediately returns `{ success: true, already_sent: true }` without sending again.
+- **Double-Send Protection**: Atomic claim. If the campaign is already sent or currently sending, returns `409 Conflict` with `{ success: false, already_sent: true, error: { code: "ALREADY_SENT_OR_SENDING", ... } }` without sending again.
 - **Guarantees**: Excludes unsubscribed users, includes one-click unsubscribe links, dispatches via Resend/active email provider.
 
 ---

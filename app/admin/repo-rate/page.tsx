@@ -59,22 +59,28 @@ export default function AdminRepoRatePage() {
       return
     }
     setSaving(true)
-    const res = await fetch('/api/admin/repo-rate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'update_current_rate', ...form }),
-    })
-    if (res.ok) {
-      setSaved(true)
-      showToast('MPC decision saved and live page updated!', 'success')
-      setTimeout(() => setSaved(false), 3000)
-      // Refresh history
-      const d = await fetch('/api/admin/repo-rate').then(r => r.json())
-      setHistory(d.history || [])
-    } else {
-      showToast('Failed to save MPC decision.', 'error')
+    try {
+      const res = await fetch('/api/admin/repo-rate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_current_rate', ...form }),
+      })
+      if (res.ok) {
+        setSaved(true)
+        showToast('MPC decision saved and live page updated!', 'success')
+        setTimeout(() => setSaved(false), 3000)
+        // Refresh both currentRate cards and history
+        const d = await fetch('/api/admin/repo-rate').then(r => r.json())
+        setCurrentRate(d.currentRate || {})
+        setHistory(d.history || [])
+      } else {
+        showToast('Failed to save MPC decision.', 'error')
+      }
+    } catch {
+      showToast('Network error while saving MPC decision.', 'error')
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   async function handleDeleteEntry(id: string) {
@@ -166,9 +172,9 @@ export default function AdminRepoRatePage() {
             <select value={form.stance}
               onChange={e => setForm(p => ({ ...p, stance: e.target.value }))}
               className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900">
-              <option className="bg-slate-100 text-white">Neutral</option>
-              <option className="bg-slate-100 text-white">Accommodative</option>
-              <option className="bg-slate-100 text-white">Withdrawal</option>
+              <option className="bg-white text-slate-900">Neutral</option>
+              <option className="bg-white text-slate-900">Accommodative</option>
+              <option className="bg-white text-slate-900">Withdrawal</option>
             </select>
           </div>
           <div>
@@ -190,9 +196,9 @@ export default function AdminRepoRatePage() {
               <select value={form.change_direction}
                 onChange={e => setForm(p => ({ ...p, change_direction: e.target.value }))}
                 className="bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900">
-                <option className="bg-slate-100 text-white" value="unchanged">No Change</option>
-                <option className="bg-slate-100 text-white" value="cut">Rate Cut</option>
-                <option className="bg-slate-100 text-white" value="hike">Rate Hike</option>
+                <option className="bg-white text-slate-900" value="unchanged">No Change</option>
+                <option className="bg-white text-slate-900" value="cut">Rate Cut</option>
+                <option className="bg-white text-slate-900" value="hike">Rate Hike</option>
               </select>
               <input type="text" value={form.change_amount}
                 onChange={e => setForm(p => ({ ...p, change_amount: e.target.value }))}

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     const auth = await requireSuperAdmin();
     if (!auth.ok) return auth.response;
-    const { queueItemId, proposed_intent, ai_clause_draft, variables_schema } = await request.json();
+    const { queueItemId, proposed_intent, ai_clause_draft, variables_schema, document_type } = await request.json();
 
     // Fetch the queue item
     const { data: item, error: fetchError } = await docDb
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
     const finalIntentName = (proposed_intent || item.proposed_intent || '').trim().toUpperCase();
     const finalClauseContent = ai_clause_draft || item.ai_clause_draft;
     const finalVarSchema = variables_schema || item.variables_schema;
+    const finalDocType = (document_type || item.document_type || 'GENERAL').trim();
 
     if (!finalIntentName) {
       return NextResponse.json({ error: 'Intent name is required' }, { status: 400 });
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
       .insert({
         version: 1,
         is_active: true,
-        document_type: item.document_type || 'GENERAL',
+        document_type: finalDocType,
         category: 'INSERT',
         content: finalClauseContent,
         variables: finalVarSchema,
@@ -85,14 +86,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to create clause: ' + clauseError?.message }, { status: 500 });
     }
 
-    // Create the rule linking intent → clause
+    // Create or update the rule linking intent → clause
     const { error: ruleError } = await docDb
       .from('rules')
-      .insert({
-        intent_id: intentId,
-        clause_id: newClause.id,
-        document_type: item.document_type || 'GENERAL',
-      });
+      .upsert(
+        {
+          intent_id: intentId,
+          clause_id: newClause.id,
+          document_type: finalDocType,
+        },
+        { onConflict: 'intent_id, document_type' }
+      );
 
     if (ruleError) {
       return NextResponse.json({ error: 'Failed to create rule: ' + ruleError.message }, { status: 500 });

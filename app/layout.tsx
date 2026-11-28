@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { ToastProvider } from '@/components/Toast'
 import HideOnAdmin from '@/components/HideOnAdmin'
+import PublicMain from '@/components/PublicMain'
 import AnnouncementBar from '@/components/AnnouncementBar'
 import Script from 'next/script'
 import JsonLd from '@/components/JsonLd'
@@ -218,9 +219,9 @@ export default async function RootLayout({
               <Navbar />
             </header>
           </HideOnAdmin>
-          <main id="main-content" tabIndex={-1} className="grow outline-hidden overflow-x-clip">
+          <PublicMain>
             {children}
-          </main>
+          </PublicMain>
           <HideOnAdmin><Footer /></HideOnAdmin>
           <HideOnAdmin><ClientAuxiliary /></HideOnAdmin>
         </ToastProvider>

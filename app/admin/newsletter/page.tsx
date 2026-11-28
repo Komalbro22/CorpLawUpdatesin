@@ -173,11 +173,13 @@ export default function NewsletterPage() {
                     ? `${topChosen.title} + ${otherCount} more updates`
                     : topChosen.title
                 setSubject(smartSubject)
-                setLeadArticleId(topChosen.id)
+                if (!leadArticleId || !customSelectedIds.includes(leadArticleId)) {
+                    setLeadArticleId(topChosen.id)
+                }
                 setPreviewText(`${todayStr} · Curated compliance intelligence across MCA, SEBI, RBI & Tax`)
             }
         }
-    }, [modeTab, customSelectedIds, availableArticles, leadArticleId])
+    }, [modeTab, customSelectedIds, availableArticles])
 
     // Real-time isolated template preview compiler
     async function renderLivePreview() {

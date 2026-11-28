@@ -100,25 +100,18 @@ export default function RegulatorRadarPage() {
 
   // Toggle regulator ON/OFF
   const toggleRegulator = (key: RegulatorKey) => {
-    setEnabledRegulators((prev) => {
-      let next: RegulatorKey[]
-      if (prev.includes(key)) {
-        if (prev.length === 1) {
-          alert('At least one regulator must remain active.')
-          return prev
-        }
-        next = prev.filter((k) => k !== key)
-      } else {
-        next = [...prev, key]
-      }
-      try {
-        localStorage.setItem(LOCAL_STORAGE_ENABLED_KEY, JSON.stringify(next))
-      } catch (e) {}
-      
-      // Auto re-fetch with new enabled list
-      fetchRadar(true, next, timeRange)
-      return next
-    })
+    if (enabledRegulators.includes(key) && enabledRegulators.length === 1) {
+      alert('At least one regulator must remain active.')
+      return
+    }
+    const next = enabledRegulators.includes(key)
+      ? enabledRegulators.filter((k) => k !== key)
+      : [...enabledRegulators, key]
+    setEnabledRegulators(next)
+    try {
+      localStorage.setItem(LOCAL_STORAGE_ENABLED_KEY, JSON.stringify(next))
+    } catch (e) {}
+    fetchRadar(true, next, timeRange)
   }
 
   // Handle changing time range
@@ -183,7 +176,10 @@ export default function RegulatorRadarPage() {
       if (!res.ok) {
         throw new Error(`Server returned status ${res.status}`)
       }
-      const json: RadarResponse = await res.json()
+      const json: RadarResponse & { status?: string; error?: string } = await res.json()
+      if (json.status === 'error') {
+        throw new Error(json.error || 'Radar scan returned an error')
+      }
       setData(json)
       setLastScanTime(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }))
     } catch (err: any) {
@@ -193,10 +189,11 @@ export default function RegulatorRadarPage() {
     }
   }, [enabledRegulators, timeRange])
 
-  // Initial fetch on mount
+  // Initial fetch on mount only
   useEffect(() => {
     fetchRadar(false)
-  }, [fetchRadar])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Check if a regulator key (or child sub-regulator like EPFO/ESIC) is enabled
   const isRegulatorActive = useCallback((reg: string) => {

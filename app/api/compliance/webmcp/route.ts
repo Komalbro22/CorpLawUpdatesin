@@ -21,6 +21,8 @@ export async function GET(req: NextRequest) {
   const regulatorRaw = (searchParams.get('regulator') ?? '').toLowerCase().trim();
   const monthRaw = searchParams.get('month') ?? '';
   const yearRaw = searchParams.get('year') ?? '';
+  const qRaw = (searchParams.get('q') ?? '').trim().toLowerCase();
+  const formNameRaw = (searchParams.get('formName') ?? '').trim().toLowerCase();
 
   // --- Build date range filter ---
   const now = new Date();
@@ -49,7 +51,8 @@ export async function GET(req: NextRequest) {
       'id, regulator, form_name, compliance_title, due_date, applicable_to, penalty, regulation_reference, frequency'
     )
     .eq('is_active', true)
-    .limit(50);
+    .eq('is_deleted', false)
+    .limit(100);
 
   if (regulatorRaw && VALID_REGULATORS.includes(regulatorRaw)) {
     query = query.eq('regulator', regulatorRaw);
@@ -61,20 +64,40 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to fetch compliance data.' }, { status: 500 });
   }
 
-  // Optional month filtering by matching month name or number in text
+  // Optional month filtering by matching month name or word-boundary number in text
   const monthNames = [
     'january', 'february', 'march', 'april', 'may', 'june',
     'july', 'august', 'september', 'october', 'november', 'december'
   ];
+  const monthShortNames = [
+    'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+    'jul', 'aug', 'sep', 'oct', 'nov', 'dec'
+  ];
   const targetMonthName = (month >= 1 && month <= 12) ? monthNames[month - 1] : null;
+  const targetMonthShort = (month >= 1 && month <= 12) ? monthShortNames[month - 1] : null;
 
   let filtered = data ?? [];
-  if (targetMonthName) {
+  if (targetMonthName && targetMonthShort) {
+    const monthNumRegex = new RegExp(`\\b0?${month}\\b`);
+    const monthShortRegex = new RegExp(`\\b${targetMonthShort}\\b`);
     filtered = filtered.filter(entry => {
       const text = (entry.due_date || '').toLowerCase();
-      return text.includes(targetMonthName) || text.includes(String(month));
+      return text.includes(targetMonthName) || monthShortRegex.test(text) || monthNumRegex.test(text);
     });
   }
+  if (formNameRaw) {
+    filtered = filtered.filter(entry =>
+      (entry.form_name || '').toLowerCase().includes(formNameRaw)
+    );
+  }
+  if (qRaw) {
+    filtered = filtered.filter(entry =>
+      (entry.form_name || '').toLowerCase().includes(qRaw) ||
+      (entry.compliance_title || '').toLowerCase().includes(qRaw) ||
+      (entry.applicable_to || '').toLowerCase().includes(qRaw)
+    );
+  }
+  filtered = filtered.slice(0, 50);
 
   const entries = filtered.map((entry) => ({
     formName: entry.form_name,

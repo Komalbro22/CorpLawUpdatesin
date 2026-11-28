@@ -68,34 +68,46 @@ export default function AdminCompanyDataPage() {
     effective_from: ''
   })
 
+  const [loadError, setLoadError] = useState('')
+
   useEffect(() => {
     loadData()
   }, [activeTab])
 
   const loadData = async () => {
     setIsLoading(true)
+    setLoadError('')
     try {
       if (activeTab === 'companies' || activeTab === 'analytics' || activeTab === 'health') {
         const res = await fetch(`/api/company/search?q=${encodeURIComponent(searchQuery)}&limit=50`)
+        if (!res.ok) {
+          throw new Error(`Search failed (${res.status})`)
+        }
         const data = await res.json()
-        const fetched = data.results || []
-        setCompanies(fetched.length > 0 ? fetched : DEFAULT_SAMPLE_COMPANIES)
+        setCompanies(data.results || [])
       }
 
       if (activeTab === 'rules') {
         const res = await fetch('/api/admin/compliance-rules')
+        if (!res.ok) {
+          throw new Error(`Failed to load rules (${res.status})`)
+        }
         const data = await res.json()
         setRules(data.rules || [])
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e)
-      setCompanies(DEFAULT_SAMPLE_COMPANIES)
+      setLoadError(e?.message || 'Failed to load data from database.')
+      if (activeTab === 'companies' || activeTab === 'analytics' || activeTab === 'health') {
+        setCompanies([])
+      }
     } finally {
       setIsLoading(false)
     }
   }
 
   const handleEvict = async () => {
+    if (!confirm('Run LRU cache eviction for records exceeding 400 MB? Older unpinned cached company records will be removed.')) return
     setIsEvicting(true)
     setEvictionMsg('')
     try {
@@ -105,6 +117,11 @@ export default function AdminCompanyDataPage() {
         body: JSON.stringify({ thresholdMb: 400 })
       })
       const data = await res.json()
+      if (!res.ok) {
+        const msg = typeof data?.error === 'string' ? data.error : (data?.error?.message || `Eviction failed (${res.status})`)
+        setEvictionMsg('Eviction error: ' + msg)
+        return
+      }
       setEvictionMsg(data.result?.message || 'Eviction completed.')
       loadData()
     } catch (e: any) {

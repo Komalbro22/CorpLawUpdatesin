@@ -52,6 +52,7 @@ const sections: SidebarSection[] = [
             { href: '/admin/dashboard',      icon: LayoutDashboard, label: 'Dashboard'       },
             { href: '/admin/radar',          icon: Radio,           label: 'Regulator Radar' },
             { href: '/admin/articles',       icon: FileText,        label: 'All Articles'    },
+            { href: '/admin/articles/new',   icon: PenSquare,       label: 'New Article'     },
             { href: '/admin/glossary',       icon: BookOpen,        label: 'Glossary'        },
             { href: '/admin/glossary/new',   icon: Plus,            label: 'New Term'        },
             { href: '/admin/documents',      icon: ScrollText,      label: 'Documents'       },
@@ -85,6 +86,7 @@ const sections: SidebarSection[] = [
             { href: '/admin/repo-rate',              icon: Landmark,  label: 'Repo Rate'           },
             { href: '/admin/rates',                  icon: Settings,  label: 'Tool Rates & Waiver' },
             { href: '/admin/calendar',               icon: Calendar,  label: 'Compliance Calendar' },
+            { href: '/admin/compliance',             icon: ScrollText, label: 'Compliance Entries'  },
             { href: '/admin/compliance/suggestions', icon: Lightbulb, label: 'Suggestions'         },
             { href: '/admin/rule-engine',            icon: Cpu,       label: 'Rule Engine'         },
             { href: '/admin/rule-learning',          icon: Brain,     label: 'Rule Learning Queue' },
@@ -120,6 +122,9 @@ function isLinkActive(linkHref: string, pathname: string): boolean {
     if (linkHref === '/admin/documents') {
         return pathname.startsWith('/admin/documents') && !pathname.includes('/analytics')
     }
+    if (linkHref === '/admin/settings') {
+        return pathname === '/admin/settings'
+    }
     return pathname === linkHref || pathname.startsWith(linkHref + '/')
 }
 
@@ -131,6 +136,7 @@ export default function Sidebar() {
     const [badgeCounts, setBadgeCounts] = useState<Record<string, number>>({})
     const drawerRef = useRef<HTMLDivElement>(null)
     const menuButtonRef = useRef<HTMLButtonElement>(null)
+    const wasDrawerOpenRef = useRef(false)
 
     const fetchBadgeCounts = useCallback(async () => {
         try {
@@ -210,6 +216,7 @@ export default function Sidebar() {
         )
         const firstElement = focusableElements[0]
         const lastElement = focusableElements[focusableElements.length - 1]
+        firstElement?.focus()
 
         const handleTab = (e: KeyboardEvent) => {
             if (e.key !== 'Tab') return
@@ -231,7 +238,10 @@ export default function Sidebar() {
     }, [drawerOpen])
 
     useEffect(() => {
-        if (!drawerOpen && menuButtonRef.current) menuButtonRef.current.focus()
+        if (wasDrawerOpenRef.current && !drawerOpen && menuButtonRef.current) {
+            menuButtonRef.current.focus()
+        }
+        wasDrawerOpenRef.current = drawerOpen
     }, [drawerOpen])
 
     const closeDrawer = () => setDrawerOpen(false)

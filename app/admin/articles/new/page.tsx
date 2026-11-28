@@ -370,18 +370,22 @@ export default function NewArticle() {
                 setLoading(false)
                 localStorage.removeItem(AUTOSAVE_KEY)
 
-                // Dispatch Web Push Notification if publishing now and toggle is active
+                // Dispatch Web Push Notification only if publishing NOW (not future-scheduled) and toggle is active
                 if (publishedAtValue && sendPushNotification) {
-                    fetch('/api/notifications/send', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            title: `New ${category ? `${category} ` : ''}Update: ${title}`,
-                            body: summary,
-                            url: `/updates/${slug || slugify(title)}`,
-                            category: category ? category.toLowerCase() : undefined,
-                        })
-                    }).catch(err => console.error('[Publish Push Error]', err))
+                    const publishTs = new Date(publishedAtValue).getTime()
+                    const isNow = publishTs <= Date.now() + 60_000 // allow 60s grace
+                    if (isNow) {
+                        fetch('/api/notifications/send', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                title: `New ${category ? `${category} ` : ''}Update: ${title}`,
+                                body: summary,
+                                url: `/updates/${slug || slugify(title)}`,
+                                category: category ? category.toLowerCase() : undefined,
+                            })
+                        }).catch(err => console.error('[Publish Push Error]', err))
+                    }
                 }
 
                 setTimeout(() => {
@@ -389,9 +393,10 @@ export default function NewArticle() {
                 }, 2000)
             } else {
 
-                setError(data.error || 'Failed to save article')
+                const errMsg = typeof data.error === 'string' ? data.error : (data.error?.message || 'Failed to save article')
+                setError(errMsg)
                 setLoading(false)
-                showToast(data.error || 'Failed to save article', 'error')
+                showToast(errMsg, 'error')
             }
         } catch (err) {
             setError('Something went wrong. Please try again.')
@@ -1136,7 +1141,7 @@ export default function NewArticle() {
                     </button>
 
                     <button
-                        onClick={() => handleSave(publishedAt)}
+                        onClick={() => handleSave(publishedAt ? new Date(publishedAt).toISOString() : null)}
                         disabled={loading || success}
                         className="px-5 py-2 border border-gold text-gold font-semibold rounded-lg hover:bg-gold/10 transition-colors disabled:opacity-50 text-sm hidden sm:block bg-transparent bg-white"
                     >

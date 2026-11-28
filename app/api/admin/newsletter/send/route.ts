@@ -254,6 +254,12 @@ export async function POST(request: Request) {
 
         // 8. Handle Scheduling
         if (scheduledAt) {
+            if (targetEmails && Array.isArray(targetEmails) && targetEmails.length > 0) {
+                return NextResponse.json(
+                    { error: 'Scheduling for specific subscriber emails is not supported. Send immediately or schedule for all active subscribers.' },
+                    { status: 400 }
+                )
+            }
             // Pre-compile the html to save in database scheduled queue if using newsletter builders
             const bodyContent = customHtmlBuilder 
                 ? customHtmlBuilder('#')

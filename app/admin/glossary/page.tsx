@@ -88,10 +88,12 @@ export default function AdminGlossaryPage() {
         body: JSON.stringify({ is_verified: !currentStatus, dirtyFields: ['is_verified'] }),
       })
       if (res.ok) {
-        setTerms(terms.map(t => t.id === id ? { ...t, is_verified: !currentStatus } : t))
+        setTerms(prev => prev.map(t => t.id === id ? { ...t, is_verified: !currentStatus } : t))
         showToast(`Term status set to ${!currentStatus ? 'Verified (Live)' : 'Draft'}.`, 'success')
       } else {
-        showToast('Failed to update term verification status.', 'error')
+        const errJson = await res.json().catch(() => ({}))
+        const errMsg = typeof errJson?.error === 'string' ? errJson.error : (errJson?.error?.message || 'Failed to update term verification status.')
+        showToast(errMsg, 'error')
       }
     } catch (e) {
       showToast('Network error while updating status', 'error')
@@ -141,18 +143,37 @@ export default function AdminGlossaryPage() {
           }
         }).filter(item => item.term)
 
-        const res = await fetch('/api/admin/glossary/bulk', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        })
+        // Chunk by 100 (MAX_GLOSSARY_BATCH_SIZE) and wrap in { terms }
+        const CHUNK_SIZE = 100
+        let totalSucceeded = 0
+        let totalSkipped = 0
+        let totalFailed = 0
 
-        if (!res.ok) {
-          const err = await res.json()
-          throw new Error(err.error || 'Failed to import')
+        for (let i = 0; i < payload.length; i += CHUNK_SIZE) {
+          const chunk = payload.slice(i, i + CHUNK_SIZE)
+          const res = await fetch('/api/admin/glossary/bulk', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ terms: chunk })
+          })
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}))
+            const errMsg = typeof err?.error === 'string' ? err.error : (err?.error?.message || 'Failed to import')
+            throw new Error(errMsg)
+          }
+
+          const data = await res.json()
+          totalSucceeded += data.succeeded || 0
+          totalSkipped += data.skipped || 0
+          totalFailed += data.failed || 0
         }
 
-        showToast(`Successfully imported ${payload.length} terms`, 'success')
+        if (totalFailed > 0) {
+          showToast(`Imported ${totalSucceeded} terms (${totalSkipped} skipped, ${totalFailed} failed).`, 'error')
+        } else {
+          showToast(`Imported ${totalSucceeded} terms (${totalSkipped} skipped).`, 'success')
+        }
         fetchTerms()
       } catch (err: any) {
         showToast('Import failed: ' + err.message, 'error')

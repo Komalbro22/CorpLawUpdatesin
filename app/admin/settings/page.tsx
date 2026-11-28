@@ -590,7 +590,7 @@ export default function SettingsPage() {
         <div className="px-6 py-5 space-y-5">
           <div className="text-sm text-slate-700 leading-relaxed space-y-1">
             <p>
-              Directly triggers Googleâ€™s <strong>Indexing API v3</strong> to request an immediate Googlebot visit, while simultaneously notifying Googleâ€™s <strong>PubSubHubbub (WebSub)</strong> hub for Google News / Discover feed updates.
+              Directly triggers Google&apos;s <strong>Indexing API v3</strong> to request an immediate Googlebot visit, while simultaneously notifying Google&apos;s <strong>PubSubHubbub (WebSub)</strong> hub for Google News / Discover feed updates.
             </p>
             <p className="text-xs text-slate-500 font-mono">
               Service Account: analytics-viewer@corplawupdates.iam.gserviceaccount.com (Quota: 200 URLs/day)

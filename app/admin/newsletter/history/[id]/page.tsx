@@ -57,11 +57,11 @@ export default function CampaignDetails() {
         try {
             const res = await fetch(`/api/admin/newsletter/history/${id}/retry`, { method: 'POST' })
             const d = await res.json()
-            if (res.ok) {
+            if (res.ok && d.success !== false) {
                 showToast(d.message || 'Retry queued', 'success')
                 fetchDetails()
             } else {
-                showToast(d.error || 'Retry failed', 'error')
+                showToast(d.message || d.error || 'Retry failed', 'error')
             }
         } catch (e: any) {
             showToast(e.message || 'Failed to retry', 'error')

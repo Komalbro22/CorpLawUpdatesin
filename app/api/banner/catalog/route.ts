@@ -64,7 +64,7 @@ const EXAMPLE_SPECS = {
     sub: 'Draft deal value thresholds and market concentration ratios for digital conglomerates released.',
     action: 'Submit comments via email',
     dateLabel: 'Dec 2026',
-    impact: 'Low',
+    impact: 'Lower',
     alt: 'Calendar card showing CCI comments deadline on 15 December 2026',
     visual: {
       type: 'date_card',
@@ -81,7 +81,7 @@ const EXAMPLE_SPECS = {
     sub: 'RBI refutes viral claims of reduction in LRS annual limit of USD 250,000 for education.',
     action: 'Verify through official Master Direction',
     dateLabel: 'Nov 2026',
-    impact: 'Low',
+    impact: 'Lower',
     alt: 'Claim debunk card stamped CLARIFIED over 100,000 USD rumor',
     visual: {
       type: 'stamp',

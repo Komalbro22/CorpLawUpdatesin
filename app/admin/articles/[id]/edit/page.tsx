@@ -72,6 +72,7 @@ export default function EditArticle() {
     const [loading, setLoading] = useState(false)
     const [saving, setSaving] = useState(false)
     const [pageLoading, setPageLoading] = useState(true)
+    const [isCurrentlyPublished, setIsCurrentlyPublished] = useState(false) // tracks DB state; prevents draft→published on save
     const [error, setError] = useState('')
     const [success, setSuccess] = useState(false)
     const [activeTab, setActiveTab] = useState<'write' | 'banner' | 'preview'>('write')
@@ -144,10 +145,11 @@ export default function EditArticle() {
                     const date = new Date(data.published_at)
                     date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
                     setPublishedAt(date.toISOString().slice(0, 16))
+                    setIsCurrentlyPublished(true) // article is live — do NOT auto-publish draft on save
                 } else {
-                    const now = new Date()
-                    now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
-                    setPublishedAt(now.toISOString().slice(0, 16))
+                    // Draft: leave publishedAt empty so we don't accidentally publish on "Save Changes"
+                    setPublishedAt('')
+                    setIsCurrentlyPublished(false)
                 }
             } catch (err) {
                 console.error(err)
@@ -412,15 +414,20 @@ export default function EditArticle() {
 
             if (res.ok) {
                 setSuccess(true)
+                localStorage.removeItem(AUTOSAVE_KEY) // clear autosave on successful save
                 showToast('Article saved', 'success')
                 setSaving(false)
                 setTimeout(() => {
                     router.push('/admin/articles')
                 }, 1500)
             } else {
-                setError(data.error || 'Failed to save article')
+                // Normalize error: API returns { error: { code, message } } or { error: string }
+                const errMsg = typeof data.error === 'string'
+                    ? data.error
+                    : (data.error?.message || 'Failed to save article')
+                setError(errMsg)
                 setSaving(false)
-                showToast(data.error || 'Failed to save article', 'error')
+                showToast(errMsg, 'error')
             }
         } catch (err) {
             setError('Something went wrong. Please try again.')
@@ -1204,14 +1211,23 @@ export default function EditArticle() {
                         disabled={saving || success}
                         className="px-5 py-2 border border-navy  text-slate-900  bg-transparent bg-white font-semibold rounded-lg hover:bg-slate-50  transition-colors disabled:opacity-50 text-sm"
                     >
-                        Save Draft
+                        {isCurrentlyPublished ? 'Unpublish to Draft' : 'Save Draft'}
                     </button>
                     <button
-                        onClick={() => handleSave(publishedAt ? new Date(publishedAt).toISOString() : new Date().toISOString())}
+                        onClick={() => {
+                            // If currently published, preserve the existing published_at timestamp.
+                            // If draft, publish now. Never auto-publish a draft via "Save Changes".
+                            const ts = isCurrentlyPublished
+                                ? (publishedAt ? new Date(publishedAt).toISOString() : new Date().toISOString())
+                                : publishedAt
+                                    ? new Date(publishedAt).toISOString()
+                                    : null
+                            handleSave(ts)
+                        }}
                         disabled={saving || success}
                         className="px-5 py-2 bg-navy text-gold dark:text-amber-300 font-semibold rounded-lg hover:bg-navy/90 transition-colors disabled:opacity-50 text-sm"
                     >
-                        {saving ? 'Saving...' : 'Save Changes'}
+                        {saving ? 'Saving...' : isCurrentlyPublished ? 'Save Changes' : 'Publish Now'}
                     </button>
                 </div>
             </div>

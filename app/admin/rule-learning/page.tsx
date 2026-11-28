@@ -131,6 +131,7 @@ export default function RuleLearningDashboard() {
           proposed_intent: editIntent.trim(),
           ai_clause_draft: editClause,
           variables_schema,
+          document_type: editDocType,
         }),
       })
 

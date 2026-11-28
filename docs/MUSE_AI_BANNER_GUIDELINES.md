@@ -80,11 +80,11 @@ The request payload must use **`mode: "template"`** with the following strongly-
 ### Strict Field Validation Limits
 - `regulator`: One of `'MCA'`, `'SEBI'`, `'RBI'`, `'IBC'`, `'NCLT'`, `'FEMA'`, `'IFSCA'`, `'CCI'`, `'LABOUR'`, `'TAXATION'`.
 - `headline`: **8 to 70 characters** (Recommended: 25 to 50 characters for bold, clean visual balance).
-- `sub`: **Optional, max 100 characters** (Concise takeaway answering *“What does this mean for companies?”*).
+- `sub`: **Optional, max 140 characters** (Concise takeaway answering *“What does this mean for companies?”*).
 - `action`: **Optional, max 46 characters** (Action chip, e.g., `"Review revised limits"`, `"Filing window opens"`, `"Immediate effect"`).
 - `dateLabel`: **Max 20 characters** (e.g., `"Nov 2026"`, `"15 Nov 2026"`).
 - `impact`: `'High'`, `'Medium'`, or `'Lower'`.
-- `alt`: **20 to 140 characters** (Descriptive sentence for accessibility, Google Images, and SEO).
+- `alt`: **20 to 250 characters** (Descriptive sentence for accessibility, Google Images, and SEO).
 - **Banner Size**: Deterministic **1200 × 630 px** (the golden ratio for OpenGraph, Twitter Large Card, and Google Discover).
 
 ---
