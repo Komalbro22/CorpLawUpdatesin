@@ -14,8 +14,10 @@ import {
   Clock,
   Loader2,
   Code,
+  Trash2,
 } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
+import { useToast } from '@/components/Toast'
 
 interface AuditLogItem {
   id: string
@@ -30,9 +32,11 @@ interface AuditLogItem {
 }
 
 export default function AdminAuditLogPage() {
+  const { showToast } = useToast()
   const [logs, setLogs] = useState<AuditLogItem[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [purging, setPurging] = useState(false)
   const [page, setPage] = useState(1)
   const [keyFilter, setKeyFilter] = useState('')
   const [actionFilter, setActionFilter] = useState('all')
@@ -68,6 +72,50 @@ export default function AdminAuditLogPage() {
     fetchLogs()
   }, [fetchLogs])
 
+  const handlePurgeOld = async (days: number) => {
+    if (!confirm(`Permanently delete all audit logs older than ${days} days from Supabase? This cannot be undone.`)) {
+      return
+    }
+    setPurging(true)
+    try {
+      const res = await fetch(`/api/admin/audit-log?olderThanDays=${days}`, { method: 'DELETE' })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data?.error?.message || 'Failed to purge audit logs')
+      }
+      showToast(`Deleted ${data.deletedCount || 0} audit log entries older than ${days} days.`, 'success')
+      setPage(1)
+      fetchLogs()
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to purge audit logs', 'error')
+    } finally {
+      setPurging(false)
+    }
+  }
+
+  const handlePurgeKeyLogs = async () => {
+    const cleanKey = keyFilter.trim()
+    if (!cleanKey) return
+    if (!confirm(`Permanently delete all audit logs for exact key name "${cleanKey}"? This cannot be undone.`)) {
+      return
+    }
+    setPurging(true)
+    try {
+      const res = await fetch(`/api/admin/audit-log?key=${encodeURIComponent(cleanKey)}`, { method: 'DELETE' })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data?.error?.message || 'Failed to purge key logs')
+      }
+      showToast(`Deleted ${data.deletedCount || 0} audit log entries for "${cleanKey}".`, 'success')
+      setPage(1)
+      fetchLogs()
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to purge key logs', 'error')
+    } finally {
+      setPurging(false)
+    }
+  }
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
@@ -90,7 +138,38 @@ export default function AdminAuditLogPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handlePurgeOld(30)}
+            disabled={purging}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 bg-white dark:bg-gray-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition disabled:opacity-50"
+            title="Permanently delete audit logs older than 30 days"
+          >
+            <Trash2 className="w-4 h-4" />
+            Purge &gt; 30d
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePurgeOld(90)}
+            disabled={purging}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
+            title="Permanently delete audit logs older than 90 days"
+          >
+            Purge &gt; 90d
+          </button>
+          {keyFilter.trim() && (
+            <button
+              type="button"
+              onClick={handlePurgeKeyLogs}
+              disabled={purging}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 transition disabled:opacity-50"
+              title={`Delete all logs for "${keyFilter.trim()}"`}
+            >
+              <Trash2 className="w-4 h-4" />
+              Purge &quot;{keyFilter.trim()}&quot;
+            </button>
+          )}
           <Link
             href="/admin/settings/api-keys"
             className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
