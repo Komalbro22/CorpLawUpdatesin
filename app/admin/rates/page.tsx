@@ -102,8 +102,8 @@ export default function AdminRatesOverridePage() {
         <div className="space-y-6">
           
           {/* RBI Rate Card */}
-          <div className="bg-slate-100 border border-white/5 rounded-xl p-6 space-y-4 shadow-lg">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-white/5 pb-3">
+          <div className="bg-slate-100 border border-slate-200 rounded-xl p-6 space-y-4 shadow-lg">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
               <Landmark className="w-5 h-5 text-amber-500" />
               RBI Bank Reference Rate
             </h3>
@@ -116,10 +116,17 @@ export default function AdminRatesOverridePage() {
                 step="0.01"
                 value={bankRate}
                 onChange={(e) => setBankRate(e.target.value)}
-                className="grow bg-slate-50 border border-white/10 rounded-lg p-2.5 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="grow bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
               <button
-                onClick={() => updateSetting('rbi_bank_rate', parseFloat(bankRate), null)}
+                onClick={() => {
+                  const parsed = parseFloat(bankRate)
+                  if (Number.isNaN(parsed)) {
+                    showToast('Please enter a valid numeric bank rate.', 'error')
+                    return
+                  }
+                  updateSetting('rbi_bank_rate', parsed, null)
+                }}
                 disabled={savingKey === 'rbi_bank_rate'}
                 className="inline-flex items-center gap-1.5 px-4 bg-amber-500 text-slate-950 hover:bg-amber-400 font-bold text-xs rounded-lg uppercase tracking-wider disabled:opacity-50 transition-colors shrink-0"
               >
@@ -130,8 +137,8 @@ export default function AdminRatesOverridePage() {
           </div>
 
           {/* WhatsApp Member Count */}
-          <div className="bg-slate-100 border border-white/5 rounded-xl p-6 space-y-4 shadow-lg">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-white/5 pb-3">
+          <div className="bg-slate-100 border border-slate-200 rounded-xl p-6 space-y-4 shadow-lg">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
               <Users className="w-5 h-5 text-amber-500" />
               WhatsApp Member Count
             </h3>
@@ -143,7 +150,7 @@ export default function AdminRatesOverridePage() {
                 type="number"
                 value={whatsappCount}
                 onChange={(e) => setWhatsappCount(e.target.value)}
-                className="grow bg-slate-50 border border-white/10 rounded-lg p-2.5 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="grow bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
               <button
                 onClick={() => updateSetting('whatsapp_member_count', null, whatsappCount)}
@@ -159,8 +166,8 @@ export default function AdminRatesOverridePage() {
         </div>
 
         {/* Right Column: Amnesty Waiver toggles */}
-        <div className="bg-slate-100 border border-white/5 rounded-xl p-6 space-y-5 shadow-lg">
-          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-white/5 pb-3">
+        <div className="bg-slate-100 border border-slate-200 rounded-xl p-6 space-y-5 shadow-lg">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
             <ShieldAlert className="w-5 h-5 text-amber-500" />
             MCA CFSS / Amnesty Scheme Waiver Settings
           </h3>
@@ -169,7 +176,7 @@ export default function AdminRatesOverridePage() {
           </p>
 
           {/* Scheme Active Toggle */}
-          <div className="flex justify-between items-center bg-slate-50 border border-white/5 rounded-lg p-4">
+          <div className="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-lg p-4">
             <div>
               <span className="text-xs font-bold text-slate-900 block">Amnesty Active status</span>
               <span className="text-[10px] text-slate-500 block mt-0.5">Toggle live waivers across calculators</span>
@@ -185,12 +192,12 @@ export default function AdminRatesOverridePage() {
                 }}
                 className="sr-only peer"
               />
-              <div className="w-9 h-5 bg-slate-100 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-500 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 peer-checked:after:bg-slate-100" />
+              <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:shadow-sm after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 peer-checked:after:bg-white" />
             </label>
           </div>
 
           {/* Scheme Details */}
-          <div className="space-y-4 pt-3 border-t border-white/5">
+          <div className="space-y-4 pt-3 border-t border-slate-200">
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5">
                 Scheme Display Name
@@ -200,7 +207,7 @@ export default function AdminRatesOverridePage() {
                 value={schemeName}
                 onChange={(e) => setSchemeName(e.target.value)}
                 placeholder="e.g. Fresh Start Scheme 2026"
-                className="w-full bg-slate-50 border border-white/10 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
             </div>
 
@@ -218,7 +225,7 @@ export default function AdminRatesOverridePage() {
                 value={schemeUrl}
                 onChange={(e) => setSchemeUrl(e.target.value)}
                 placeholder="https://www.mca.gov.in/bin/dms/getdocument..."
-                className="w-full bg-slate-50 border border-white/10 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
             </div>
 

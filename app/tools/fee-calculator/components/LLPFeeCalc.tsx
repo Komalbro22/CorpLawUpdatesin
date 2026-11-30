@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   calculateLlpFee,
   evaluateSmallLlpStatus,
@@ -114,6 +114,38 @@ export default function LLPFeeCalc() {
 
     setResult(calcResult)
   }
+
+  const hasSkippedInitial = useRef(false)
+  useEffect(() => {
+    if (!result) return
+    if (!hasSkippedInitial.current) {
+      hasSkippedInitial.current = true
+      return
+    }
+    const timer = setTimeout(() => {
+      fetch('/api/calculators/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calculator_type: 'llp_late_fee',
+          input_data: {
+            formId,
+            financialYear,
+            contribution: numContrib,
+            turnover: numTurnover,
+            daysDelayed: result.days,
+          },
+          result_data: {
+            late: result.lateFee,
+            lateFee: result.lateFee,
+            normalFee: result.normalFee,
+            totalPayable: result.totalPayable,
+          },
+        }),
+      }).catch(() => {})
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [result, formId, financialYear, numContrib, numTurnover])
 
   const copyShareLink = () => {
     const url = new URL(window.location.href)

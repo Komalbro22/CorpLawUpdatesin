@@ -532,7 +532,7 @@ export default function RuleEnginePage() {
 
       {/* Success Banner */}
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 text-sm text-emerald-300">
+        <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           {successMsg}
         </div>
@@ -576,8 +576,8 @@ export default function RuleEnginePage() {
           onChange={e => setFilterDoc(e.target.value)}
           className="bg-white/4 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-hidden focus:border-amber-500/50 transition-all"
         >
-          <option value="ALL" className="bg-[#0d1627]">All Document Types</option>
-          {docTypes.map(t => <option key={t} value={t} className="bg-[#0d1627]">{t}</option>)}
+          <option value="ALL" className="bg-white text-slate-900">All Document Types</option>
+          {docTypes.map(t => <option key={t} value={t} className="bg-white text-slate-900">{t}</option>)}
         </select>
         <button onClick={fetchRules} className="flex items-center gap-2 px-4 py-2.5 border border-white/10 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-white/4 transition-all text-sm">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -591,7 +591,7 @@ export default function RuleEnginePage() {
           <RefreshCw className="w-5 h-5 animate-spin mr-2" /> Loading rules...
         </div>
       ) : error ? (
-        <div className="flex items-center gap-2 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-4 text-sm text-red-300">
+        <div className="flex items-center gap-2 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-4 text-sm text-red-700">
           <AlertCircle className="w-4 h-4 shrink-0" /> {error}
         </div>
       ) : filtered.length === 0 ? (

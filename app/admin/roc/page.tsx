@@ -1,7 +1,9 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { useToast } from '@/components/Toast'
 
 export default function AdminROCFormsPage() {
+  const { showToast } = useToast()
   const [forms, setForms] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -35,7 +37,7 @@ export default function AdminROCFormsPage() {
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
         const msg = typeof err?.error === 'string' ? err.error : (err?.error?.message || `Failed to save (${res.status})`)
-        alert(msg)
+        showToast(msg, 'error')
         return
       }
       setForms(prev => prev.map(f => 
@@ -63,13 +65,13 @@ export default function AdminROCFormsPage() {
           </h1>
           <p className="text-slate-500 text-sm">
             Update fees, dates and descriptions 
-            without code changes. Data stored in Supabase.
+            without code changes. Statutory ROC fee &amp; penalty rules.
           </p>
         </div>
         <div className="text-xs bg-green-100 
                         text-green-700 px-3 py-1.5 
                         rounded-full font-semibold">
-          {forms.length} forms in Supabase
+          {forms.length} forms configured
         </div>
       </div>
 

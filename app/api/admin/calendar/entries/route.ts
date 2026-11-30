@@ -60,7 +60,12 @@ export async function GET(request: NextRequest) {
     if (categoryFilter && categoryFilter !== 'all') {
       const safeCat = sanitizePostgrestFilter(categoryFilter)
       if (safeCat) {
-        query = query.or(`category_slug.eq.${safeCat},regulator.eq.${safeCat},category_id.eq.${safeCat}`)
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeCat)
+        query = query.or(
+          isUuid
+            ? `category_slug.eq.${safeCat},regulator.eq.${safeCat},category_id.eq.${safeCat}`
+            : `category_slug.eq.${safeCat},regulator.eq.${safeCat}`
+        )
       }
     }
 

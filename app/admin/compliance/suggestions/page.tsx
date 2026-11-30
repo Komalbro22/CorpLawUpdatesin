@@ -55,7 +55,7 @@ export default function AdminSuggestionsPage() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<TabFilter>('pending')
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [adminNote, setAdminNote] = useState('')
+  const [adminNotes, setAdminNotes] = useState<Record<string, string>>({})
   const [processing, setProcessing] = useState<string | null>(null)
   const [editingApproval, setEditingApproval] = useState<string | null>(null)
   const [approvalForm, setApprovalForm] = useState({
@@ -99,7 +99,8 @@ export default function AdminSuggestionsPage() {
   })
 
   async function handleAction(id: string, action: 'approve' | 'reject', override_data?: Record<string, unknown> | null) {
-    if (action === 'reject' && !adminNote.trim()) {
+    const note = adminNotes[id] || ''
+    if (action === 'reject' && !note.trim()) {
       showToast('Please provide a reason for rejection.', 'error')
       return
     }
@@ -110,7 +111,7 @@ export default function AdminSuggestionsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action,
-          admin_note: adminNote || null,
+          admin_note: note || null,
           override_data: override_data || null
         }),
       })
@@ -118,7 +119,11 @@ export default function AdminSuggestionsPage() {
         showToast(action === 'approve' ? 'Suggestion approved successfully!' : 'Suggestion rejected.', 'success')
         setExpanded(null)
         setEditingApproval(null)
-        setAdminNote('')
+        setAdminNotes(prev => {
+          const next = { ...prev }
+          delete next[id]
+          return next
+        })
         await loadSuggestions()
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('admin-badge-refresh'))
@@ -167,7 +172,7 @@ export default function AdminSuggestionsPage() {
       live:     'bg-green-500/10 text-green-400 border border-green-500/20',
       rejected: 'bg-red-500/10 text-red-400 border border-red-500/20',
     }
-    return `text-xs px-2.5 py-0.5 rounded-full font-semibold border ${map[status] || 'bg-slate-100 text-slate-500 border-slate-750'}`
+    return `text-xs px-2.5 py-0.5 rounded-full font-semibold border ${map[status] || 'bg-slate-100 text-slate-500 border-slate-300'}`
   }
 
   return (
@@ -194,7 +199,7 @@ export default function AdminSuggestionsPage() {
             {t.charAt(0).toUpperCase() + t.slice(1)}
             {counts[t] > 0 && (
               <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
-                t === 'pending' ? 'bg-red-500 text-slate-900' : 'bg-slate-100 text-slate-350 border border-slate-750'
+                t === 'pending' ? 'bg-red-500 text-slate-900' : 'bg-slate-100 text-slate-700 border border-slate-300'
               }`}>
                 {counts[t]}
               </span>
@@ -276,14 +281,20 @@ export default function AdminSuggestionsPage() {
                       <div className="col-span-2">
                         <span className="text-slate-500 text-xs">LinkedIn</span>
                         <div>
-                          <a
-                            href={s.user_linkedin}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-400 text-sm hover:underline break-all"
-                          >
-                            {s.user_linkedin}
-                          </a>
+                          {/^https?:\/\//i.test(s.user_linkedin) ? (
+                            <a
+                              href={s.user_linkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 text-sm hover:underline break-all"
+                            >
+                              {s.user_linkedin}
+                            </a>
+                          ) : (
+                            <span className="text-slate-700 text-sm break-all">
+                              {s.user_linkedin}
+                            </span>
+                          )}
                         </div>
                       </div>
                     )}
@@ -293,21 +304,21 @@ export default function AdminSuggestionsPage() {
                   {s.suggestion_type === 'error_report' && (
                     <div className="bg-red-500/5 border border-red-500/15 rounded-xl p-3 space-y-2 text-sm">
                       <div>
-                        <span className="text-red-400/80 text-xs font-semibold uppercase">Field with error</span>
-                        <div className="font-bold text-red-300">{s.error_field || '—'}</div>
+                        <span className="text-red-600 text-xs font-semibold uppercase">Field with error</span>
+                        <div className="font-bold text-red-700">{s.error_field || '—'}</div>
                       </div>
                       <div>
-                        <span className="text-red-400/80 text-xs font-semibold uppercase">What is wrong</span>
-                        <div className="text-red-200">{s.error_description || '—'}</div>
+                        <span className="text-red-600 text-xs font-semibold uppercase">What is wrong</span>
+                        <div className="text-red-700">{s.error_description || '—'}</div>
                       </div>
                       <div>
-                        <span className="text-red-400/80 text-xs font-semibold uppercase">Suggested correction</span>
-                        <div className="text-red-100 font-semibold">{s.suggested_correction || '—'}</div>
+                        <span className="text-red-600 text-xs font-semibold uppercase">Suggested correction</span>
+                        <div className="text-red-700 font-semibold">{s.suggested_correction || '—'}</div>
                       </div>
                       {s.compliance_entries && (
                         <div className="mt-2 pt-2 border-t border-red-500/20">
-                          <span className="text-red-400/60 text-xs">Affects entry:</span>
-                          <div className="font-bold text-red-300">
+                          <span className="text-red-600 text-xs">Affects entry:</span>
+                          <div className="font-bold text-red-700">
                             {s.compliance_entries.form_name} — {s.compliance_entries.compliance_title}
                           </div>
                         </div>
@@ -320,32 +331,32 @@ export default function AdminSuggestionsPage() {
                     <div className="bg-green-500/5 border border-green-500/15 rounded-xl p-3 text-sm">
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <span className="text-emerald-450 text-xs uppercase font-semibold">Regulator</span>
-                          <div className="font-bold text-emerald-300">{s.regulator?.toUpperCase()}</div>
+                          <span className="text-emerald-700 text-xs uppercase font-semibold">Regulator</span>
+                          <div className="font-bold text-emerald-700">{s.regulator?.toUpperCase()}</div>
                         </div>
                         <div>
-                          <span className="text-emerald-450 text-xs uppercase font-semibold">Form</span>
-                          <div className="font-bold text-emerald-300">{s.form_name}</div>
+                          <span className="text-emerald-700 text-xs uppercase font-semibold">Form</span>
+                          <div className="font-bold text-emerald-700">{s.form_name}</div>
                         </div>
                         <div className="col-span-2">
-                          <span className="text-emerald-450 text-xs uppercase font-semibold">Title</span>
+                          <span className="text-emerald-700 text-xs uppercase font-semibold">Title</span>
                           <div className="text-slate-800">{s.compliance_title}</div>
                         </div>
                         <div>
-                          <span className="text-emerald-450 text-xs uppercase font-semibold">Due Date</span>
+                          <span className="text-emerald-700 text-xs uppercase font-semibold">Due Date</span>
                           <div className="text-slate-800">{s.due_date}</div>
                         </div>
                         <div>
-                          <span className="text-emerald-450 text-xs uppercase font-semibold">Penalty</span>
+                          <span className="text-emerald-700 text-xs uppercase font-semibold">Penalty</span>
                           <div className="text-slate-800">{s.penalty || '—'}</div>
                         </div>
                         <div className="col-span-2">
-                          <span className="text-emerald-450 text-xs uppercase font-semibold">Applicable To</span>
+                          <span className="text-emerald-700 text-xs uppercase font-semibold">Applicable To</span>
                           <div className="text-slate-800">{s.applicable_to}</div>
                         </div>
                         {s.regulation_reference && (
                           <div className="col-span-2">
-                            <span className="text-emerald-450 text-xs uppercase font-semibold">Regulation</span>
+                            <span className="text-emerald-700 text-xs uppercase font-semibold">Regulation</span>
                             <div className="text-slate-800">{s.regulation_reference}</div>
                           </div>
                         )}
@@ -442,14 +453,14 @@ export default function AdminSuggestionsPage() {
                       )}
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-350 mb-1">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
                           Admin Note
                           <span className="text-slate-500 font-normal ml-1">(required for rejection)</span>
                         </label>
                         <textarea
                           rows={2}
-                          value={adminNote}
-                          onChange={e => setAdminNote(e.target.value)}
+                          value={adminNotes[s.id] || ''}
+                          onChange={e => setAdminNotes(prev => ({ ...prev, [s.id]: e.target.value }))}
                           placeholder="Optional note for approval, required for rejection..."
                           className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 placeholder:text-slate-600"
                         />
@@ -486,7 +497,7 @@ export default function AdminSuggestionsPage() {
                   {s.status !== 'pending' && s.admin_note && (
                     <div className="bg-slate-50 border border-white/60 rounded-lg p-3 text-sm">
                       <span className="text-slate-500 text-xs font-semibold uppercase">Admin Note</span>
-                      <div className="text-slate-350 mt-1">{s.admin_note}</div>
+                      <div className="text-slate-700 mt-1">{s.admin_note}</div>
                     </div>
                   )}
 

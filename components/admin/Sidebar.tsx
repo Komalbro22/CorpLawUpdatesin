@@ -86,7 +86,6 @@ const sections: SidebarSection[] = [
             { href: '/admin/repo-rate',              icon: Landmark,  label: 'Repo Rate'           },
             { href: '/admin/rates',                  icon: Settings,  label: 'Tool Rates & Waiver' },
             { href: '/admin/calendar',               icon: Calendar,  label: 'Compliance Calendar' },
-            { href: '/admin/compliance',             icon: ScrollText, label: 'Compliance Entries'  },
             { href: '/admin/compliance/suggestions', icon: Lightbulb, label: 'Suggestions'         },
             { href: '/admin/rule-engine',            icon: Cpu,       label: 'Rule Engine'         },
             { href: '/admin/rule-learning',          icon: Brain,     label: 'Rule Learning Queue' },
@@ -110,11 +109,8 @@ function isLinkActive(linkHref: string, pathname: string): boolean {
     if (linkHref === '/admin/glossary') {
         return pathname.startsWith('/admin/glossary') && pathname !== '/admin/glossary/new'
     }
-    if (linkHref === '/admin/compliance') {
-        return pathname.startsWith('/admin/compliance') && !pathname.includes('/suggestions')
-    }
     if (linkHref === '/admin/newsletter') {
-        return pathname.startsWith('/admin/newsletter') && !pathname.includes('/history')
+        return pathname.startsWith('/admin/newsletter') && !pathname.includes('/history') && !pathname.includes('-pdfs')
     }
     if (linkHref === '/admin/analytics') {
         return pathname === '/admin/analytics'
@@ -581,7 +577,7 @@ export default function Sidebar() {
                 </div>
                 {!collapsed && (
                     <p className="text-center text-[10px] text-slate-300 pb-2 font-mono tracking-wider">
-                        v2.1 · CorpLaw Admin
+                        v2.75.19 · CorpLaw Admin
                     </p>
                 )}
             </div>

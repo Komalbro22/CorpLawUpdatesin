@@ -237,17 +237,20 @@ export async function PATCH(
     const targetCategory = canonical.category_id || canonical.category
     if (targetCategory) {
       const safeCat = sanitizePostgrestFilter(String(targetCategory))
-      const { data: cat } = await supabaseAdmin
-        .from('compliance_categories')
-        .select('id, slug')
-        .or(`id.eq.${safeCat},slug.eq.${safeCat}`)
-        .limit(1)
-        .single()
+      if (safeCat) {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeCat)
+        const { data: cat } = await supabaseAdmin
+          .from('compliance_categories')
+          .select('id, slug')
+          .or(isUuid ? `id.eq.${safeCat},slug.eq.${safeCat}` : `slug.eq.${safeCat}`)
+          .limit(1)
+          .single()
 
-      if (cat) {
-        updates.category_id = cat.id
-        updates.category_slug = cat.slug
-        updates.regulator = cat.slug
+        if (cat) {
+          updates.category_id = cat.id
+          updates.category_slug = cat.slug
+          updates.regulator = cat.slug
+        }
       }
     }
 

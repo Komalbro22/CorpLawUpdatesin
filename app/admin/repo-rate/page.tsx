@@ -111,7 +111,7 @@ export default function AdminRepoRatePage() {
     <div className="space-y-8 max-w-5xl content-fade-in text-slate-800">
       <div>
         <h1 className="text-3xl font-heading font-extrabold text-slate-900 flex items-center gap-2">
-          <Landmark className="w-7 h-7 text-blue-400" aria-hidden />
+          <Landmark className="w-7 h-7 text-blue-600" aria-hidden />
           RBI Repo Rate Recorder
         </h1>
         <p className="text-slate-500 text-sm mt-2 leading-relaxed">
@@ -122,8 +122,8 @@ export default function AdminRepoRatePage() {
       {/* CURRENT RATE DISPLAY */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Current Repo Rate', value: currentRate.current_repo_rate || '—', color: 'bg-blue-500/10 border-blue-500/20 text-blue-400' },
-          { label: 'SDF Rate', value: currentRate.sdf_rate || '—', color: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' },
+          { label: 'Current Repo Rate', value: currentRate.current_repo_rate || '—', color: 'bg-blue-500/10 border-blue-500/20 text-blue-600' },
+          { label: 'SDF Rate', value: currentRate.sdf_rate || '—', color: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600' },
           { label: 'MSF / Bank Rate', value: currentRate.msf_rate || '—', color: 'bg-purple-500/10 border-purple-500/20 text-purple-400' },
           { label: 'Stance', value: currentRate.mpc_stance || '—', color: 'bg-amber-500/10 border-amber-500/20 text-amber-400' },
         ].map(stat => (
@@ -139,7 +139,7 @@ export default function AdminRepoRatePage() {
 
       {/* UPDATE RATE FORM */}
       <div className="admin-card overflow-hidden">
-        <div className="bg-slate-50/50 border-b border-white/60 px-6 py-4">
+        <div className="bg-slate-50/50 border-b border-slate-200 px-6 py-4">
           <h2 className="font-heading font-bold text-slate-900">Record MPC Decision</h2>
           <p className="text-xs text-slate-500 mt-1 leading-relaxed">
             Saves current settings to the live page and appends this meeting to history.
@@ -151,27 +151,27 @@ export default function AdminRepoRatePage() {
             <input type="text" value={form.repo_rate}
               onChange={e => setForm(p => ({ ...p, repo_rate: e.target.value }))}
               placeholder="e.g. 5.00%"
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">SDF Rate</label>
             <input type="text" value={form.sdf_rate}
               onChange={e => setForm(p => ({ ...p, sdf_rate: e.target.value }))}
               placeholder="e.g. 4.75%"
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">MSF / Bank Rate</label>
             <input type="text" value={form.msf_rate}
               onChange={e => setForm(p => ({ ...p, msf_rate: e.target.value }))}
               placeholder="e.g. 5.25%"
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">Policy Stance</label>
             <select value={form.stance}
               onChange={e => setForm(p => ({ ...p, stance: e.target.value }))}
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900">
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900">
               <option className="bg-white text-slate-900">Neutral</option>
               <option className="bg-white text-slate-900">Accommodative</option>
               <option className="bg-white text-slate-900">Withdrawal</option>
@@ -182,20 +182,20 @@ export default function AdminRepoRatePage() {
             <input type="text" value={form.meeting_name}
               onChange={e => setForm(p => ({ ...p, meeting_name: e.target.value }))}
               placeholder="e.g. August 2026 (62nd MPC)"
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">Meeting Date *</label>
             <input type="date" value={form.meeting_date}
               onChange={e => setForm(p => ({ ...p, meeting_date: e.target.value }))}
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1">Rate Change</label>
             <div className="flex gap-2">
               <select value={form.change_direction}
                 onChange={e => setForm(p => ({ ...p, change_direction: e.target.value }))}
-                className="bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900">
+                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900">
                 <option className="bg-white text-slate-900" value="unchanged">No Change</option>
                 <option className="bg-white text-slate-900" value="cut">Rate Cut</option>
                 <option className="bg-white text-slate-900" value="hike">Rate Hike</option>
@@ -203,7 +203,7 @@ export default function AdminRepoRatePage() {
               <input type="text" value={form.change_amount}
                 onChange={e => setForm(p => ({ ...p, change_amount: e.target.value }))}
                 placeholder="e.g. -0.25%"
-                className="flex-1 bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
             </div>
           </div>
           <div>
@@ -211,7 +211,7 @@ export default function AdminRepoRatePage() {
             <input type="text" value={form.next_mpc_date}
               onChange={e => setForm(p => ({ ...p, next_mpc_date: e.target.value }))}
               placeholder="e.g. August 5-7, 2026"
-              className="w-full bg-slate-50 border border-white/60 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-slate-900" />
           </div>
         </div>
         <div className="px-6 pb-6">
@@ -242,14 +242,14 @@ export default function AdminRepoRatePage() {
 
       {/* HISTORY TABLE */}
       <div className="admin-card overflow-hidden">
-        <div className="bg-slate-50/50 border-b border-white/60 px-6 py-4">
+        <div className="bg-slate-50/50 border-b border-slate-200 px-6 py-4">
           <h2 className="font-heading font-bold text-slate-900">Rate History ({history.length})</h2>
           <p className="text-xs text-slate-500 mt-1">All entries are shown on the public /rbi/repo-rate page</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-white/60 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 <th className="px-4 py-3">Meeting</th>
                 <th className="text-center px-4 py-3">Repo Rate</th>
                 <th className="text-center px-4 py-3">Change</th>
@@ -261,11 +261,11 @@ export default function AdminRepoRatePage() {
               {history.map((entry, i) => (
                 <tr key={entry.id} className="hover:bg-slate-100/50 transition-colors">
                   <td className="px-4 py-3 font-semibold text-slate-800">{entry.meeting_name}</td>
-                  <td className="px-4 py-3 text-center font-bold text-blue-400">{entry.repo_rate}</td>
+                  <td className="px-4 py-3 text-center font-bold text-blue-600">{entry.repo_rate}</td>
                   <td className="px-4 py-3 text-center text-slate-700">
                     <span className="inline-flex items-center justify-center gap-1 font-semibold">
                       {entry.change_direction === 'cut' ? (
-                        <ArrowDown className="w-4 h-4 text-emerald-400" aria-hidden />
+                        <ArrowDown className="w-4 h-4 text-emerald-600" aria-hidden />
                       ) : entry.change_direction === 'hike' ? (
                         <ArrowUp className="w-4 h-4 text-rose-600" aria-hidden />
                       ) : (
@@ -279,7 +279,7 @@ export default function AdminRepoRatePage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteEntry(entry.id)}
-                      className="text-rose-600 hover:text-rose-350 text-xs font-bold transition-colors"
+                      className="text-rose-600 hover:text-rose-600 text-xs font-bold transition-colors"
                     >
                       Delete
                     </button>

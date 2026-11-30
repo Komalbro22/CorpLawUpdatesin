@@ -57,11 +57,3 @@ export async function POST(request: NextRequest) {
     )
   }
 }
-
-/**
- * GET /api/admin/calendar/rules/link
- * Convenience endpoint for webhooks or monitoring check.
- */
-export async function GET(request: NextRequest) {
-  return POST(request)
-}

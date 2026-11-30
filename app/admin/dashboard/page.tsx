@@ -24,7 +24,6 @@ import {
     Users,
     Zap,
 } from 'lucide-react'
-import DashboardRadarCard from '@/components/admin/DashboardRadarCard'
 import {
     CopyEmailButton,
     RadarQuickDraftButton,
@@ -265,7 +264,7 @@ export default async function AdminDashboard() {
                     </a>
 
                     <Link
-                        href="/admin/compliance"
+                        href="/admin/calendar"
                         className="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-medium px-3 py-2 rounded-lg text-xs border border-slate-200 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
                         <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />

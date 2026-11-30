@@ -28,6 +28,7 @@ export default function ArticleAnalyticsPage() {
   const [articles, setArticles] = useState<Article[]>([])
   const [filtered, setFiltered] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [sortBy, setSortBy] = useState<'views' | 'date' | 'category'>('views')
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [statusFilter, setStatusFilter] = useState('All')
@@ -35,10 +36,20 @@ export default function ArticleAnalyticsPage() {
 
   useEffect(() => {
     fetch('/api/admin/analytics/articles')
-      .then(r => r.json())
+      .then(async r => {
+        if (!r.ok) {
+          const errBody = await r.json().catch(() => ({}))
+          throw new Error(errBody?.error || `Failed to load article analytics (${r.status})`)
+        }
+        return r.json()
+      })
       .then(d => {
         setArticles(d.articles || [])
         setFiltered(d.articles || [])
+        setLoading(false)
+      })
+      .catch(err => {
+        setError(err instanceof Error ? err.message : 'Failed to load article analytics')
         setLoading(false)
       })
   }, [])
@@ -77,6 +88,8 @@ export default function ArticleAnalyticsPage() {
     nclt: 'bg-orange-500/10 text-orange-400 border border-orange-500/20',
     cci: 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
     labour: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+    taxation: 'bg-rose-500/10 text-rose-500 border border-rose-500/20',
+    ifsca: 'bg-cyan-500/10 text-cyan-500 border border-cyan-500/20',
   }
 
   if (loading) {
@@ -84,6 +97,14 @@ export default function ArticleAnalyticsPage() {
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-3 text-slate-500">
         <Loader2 className="w-8 h-8 animate-spin text-gold" aria-hidden />
         <p className="text-sm font-medium">Loading article analytics…</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+        {error}
       </div>
     )
   }

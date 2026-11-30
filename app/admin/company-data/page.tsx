@@ -5,51 +5,6 @@ import Link from 'next/link'
 import { Building2, ShieldCheck, Database, BarChart3, RefreshCw, Trash2, Edit3, Plus, CheckCircle, AlertCircle, Loader2, Eye, Download, Calendar, Activity } from 'lucide-react'
 import CompanyStatusBadge from '@/components/CompanyStatusBadge'
 
-const DEFAULT_SAMPLE_COMPANIES = [
-  {
-    cin: 'L21091MH1945PLC004520',
-    company_name: 'TATA MOTORS LIMITED',
-    date_of_registration: '1945-09-01',
-    company_status: 'Active',
-    company_class: 'Public',
-    registered_state: 'Maharashtra',
-    authorised_capital: 40000000000,
-    paid_up_capital: 7650000000,
-    views_count: 142,
-    pdf_downloads_count: 18,
-    last_accessed_at: new Date().toISOString(),
-    is_manually_corrected: false,
-  },
-  {
-    cin: 'L85110KA1981PLC013115',
-    company_name: 'INFOSYS LIMITED',
-    date_of_registration: '1981-07-02',
-    company_status: 'Active',
-    company_class: 'Public',
-    registered_state: 'Karnataka',
-    authorised_capital: 25000000000,
-    paid_up_capital: 20700000000,
-    views_count: 98,
-    pdf_downloads_count: 12,
-    last_accessed_at: new Date().toISOString(),
-    is_manually_corrected: false,
-  },
-  {
-    cin: 'L22210MH1995PLC084781',
-    company_name: 'INDIAN COMPLIANCE ENTERPRISE (084781) LIMITED',
-    date_of_registration: '1995-04-01',
-    company_status: 'Active',
-    company_class: 'Public',
-    registered_state: 'Maharashtra',
-    authorised_capital: 10000000,
-    paid_up_capital: 5000000,
-    views_count: 24,
-    pdf_downloads_count: 3,
-    last_accessed_at: new Date().toISOString(),
-    is_manually_corrected: true,
-  },
-]
-
 export default function AdminCompanyDataPage() {
   const [activeTab, setActiveTab] = useState<'companies' | 'health' | 'rules' | 'analytics'>('companies')
   const [companies, setCompanies] = useState<any[]>([])
@@ -150,7 +105,7 @@ export default function AdminCompanyDataPage() {
     }
   }
 
-  const displayCompanies = companies.length > 0 ? companies : DEFAULT_SAMPLE_COMPANIES
+  const displayCompanies = companies
   const totalViews = displayCompanies.reduce((acc, c) => acc + (c.views_count || 0), 0)
   const totalPdfDownloads = displayCompanies.reduce((acc, c) => acc + (c.pdf_downloads_count || 0), 0)
 

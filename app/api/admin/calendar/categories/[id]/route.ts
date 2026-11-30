@@ -26,10 +26,11 @@ export async function GET(
   }
 
   try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeId)
     const { data: category, error } = await supabaseAdmin
       .from('compliance_categories')
       .select('*')
-      .or(`id.eq.${safeId},slug.eq.${safeId}`)
+      .or(isUuid ? `id.eq.${safeId},slug.eq.${safeId}` : `slug.eq.${safeId}`)
       .single()
 
     if (error || !category) {
@@ -81,10 +82,11 @@ export async function PATCH(
 
   try {
     // 1. Fetch current category
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeId)
     const { data: existing, error: fetchErr } = await supabaseAdmin
       .from('compliance_categories')
       .select('*')
-      .or(`id.eq.${safeId},slug.eq.${safeId}`)
+      .or(isUuid ? `id.eq.${safeId},slug.eq.${safeId}` : `slug.eq.${safeId}`)
       .single()
 
     if (fetchErr || !existing) {
@@ -194,10 +196,11 @@ export async function DELETE(
   const keyId = authCheck.auth.type === 'api_key' ? authCheck.auth.key.id : null
 
   try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeId)
     const { data: existing, error: fetchErr } = await supabaseAdmin
       .from('compliance_categories')
       .select('*')
-      .or(`id.eq.${safeId},slug.eq.${safeId}`)
+      .or(isUuid ? `id.eq.${safeId},slug.eq.${safeId}` : `slug.eq.${safeId}`)
       .single()
 
     if (fetchErr || !existing) {

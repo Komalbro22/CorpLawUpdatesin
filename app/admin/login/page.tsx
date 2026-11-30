@@ -223,7 +223,7 @@ export default function AdminLogin() {
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                         <span>256-bit SSL Protected Gateway</span>
                     </div>
-                    <span className="font-mono text-slate-500">v2.11.0 Enterprise</span>
+                    <span className="font-mono text-slate-500">v2.75.19</span>
                 </div>
             </div>
 

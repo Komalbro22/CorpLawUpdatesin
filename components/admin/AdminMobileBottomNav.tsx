@@ -52,6 +52,10 @@ export default function AdminMobileBottomNav() {
           const isActive =
             item.href === '/admin/dashboard'
               ? pathname === '/admin/dashboard'
+              : item.href === '/admin/articles/new'
+              ? pathname.startsWith('/admin/articles') || pathname.includes('/edit')
+              : item.href === '/admin/analytics'
+              ? pathname.startsWith('/admin/analytics') || pathname.startsWith('/admin/documents/analytics')
               : pathname.startsWith(item.href)
 
           return (

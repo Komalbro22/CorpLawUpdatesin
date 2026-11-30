@@ -109,6 +109,35 @@ export default function UnifiedCalculator() {
     return calculateMCAFee(params)
   }, [selectedForm, companyType, capital, delay, isRepeatOffender, newCapital, state, chargeAmount])
 
+  const isInitialMount = React.useRef(true)
+  React.useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+    const timer = setTimeout(() => {
+      fetch('/api/calculators/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calculator_type: 'mca_late_fee',
+          input_data: {
+            formSlug: selectedForm.slug,
+            companyType,
+            capital,
+            delayDays: delay,
+          },
+          result_data: {
+            baseFee: result.baseFee,
+            lateFee: result.lateFee,
+            total: result.total,
+          },
+        }),
+      }).catch(() => {})
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [selectedForm.slug, companyType, capital, delay, result.baseFee, result.lateFee, result.total])
+
   const commonForms = useMemo(() => {
     const commonSlugs = ['aoc-4', 'mgt-7', 'dpt-3', 'adt-1', 'chg-1', 'pas-3', 'pas-6', 'spice-plus', 'msme-1', 'inc-22', 'dir-12', 'dir-3-kyc', 'inc-20a', 'mgt-14', 'sh-7']
     return commonSlugs.map(slug => {

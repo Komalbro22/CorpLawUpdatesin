@@ -55,6 +55,8 @@ const categoryColors: Record<string, string> = {
   fema: 'bg-teal-500',
   cci: 'bg-indigo-500',
   labour: 'bg-amber-500',
+  taxation: 'bg-rose-500',
+  ifsca: 'bg-cyan-500',
 }
 
 export default function AnalyticsPage() {
@@ -65,13 +67,22 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     fetch('/api/admin/analytics')
-      .then(r => r.json())
+      .then(async r => {
+        if (!r.ok) {
+          const errBody = await r.json().catch(() => ({}))
+          throw new Error(errBody?.error || `Failed to load analytics (${r.status})`)
+        }
+        return r.json()
+      })
       .then(d => {
+        if (!d || !d.overview) {
+          throw new Error(d?.error || 'Invalid analytics response')
+        }
         setData(d)
         setLoading(false)
       })
-      .catch(() => {
-        setError('Failed to load analytics')
+      .catch(err => {
+        setError(err instanceof Error ? err.message : 'Failed to load analytics')
         setLoading(false)
       })
   }, [])
@@ -86,7 +97,11 @@ export default function AnalyticsPage() {
   }
 
   if (error || !data) {
-    return <div className="text-red-600 p-6 font-medium">{error}</div>
+    return (
+      <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+        {error || 'Failed to load analytics'}
+      </div>
+    )
   }
 
   const { overview, topArticles, categoryBreakdown, recentSubscribers } = data

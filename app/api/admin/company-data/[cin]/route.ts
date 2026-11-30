@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireSuperAdmin } from '@/lib/admin-auth'
-import { supabaseAdmin } from '@/lib/supabase-server'
+import { supabaseDocumentsAdmin } from '@/lib/supabase-documents-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,14 +11,18 @@ export async function GET(
   const auth = await requireSuperAdmin()
   if (!auth.ok) return auth.response
 
+  if (!supabaseDocumentsAdmin) {
+    return NextResponse.json({ error: 'Documents DB2 client is not configured' }, { status: 503 })
+  }
+
   const { cin } = await params
   const cleanCin = (cin || '').trim().toUpperCase()
   if (!cleanCin) {
     return NextResponse.json({ error: 'CIN is required' }, { status: 400 })
   }
 
-  const { data, error } = await supabaseAdmin
-    .from('companies')
+  const { data, error } = await supabaseDocumentsAdmin
+    .from('companies_master')
     .select('*')
     .eq('cin', cleanCin)
     .single()
@@ -36,6 +40,10 @@ export async function PATCH(
 ) {
   const auth = await requireSuperAdmin()
   if (!auth.ok) return auth.response
+
+  if (!supabaseDocumentsAdmin) {
+    return NextResponse.json({ error: 'Documents DB2 client is not configured' }, { status: 503 })
+  }
 
   const { cin } = await params
   const cleanCin = (cin || '').trim().toUpperCase()
@@ -66,12 +74,16 @@ export async function PATCH(
     }
   }
 
-  const { data, error } = await supabaseAdmin
-    .from('companies')
+  const { data, error } = await supabaseDocumentsAdmin
+    .from('companies_master')
     .update(updates)
     .eq('cin', cleanCin)
     .select('*')
     .single()
+
+  if (error?.code === 'PGRST116' || (!error && !data)) {
+    return NextResponse.json({ error: 'Company record not found' }, { status: 404 })
+  }
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })

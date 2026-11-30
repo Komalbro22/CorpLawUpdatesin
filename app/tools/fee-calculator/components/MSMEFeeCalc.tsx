@@ -133,6 +133,25 @@ export default function MSMEFeeCalc({ initialBankRate = '5.75' }: { initialBankR
     })
 
     setResult(calc)
+
+    fetch('/api/calculators/log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        calculator_type: 'msme_penalty',
+        input_data: {
+          formId: 'MSME-Section-16',
+          invoiceAmount: amt,
+          enterpriseCategory,
+          rateStrategy,
+          daysDelayed: calc.daysPastDueDate,
+        },
+        result_data: {
+          accruedInterest: calc.accruedInterest,
+          totalPayable: calc.totalPayable,
+        },
+      }),
+    }).catch(() => {})
   }
 
   const handleDownloadPdf = () => {
