@@ -143,6 +143,27 @@ export default function ApiKeysPage() {
     }
   }
 
+  const handleDeleteRevokedKey = async (id: string, name: string) => {
+    if (!confirm(`Permanently delete revoked key "${name}" from this list? Audit log history will be preserved.`)) {
+      return
+    }
+
+    setRevokingId(id)
+    try {
+      const res = await fetch(`/api/admin/api-keys/${id}?permanent=true`, { method: 'DELETE' })
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data?.error?.message || 'Failed to delete revoked key')
+      }
+      setKeys(prev => prev.filter(k => k.id !== id))
+      showToast(`Revoked key "${name}" deleted`, 'success')
+    } catch (err: any) {
+      showToast(err?.message || 'Error deleting key', 'error')
+    } finally {
+      setRevokingId(null)
+    }
+  }
+
   const handleRegenerateKey = async (id: string, name: string) => {
     if (!confirm(`Regenerating "${name}" will immediately invalidate the current key and issue a brand-new token with identical permissions. Proceed?`)) {
       return
@@ -376,7 +397,15 @@ export default function ApiKeysPage() {
                             </button>
                           </>
                         ) : (
-                          <span className="text-xs text-gray-400 italic">No actions</span>
+                          <button
+                            onClick={() => handleDeleteRevokedKey(k.id, k.name)}
+                            disabled={revokingId === k.id}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-gray-300 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition disabled:opacity-50"
+                            title="Delete revoked key permanently (audit logs preserved)"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete
+                          </button>
                         )}
                       </td>
                     </tr>

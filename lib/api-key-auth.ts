@@ -174,6 +174,51 @@ export async function revokeApiKey(keyId: string): Promise<boolean> {
 }
 
 /**
+ * Permanently delete an already-revoked API key.
+ * Refuses to delete active keys (must be revoked first).
+ * Audit log rows remain intact because api_audit_log.key_id uses ON DELETE SET NULL.
+ */
+export async function deleteRevokedApiKey(
+  keyId: string
+): Promise<{ ok: true } | { ok: false; reason: 'not_found' | 'not_revoked' }> {
+  const { data: existing, error: fetchErr } = await supabaseAdmin
+    .from('api_keys')
+    .select('id, name, prefix, status')
+    .eq('id', keyId)
+    .maybeSingle()
+
+  if (fetchErr || !existing) {
+    return { ok: false, reason: 'not_found' }
+  }
+
+  if (existing.status !== 'revoked') {
+    return { ok: false, reason: 'not_revoked' }
+  }
+
+  await logApiAudit({
+    keyId: existing.id,
+    keyName: existing.name,
+    action: 'key:delete',
+    entityType: 'api_key',
+    entityId: existing.id,
+    status: 'success',
+    details: { prefix: existing.prefix },
+  })
+
+  const { error: deleteErr } = await supabaseAdmin
+    .from('api_keys')
+    .delete()
+    .eq('id', keyId)
+    .eq('status', 'revoked')
+
+  if (deleteErr) {
+    return { ok: false, reason: 'not_found' }
+  }
+
+  return { ok: true }
+}
+
+/**
  * Regenerate an existing API key (revokes old key and creates a fresh one with identical scopes)
  */
 export async function regenerateApiKey(keyId: string): Promise<{ rawKey: string; keyRecord: ApiKeyRecord } | null> {
