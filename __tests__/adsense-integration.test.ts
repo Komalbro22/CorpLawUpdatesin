@@ -10,7 +10,7 @@ jest.mock('next/navigation', () => ({
 
 const AdSenseScript = require('@/components/AdSenseScript').default
 
-describe('Google AdSense (ca-pub-8806384636897940) Integration & Mediavine Removal', () => {
+describe('Google AdSense (ca-pub-8821588700198088) Integration & Mediavine Removal', () => {
   it('excludes /admin routes and renders AdSense script on public routes', () => {
     for (const adminPath of ['/admin', '/admin/login', '/admin/dashboard', '/admin/settings']) {
       currentPath = adminPath
@@ -21,18 +21,17 @@ describe('Google AdSense (ca-pub-8806384636897940) Integration & Mediavine Remov
       currentPath = publicPath
       const adsenseEl = AdSenseScript()
       expect(adsenseEl).not.toBeNull()
-      const children = adsenseEl.props.children
-      const scriptEl = children.find((c: any) => c?.type === 'script')
-      expect(scriptEl?.props.src).toContain('client=ca-pub-8806384636897940')
+      const src = adsenseEl?.props?.src || ''
+      expect(src).toContain('client=ca-pub-8821588700198088')
     }
   })
 
-  it('wires AdSense (ca-pub-8806384636897940) in app/layout.tsx and excludes Mediavine', () => {
+  it('wires AdSense (ca-pub-8821588700198088) in app/layout.tsx and excludes Mediavine', () => {
     const layoutContent = fs.readFileSync(path.join(process.cwd(), 'app/layout.tsx'), 'utf8')
 
     expect(layoutContent).toContain("import AdSenseScript from '@/components/AdSenseScript'")
     expect(layoutContent).toContain('<AdSenseScript />')
-    expect(layoutContent).toContain("'google-adsense-account': 'ca-pub-8806384636897940'")
+    expect(layoutContent).toContain("'google-adsense-account': 'ca-pub-8821588700198088'")
     expect(layoutContent).not.toContain('MediavineScript')
     expect(layoutContent).not.toContain('id="ad-management-config-settings"')
   })
@@ -47,11 +46,12 @@ describe('Google AdSense (ca-pub-8806384636897940) Integration & Mediavine Remov
 
   it('serves ads.txt containing exactly one Google AdSense line and zero Mediavine lines', async () => {
     const adsTxtPublic = fs.readFileSync(path.join(process.cwd(), 'public/ads.txt'), 'utf8')
-    expect(adsTxtPublic).toContain('google.com, pub-8806384636897940, DIRECT, f08c47fec0942fa0')
+    expect(adsTxtPublic).toContain('google.com, pub-8821588700198088, DIRECT, f08c47fec0942fa0')
+    expect(adsTxtPublic).not.toContain('8806384636897940')
     expect(adsTxtPublic).not.toContain('journeymv.com')
     expect(adsTxtPublic).not.toContain('mediavine.com')
 
-    const countMatches = (adsTxtPublic.match(/pub-8806384636897940/g) || []).length
+    const countMatches = (adsTxtPublic.match(/pub-8821588700198088/g) || []).length
     expect(countMatches).toBe(1)
 
     const { GET } = await import('@/app/ads.txt/route')
@@ -59,7 +59,8 @@ describe('Google AdSense (ca-pub-8806384636897940) Integration & Mediavine Remov
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/plain')
     const text = await res.text()
-    expect(text).toContain('google.com, pub-8806384636897940, DIRECT, f08c47fec0942fa0')
+    expect(text).toContain('google.com, pub-8821588700198088, DIRECT, f08c47fec0942fa0')
+    expect(text).not.toContain('8806384636897940')
     expect(text).not.toContain('journeymv.com')
   })
 })

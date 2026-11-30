@@ -1,2 +1,2 @@
 # Google AdSense Publisher Account
-google.com, pub-8806384636897940, DIRECT, f08c47fec0942fa0
+google.com, pub-8821588700198088, DIRECT, f08c47fec0942fa0
