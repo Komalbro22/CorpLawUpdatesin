@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { ratelimit } from '@/lib/ratelimit'
+import { sanitizeContextUrl } from '@/lib/feedback-status'
 
 const feedbackSchema = z.object({
   context_type: z.enum(['article', 'calculator', 'document', 'glossary', 'document_set']),
@@ -30,13 +31,14 @@ export async function POST(req: NextRequest) {
     }
 
     const { context_type, context_title, context_url, sentiment, tags, comment, user_email } = parsed.data
+    const safeUrl = sanitizeContextUrl(context_url)
 
     // 1. Try inserting into reader_feedback
     const { error: primaryError } = await supabaseAdmin.from('reader_feedback').insert([
       {
         context_type,
         context_title,
-        context_url,
+        context_url: safeUrl,
         sentiment,
         tags,
         comment: comment || null,

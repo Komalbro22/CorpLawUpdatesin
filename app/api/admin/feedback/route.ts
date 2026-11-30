@@ -1,18 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
-import { sanitizeCsvCell } from '@/lib/security-utils'
+import { sanitizeCsvCell, sanitizePostgrestFilter } from '@/lib/security-utils'
+import { formatFeedbackItem, normalizeFeedbackStatus } from '@/lib/feedback-status'
 
 export const dynamic = 'force-dynamic'
 
 function attachFeedbackNote(item: any) {
-  if (!item) return item
-  if (item.admin_note !== undefined && item.admin_note !== null) {
-    return { ...item, note: item.admin_note }
-  }
-  const noteTag = (item.tags || []).find((t: string) => typeof t === 'string' && t.startsWith('note:'))
-  const note = noteTag ? noteTag.slice(5) : null
-  return { ...item, note }
+  return item ? formatFeedbackItem(item) : item
 }
 
 export async function GET(request: NextRequest) {
@@ -26,7 +21,8 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status') || 'all'
     const contextType = searchParams.get('type') || 'all'
     const sentiment = searchParams.get('sentiment') || 'all'
-    const page = parseInt(searchParams.get('page') || '1', 10)
+    const search = (searchParams.get('search') || '').trim()
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1)
     const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)))
     const offset = searchParams.has('offset')
       ? Math.max(0, parseInt(searchParams.get('offset') || '0', 10))
@@ -43,8 +39,9 @@ export async function GET(request: NextRequest) {
           .select('*')
           .order('created_at', { ascending: false })
 
-        let csv = 'ID,Context Type,Title,URL,Sentiment,Tags,Comment,User Email,Status,Created At\n'
-        for (const r of allRows || []) {
+        let csv = 'ID,Context Type,Title,URL,Sentiment,Tags,Comment,Editorial Note,User Email,Status,Created At\n'
+        for (const rawRow of allRows || []) {
+          const r = attachFeedbackNote(rawRow)
           csv += [
             sanitizeCsvCell(r.id),
             sanitizeCsvCell(r.context_type),
@@ -53,6 +50,7 @@ export async function GET(request: NextRequest) {
             sanitizeCsvCell(r.sentiment),
             sanitizeCsvCell((r.tags || []).join('; ')),
             sanitizeCsvCell(r.comment),
+            sanitizeCsvCell(r.note),
             sanitizeCsvCell(r.user_email),
             sanitizeCsvCell(r.status),
             sanitizeCsvCell(r.created_at),
@@ -70,11 +68,13 @@ export async function GET(request: NextRequest) {
       let query = supabaseAdmin.from('reader_feedback').select('*', { count: 'exact' })
 
       if (status !== 'all') {
-        // Map status aliases if agent uses unprocessed/processed
-        if (status === 'unprocessed') {
+        const normalizedStatus = normalizeFeedbackStatus(status)
+        if (normalizedStatus === 'pending') {
           query = query.in('status', ['pending', 'unprocessed'])
-        } else {
-          query = query.eq('status', status)
+        } else if (normalizedStatus === 'reviewed') {
+          query = query.in('status', ['reviewed', 'processed'])
+        } else if (normalizedStatus) {
+          query = query.eq('status', normalizedStatus)
         }
       }
 
@@ -84,6 +84,13 @@ export async function GET(request: NextRequest) {
 
       if (sentiment !== 'all') {
         query = query.eq('sentiment', sentiment)
+      }
+
+      if (search) {
+        const cleanQ = sanitizePostgrestFilter(search).replace(/[%_\\]/g, '\\$&')
+        if (cleanQ) {
+          query = query.or(`context_title.ilike.%${cleanQ}%,comment.ilike.%${cleanQ}%,user_email.ilike.%${cleanQ}%`)
+        }
       }
 
       const from = offset
@@ -101,11 +108,15 @@ export async function GET(request: NextRequest) {
         { count: posCount },
         { count: negCount },
         { count: pendCount },
+        { count: revCount },
+        { count: resCount },
       ] = await Promise.all([
         supabaseAdmin.from('reader_feedback').select('*', { count: 'exact', head: true }),
         supabaseAdmin.from('reader_feedback').select('*', { count: 'exact', head: true }).eq('sentiment', 'positive'),
         supabaseAdmin.from('reader_feedback').select('*', { count: 'exact', head: true }).eq('sentiment', 'negative'),
         supabaseAdmin.from('reader_feedback').select('*', { count: 'exact', head: true }).in('status', ['pending', 'unprocessed']),
+        supabaseAdmin.from('reader_feedback').select('*', { count: 'exact', head: true }).in('status', ['reviewed', 'processed']),
+        supabaseAdmin.from('reader_feedback').select('*', { count: 'exact', head: true }).eq('status', 'resolved'),
       ])
 
       const formattedItems = (data || []).map(attachFeedbackNote)
@@ -123,6 +134,8 @@ export async function GET(request: NextRequest) {
           negative: negCount || 0,
           pending: pendCount || 0,
           unprocessed: pendCount || 0,
+          reviewed: revCount || 0,
+          resolved: resCount || 0,
         },
       })
     }
@@ -194,9 +207,21 @@ export async function PATCH(request: NextRequest) {
   const clientIp = getClientIp(request)
 
   try {
-    const { id, status, note } = await request.json()
-    if (!id || !status) {
-      return NextResponse.json({ error: 'Missing required parameters: id and status' }, { status: 400 })
+    const { id, status: rawStatus, note } = await request.json()
+    if (!id || (rawStatus === undefined && note === undefined)) {
+      return NextResponse.json({ error: 'Missing required parameters: id and status or note' }, { status: 400 })
+    }
+
+    let status: string | undefined
+    if (rawStatus !== undefined) {
+      const normalized = normalizeFeedbackStatus(rawStatus)
+      if (!normalized) {
+        return NextResponse.json(
+          { error: 'Invalid status. Allowed values: pending, reviewed, resolved' },
+          { status: 400 }
+        )
+      }
+      status = normalized
     }
 
     // 1. Try reader_feedback first
@@ -216,12 +241,17 @@ export async function PATCH(request: NextRequest) {
         }
       }
 
-      const { error: primaryError } = await supabaseAdmin
-        .from('reader_feedback')
-        .update({ status, tags: updatedTags })
-        .eq('id', id)
+      const updateFields: Record<string, any> = { tags: updatedTags }
+      if (status !== undefined) updateFields.status = status
 
-      if (!primaryError) {
+      const { data: updatedRf, error: primaryError } = await supabaseAdmin
+        .from('reader_feedback')
+        .update(updateFields)
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (!primaryError && updatedRf) {
         if (authCheck.auth.type === 'api_key') {
           await logApiAudit({
             keyId: authCheck.auth.key.id,
@@ -231,10 +261,10 @@ export async function PATCH(request: NextRequest) {
             entityId: id,
             ip: clientIp,
             status: 'success',
-            details: { status, note },
+            details: { status: updatedRf.status, note },
           })
         }
-        return NextResponse.json({ success: true, id, status, note: note || null })
+        return NextResponse.json({ success: true, item: attachFeedbackNote(updatedRf), id, status: updatedRf.status, note: attachFeedbackNote(updatedRf).note })
       }
     }
 

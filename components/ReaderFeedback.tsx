@@ -69,12 +69,13 @@ export default function ReaderFeedback({
       })
 
       if (!res.ok) {
-        throw new Error('Failed to submit')
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData?.error || 'Unable to send feedback. Please try again.')
       }
 
       setSubmitted(true)
-    } catch {
-      setError('Unable to send feedback. Please try again.')
+    } catch (err: any) {
+      setError(err?.message || 'Unable to send feedback. Please try again.')
     } finally {
       setLoading(false)
     }

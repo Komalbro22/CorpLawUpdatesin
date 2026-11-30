@@ -380,15 +380,15 @@ Tests connection and returns identity.
 
 #### `GET /api/admin/feedback`
 - **Required Scope**: `feedback:read`
-- **Query Params**: `?status=unprocessed|processed|resolved&type=article|calculator&limit=20`
+- **Query Params**: `?status=pending|reviewed|resolved|unprocessed|processed&type=article|calculator|document|glossary|document_set&sentiment=positive|negative&search=keyword&limit=20`
 
 #### `GET /api/admin/feedback/stats`
 - **Required Scope**: `feedback:read`
-- **Response**: `{ "total": 85, "positive": 60, "negative": 25, "unprocessed": 12, "helpful_percentage": 71 }`
+- **Response**: `{ "total": 85, "positive": 60, "negative": 25, "unprocessed": 12, "pending": 12, "reviewed": 18, "resolved": 55, "helpful_percentage": 71 }`
 
 #### `PATCH /api/admin/feedback/<id>`
 - **Required Scope**: `feedback:write`
-- **Request Body**: `{ "status": "resolved", "note": "Clarified in latest article update" }`
+- **Request Body**: `{ "status": "pending|reviewed|resolved", "note": "Clarified in latest article update" }` (either `status` or `note` may be updated independently)
 
 ---
 

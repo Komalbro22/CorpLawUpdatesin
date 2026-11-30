@@ -18,18 +18,21 @@ import {
   BookOpen,
   Calculator,
   FileText,
+  StickyNote,
+  Layers,
 } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import { useToast } from '@/components/Toast'
 
 interface FeedbackItem {
   id: string
-  context_type: 'article' | 'calculator' | 'document'
+  context_type: 'article' | 'calculator' | 'document' | 'glossary' | 'document_set'
   context_title: string
   context_url: string
   sentiment: 'positive' | 'negative'
   tags: string[]
   comment: string | null
+  note?: string | null
   user_email: string | null
   status: 'pending' | 'reviewed' | 'resolved'
   created_at: string
@@ -40,12 +43,16 @@ interface Stats {
   positive: number
   negative: number
   pending: number
+  reviewed?: number
+  resolved?: number
 }
 
 const TYPE_ICONS: Record<string, React.ElementType> = {
   article: BookOpen,
   calculator: Calculator,
   document: FileText,
+  glossary: BookOpen,
+  document_set: Layers,
 }
 
 export default function AdminFeedbackPage() {
@@ -64,20 +71,26 @@ export default function AdminFeedbackPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
+  const [noteDraft, setNoteDraft] = useState('')
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery)
+      setPage(1)
+    }, 300)
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  const fetchFeedback = useCallback(async () => {
-    setLoading(true)
+  const fetchFeedback = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true)
     try {
       const params = new URLSearchParams()
       params.set('page', page.toString())
       if (typeFilter !== 'all') params.set('type', typeFilter)
       if (statusFilter !== 'all') params.set('status', statusFilter)
       if (sentimentFilter !== 'all') params.set('sentiment', sentimentFilter)
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim())
 
       const res = await fetch(`/api/admin/feedback?${params.toString()}`)
       if (!res.ok) throw new Error('Failed to fetch feedback')
@@ -90,9 +103,9 @@ export default function AdminFeedbackPage() {
       console.error(err)
       showToast('Error loading feedback', 'error')
     } finally {
-      setLoading(false)
+      if (!opts?.silent) setLoading(false)
     }
-  }, [page, typeFilter, statusFilter, sentimentFilter, showToast])
+  }, [page, typeFilter, statusFilter, sentimentFilter, debouncedSearch, showToast])
 
   useEffect(() => {
     fetchFeedback()
@@ -110,13 +123,31 @@ export default function AdminFeedbackPage() {
 
       setItems(prev => prev.map(item => (item.id === id ? { ...item, status: newStatus } : item)))
       showToast(`Status updated to ${newStatus}`, 'success')
-      // Refresh stats quietly
-      fetchFeedback()
+      fetchFeedback({ silent: true })
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('admin-badge-refresh'))
       }
     } catch (err: any) {
       showToast('Failed to update status', 'error')
+    } finally {
+      setActionLoadingId(null)
+    }
+  }
+
+  const handleSaveNote = async (id: string) => {
+    setActionLoadingId(id)
+    try {
+      const res = await fetch('/api/admin/feedback', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, note: noteDraft.trim() }),
+      })
+      if (!res.ok) throw new Error('Note save failed')
+      setItems(prev => prev.map(item => (item.id === id ? { ...item, note: noteDraft.trim() || null } : item)))
+      setEditingNoteId(null)
+      showToast('Editorial note saved', 'success')
+    } catch {
+      showToast('Failed to save editorial note', 'error')
     } finally {
       setActionLoadingId(null)
     }
@@ -134,7 +165,7 @@ export default function AdminFeedbackPage() {
 
       setItems(prev => prev.filter(item => item.id !== id))
       showToast('Feedback deleted', 'success')
-      fetchFeedback()
+      fetchFeedback({ silent: true })
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('admin-badge-refresh'))
       }
@@ -154,17 +185,8 @@ export default function AdminFeedbackPage() {
       ? Math.round((stats.positive / (stats.positive + stats.negative || 1)) * 100)
       : 100
 
-  // Filter items in client for search query
-  const displayedItems = items.filter(item => {
-    if (!debouncedSearch.trim()) return true
-    const q = debouncedSearch.toLowerCase()
-    return (
-      item.context_title.toLowerCase().includes(q) ||
-      (item.comment && item.comment.toLowerCase().includes(q)) ||
-      (item.user_email && item.user_email.toLowerCase().includes(q)) ||
-      (item.tags && item.tags.some(t => t.toLowerCase().includes(q)))
-    )
-  })
+  // Server already filters by search, type, status, sentiment; displayedItems keeps null-safe rendering
+  const displayedItems = items
 
   return (
     <div className="space-y-6 pb-16">
@@ -270,6 +292,8 @@ export default function AdminFeedbackPage() {
               <option value="article">Articles Only</option>
               <option value="calculator">Calculators Only</option>
               <option value="document">Documents Only</option>
+              <option value="glossary">Glossary Only</option>
+              <option value="document_set">Document Sets Only</option>
             </select>
 
             {/* Sentiment */}
@@ -421,6 +445,45 @@ export default function AdminFeedbackPage() {
                   </div>
                 )}
 
+                {/* Editorial Note */}
+                {(item.note || editingNoteId === item.id) && (
+                  <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40 text-xs">
+                    <p className="font-semibold text-amber-800 dark:text-amber-300 text-[10px] uppercase tracking-wider mb-1 flex items-center gap-1">
+                      <StickyNote className="size-3" /> Editorial Note:
+                    </p>
+                    {editingNoteId === item.id ? (
+                      <div className="space-y-2">
+                        <textarea
+                          rows={2}
+                          value={noteDraft}
+                          onChange={e => setNoteDraft(e.target.value)}
+                          placeholder="Add internal editorial note..."
+                          className="w-full rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-400"
+                        />
+                        <div className="flex items-center gap-2 justify-end">
+                          <button
+                            type="button"
+                            onClick={() => setEditingNoteId(null)}
+                            className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={actionLoadingId === item.id}
+                            onClick={() => handleSaveNote(item.id)}
+                            className="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 disabled:opacity-50"
+                          >
+                            Save Note
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{item.note}</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Bottom Action Footer */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                   {/* Optional Email */}
@@ -437,9 +500,21 @@ export default function AdminFeedbackPage() {
                     <span className="text-xs text-slate-400 italic">Anonymous feedback</span>
                   )}
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 justify-end">
-                    {item.status !== 'reviewed' && (
+                  {/* Actions — strict one-way progression: pending -> reviewed -> resolved; resolved only offers Reopen */}
+                  <div className="flex flex-wrap items-center gap-2 justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingNoteId(item.id)
+                        setNoteDraft(item.note || '')
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    >
+                      <StickyNote className="size-3" />
+                      {item.note ? 'Edit Note' : 'Add Note'}
+                    </button>
+
+                    {item.status === 'pending' && (
                       <button
                         type="button"
                         disabled={actionLoadingId === item.id}
@@ -451,7 +526,7 @@ export default function AdminFeedbackPage() {
                       </button>
                     )}
 
-                    {item.status !== 'resolved' && (
+                    {(item.status === 'pending' || item.status === 'reviewed') && (
                       <button
                         type="button"
                         disabled={actionLoadingId === item.id}
@@ -468,10 +543,11 @@ export default function AdminFeedbackPage() {
                         type="button"
                         disabled={actionLoadingId === item.id}
                         onClick={() => handleStatusChange(item.id, 'pending')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
-                        title="Revert to pending"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+                        title="Reopen to pending"
                       >
                         <RotateCcw className="size-3" />
+                        {item.status === 'resolved' ? 'Reopen' : null}
                       </button>
                     )}
 

@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { formatFeedbackItem, normalizeFeedbackStatus } from '@/lib/feedback-status'
 
 export const dynamic = 'force-dynamic'
 
 function attachFeedbackNote(item: any) {
-  if (!item) return item
-  if (item.admin_note !== undefined) {
-    return { ...item, note: item.admin_note }
-  }
-  const noteTag = (item.tags || []).find((t: string) => typeof t === 'string' && t.startsWith('note:'))
-  const note = noteTag ? noteTag.slice(5) : null
-  return { ...item, note }
+  return item ? formatFeedbackItem(item) : item
 }
 
 export async function GET(
@@ -71,13 +66,25 @@ export async function PATCH(
   try {
     const { id } = await params
     const body = await request.json()
-    const { status, note } = body
+    const { status: rawStatus, note } = body
 
-    if (!status) {
+    if (rawStatus === undefined && note === undefined) {
       return NextResponse.json(
-        { error: { code: 'VALIDATION_ERROR', message: 'Status parameter is required.' } },
+        { error: { code: 'VALIDATION_ERROR', message: 'Provide status or note to update.' } },
         { status: 400 }
       )
+    }
+
+    let status: string | undefined
+    if (rawStatus !== undefined) {
+      const normalized = normalizeFeedbackStatus(rawStatus)
+      if (!normalized) {
+        return NextResponse.json(
+          { error: { code: 'VALIDATION_ERROR', message: 'Invalid status. Allowed: pending, reviewed, resolved.' } },
+          { status: 400 }
+        )
+      }
+      status = normalized
     }
 
     // 1. Try reader_feedback first
@@ -97,9 +104,12 @@ export async function PATCH(
         }
       }
 
+      const updateFields: Record<string, any> = { tags: updatedTags }
+      if (status !== undefined) updateFields.status = status
+
       const { data: updatedItem, error } = await supabaseAdmin
         .from('reader_feedback')
-        .update({ status, tags: updatedTags })
+        .update(updateFields)
         .eq('id', id)
         .select()
         .single()
