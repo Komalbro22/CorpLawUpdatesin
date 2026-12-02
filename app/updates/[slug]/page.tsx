@@ -39,6 +39,7 @@ import { sanitizeHtml } from '@/lib/sanitize'
 import { mcaForms } from '@/data/mca-forms'
 import ArticleContextTool from '@/components/ArticleContextTool'
 import ReaderFeedback from '@/components/ReaderFeedback'
+import AdSlot from '@/components/AdSlot'
 
 const stripHtml = (html: any) => {
   if (!html) return ''
@@ -477,19 +478,21 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
             fullContent = fullContent.replace(/<style[\s\S]*?<\/style>/gi, '')
         }
         
-        if (relatedForm) {
+        const shouldSplitForInArticleAd = !relatedForm && !update.is_sponsored && readTime >= 3
+        if (relatedForm || shouldSplitForInArticleAd) {
             // Strip outer wrapper <div class="..."> if present to avoid breaking HTML tree across split parts
             const cleanContent = fullContent.replace(/^\s*<div\b[^>]*>/i, '').replace(/<\/div>\s*$/i, '')
+            const splitIndex = relatedForm ? 3 : 4
             
             const pTags = cleanContent.split('</p>')
-            if (pTags.length > 3) {
-                contentPart1 = (extractedStyles ? extractedStyles + '\n' : '') + pTags.slice(0, 3).join('</p>') + '</p>'
-                contentPart2 = (extractedStyles ? extractedStyles + '\n' : '') + pTags.slice(3).join('</p>')
+            if (pTags.length > splitIndex) {
+                contentPart1 = (extractedStyles ? extractedStyles + '\n' : '') + pTags.slice(0, splitIndex).join('</p>') + '</p>'
+                contentPart2 = (extractedStyles ? extractedStyles + '\n' : '') + pTags.slice(splitIndex).join('</p>')
             } else {
                 const mdParas = cleanContent.split(/\n\n+/)
-                if (mdParas.length > 3) {
-                    contentPart1 = (extractedStyles ? extractedStyles + '\n' : '') + mdParas.slice(0, 3).join('\n\n') + '\n\n'
-                    contentPart2 = (extractedStyles ? extractedStyles + '\n' : '') + mdParas.slice(3).join('\n\n')
+                if (mdParas.length > splitIndex) {
+                    contentPart1 = (extractedStyles ? extractedStyles + '\n' : '') + mdParas.slice(0, splitIndex).join('\n\n') + '\n\n'
+                    contentPart2 = (extractedStyles ? extractedStyles + '\n' : '') + mdParas.slice(splitIndex).join('\n\n')
                 } else {
                     contentPart1 = (extractedStyles ? extractedStyles + '\n' : '') + cleanContent
                 }
@@ -1052,6 +1055,14 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                             </div>
                         )}
                         
+                        {!relatedForm &&
+                            !update.is_sponsored &&
+                            !(update.slug?.includes('ibbi-reg-47b') || update.slug?.includes('liquidation-forms-fee') || update.slug?.includes('delayed-liquidation')) &&
+                            readTime >= 3 &&
+                            contentPart2 && (
+                            <AdSlot variant="in-article" />
+                        )}
+
                         {contentPart2 && <MarkdownRenderer content={contentPart2} enableGazetteDownloadPrompt sponsoredLinks={!!update.is_sponsored} holdExternalLinks={!!update.hold_external_links} />}
                     </div>
                 </ErrorBoundary>
@@ -1166,6 +1177,10 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
             <div className="my-8 print:hidden min-h-[140px]">
                 <GooglePreferredSourceButton variant="banner" location="article_bottom_banner" slug={update.slug} />
             </div>
+
+            {!update.is_sponsored && (
+                <AdSlot variant="display" />
+            )}
 
             {/* 6. RELATED UPDATES */}
             {related.length > 0 && (
