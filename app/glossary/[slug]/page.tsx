@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import GlossaryActions from '@/components/GlossaryActions'
 import ReaderFeedback from '@/components/ReaderFeedback'
+import AdSlot from '@/components/AdSlot'
 import { GlossaryPdfData } from '@/lib/pdf/generateGlossaryPdf'
 import { 
   parseGlossaryMetadata, 
@@ -731,6 +732,10 @@ ${term.keywords && term.keywords.length > 0 ? `## Related Searches` : ''}
               contextUrl={canonicalUrl} 
             />
           </div>
+
+          {totalWords >= QUALITY_GATE_WORD_COUNT && (
+            <AdSlot variant="display" className="my-6" />
+          )}
 
         </article>
 
