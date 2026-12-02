@@ -5,6 +5,7 @@ import MSMEFeeCalc from '../components/MSMEFeeCalc'
 import MSMEFAQ from './MSMEFAQ'
 import { supabase } from '@/lib/supabase'
 import ReaderFeedback from '@/components/ReaderFeedback'
+import AdSlot from '@/components/AdSlot'
 import { calculateMsmeInterest } from '@/lib/penaltyCalculator'
 
 export const metadata: Metadata = {
@@ -518,6 +519,7 @@ export default async function MSMEFeePage() {
             contextTitle="MSME Delayed Payment Interest Calculator"
             contextUrl="https://www.corplawupdates.in/tools/fee-calculator/msme"
           />
+          <AdSlot variant="display" className="mt-8 mb-0" />
         </div>
       </div>
 

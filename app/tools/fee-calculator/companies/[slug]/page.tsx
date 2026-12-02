@@ -6,6 +6,7 @@ import JsonLd from '@/components/JsonLd'
 import FormSpecificCalc from './FormSpecificCalc'
 import SPICePlusAdditions from './SPICePlusAdditions'
 import ReaderFeedback from '@/components/ReaderFeedback'
+import AdSlot from '@/components/AdSlot'
 import { formatDate } from '@/lib/utils'
 
 export function generateStaticParams() {
@@ -1069,6 +1070,9 @@ export default async function FormSpecificPage({ params }: { params: Promise<{ s
             contextUrl={`https://www.corplawupdates.in/tools/fee-calculator/companies/${form.slug}`}
           />
         </div>
+
+        {/* Minimalist AdSense Display Unit */}
+        <AdSlot variant="display" className="mt-8 mb-0" />
       </div>
 
       <div className="max-w-5xl mx-auto px-4 mb-20">

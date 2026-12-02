@@ -16,7 +16,7 @@ export default function AdSenseScript() {
   return (
     <Script
       id="google-adsense-script"
-      strategy="lazyOnload"
+      strategy="afterInteractive"
       src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
       crossOrigin="anonymous"
     />

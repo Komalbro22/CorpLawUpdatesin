@@ -5,6 +5,7 @@ import IBBIFeeCalc from './components/IBBIFeeCalc';
 import IBBIFAQ from './components/IBBIFAQ';
 import { IBBI_FAQS } from './ibbiFaqsData';
 import ReaderFeedback from '@/components/ReaderFeedback';
+import AdSlot from '@/components/AdSlot';
 import { Scale, ShieldAlert, Sparkles, BookOpen, Clock, FileCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -339,6 +340,7 @@ export default function IBBICalculatorPage() {
           contextTitle="IBBI Delayed Filing Fee & Liquidation Calculator"
           contextUrl="https://www.corplawupdates.in/tools/fee-calculator/ibbi"
         />
+        <AdSlot variant="display" className="mt-8 mb-0" />
       </main>
     </div>
   );

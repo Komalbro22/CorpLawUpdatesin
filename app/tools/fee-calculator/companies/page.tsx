@@ -5,6 +5,7 @@ import CompanyFAQ from './CompanyFAQ'
 import { companyFaqs } from './companyFaqsData'
 import { mcaForms } from '@/data/mca-forms'
 import UnifiedCalculator from './UnifiedCalculator'
+import AdSlot from '@/components/AdSlot'
 
 export const metadata: Metadata = {
   title: {
@@ -448,6 +449,7 @@ export default function CompaniesFeePage() {
       {/* Interactive Unified Calculator Widget */}
       <div className="max-w-5xl mx-auto px-4 relative z-10 -mt-8 mb-12">
         <UnifiedCalculator />
+        <AdSlot variant="display" className="mt-8 mb-0" />
       </div>
 
       {/* Dedicated Workspace Spotlight Banner Cards */}

@@ -5,6 +5,7 @@ import LLPFeeCalc from '../components/LLPFeeCalc'
 import LLPFAQ from './LLPFAQ'
 import { LLP_FAQS } from './faq-data'
 import ReaderFeedback from '@/components/ReaderFeedback'
+import AdSlot from '@/components/AdSlot'
 
 export const metadata: Metadata = {
   title: {
@@ -329,6 +330,7 @@ export default function LLPFeePage() {
             contextUrl="https://www.corplawupdates.in/tools/fee-calculator/llp"
           />
         </div>
+        <AdSlot variant="display" className="mt-8 mb-0" />
       </div>
 
       {/* SEO & FAQ Knowledge Modules */}
