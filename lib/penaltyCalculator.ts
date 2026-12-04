@@ -718,8 +718,17 @@ export interface RbiBankRateEntry {
  */
 export const VERIFIED_RBI_BANK_RATE_DATASET: RbiBankRateEntry[] = [
   {
-    effectiveFrom: '2025-12-05',
+    effectiveFrom: '2026-12-04',
     effectiveTo: '9999-12-31',
+    bankRate: 6.25,
+    statutoryRate: 18.75,
+    rbiNotificationReference: 'RBI Press Release No. 2026-2027/1638 (64th MPC Resolution) dated 04.12.2026',
+    sourceUrl: 'https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx',
+    verifiedAt: '2026-12-04'
+  },
+  {
+    effectiveFrom: '2025-12-05',
+    effectiveTo: '2026-12-03',
     bankRate: 5.75,
     statutoryRate: 17.25,
     rbiNotificationReference: 'RBI Circular No. DoR.RET.REC.239/12.01.001/2026-27 (RBI/2026-27/283) dated 07.10.2026',

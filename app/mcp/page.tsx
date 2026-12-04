@@ -175,12 +175,12 @@ const TOOLS = [
     params: [],
     sampleCurl: 'curl -s "https://www.corplawupdates.in/api/rbi/webmcp"',
     sampleResponse: {
-      repoRate: '6.50%',
-      sdfRate: '6.25%',
-      msfRate: '6.75%',
-      bankRate: '6.75%',
-      stance: 'Neutral / Withdrawal of Accommodation',
-      lastUpdated: '2026-08-10',
+      repoRate: '6.00%',
+      sdfRate: '5.75%',
+      msfRate: '6.25%',
+      bankRate: '6.25%',
+      stance: 'Calibrated Tightening',
+      lastUpdated: '2026-12-04',
     },
   },
   {

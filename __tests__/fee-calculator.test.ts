@@ -1406,8 +1406,8 @@ describe("Verified RBI Bank Rate Dataset — [VERIFIED RATE DATA]", () => {
       } else {
         // Last active entry must extend to 9999-12-31
         expect(entry.effectiveTo).toBe("9999-12-31");
-        expect(entry.bankRate).toBe(5.75);
-        expect(entry.statutoryRate).toBe(17.25);
+        expect(entry.bankRate).toBe(6.25);
+        expect(entry.statutoryRate).toBe(18.75);
       }
     }
   });

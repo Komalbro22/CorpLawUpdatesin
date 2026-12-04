@@ -6,7 +6,7 @@
  * - Specified Companies (Furnishing of Information about Payment to Micro and Small Enterprise Suppliers) Order, 2019
  * - MSMED Act, 2006 (Sections 15, 16, 18, 19, 22, 23, 24)
  * - Section 43B(h) Income Tax Act, 1961 (renumbered Sec 37(2)(g) from TY 2026-27)
- * - RBI Bank Rate (5.75% -> 3× Bank Rate = 17.25% p.a. compound monthly)
+ * - RBI Bank Rate (6.25% -> 3× Bank Rate = 18.75% p.a. compound monthly)
  * - MCA V3 Portal 4-category reporting architecture
  * - Real ROC Orders: Natrinai Ventures Ltd (₹9L), Samsung R&D (~₹11.67L)
  */
@@ -113,8 +113,8 @@ export interface Msme1CalculationResult {
   }[];
 }
 
-export const CURRENT_RBI_BANK_RATE = 5.75; // RBI Circular DoR.RET.REC.239/12.01.001/2026-27 dated 07.10.2026
-export const MSME_PENAL_INTEREST_RATE = 3 * CURRENT_RBI_BANK_RATE; // 17.25% p.a.
+export const CURRENT_RBI_BANK_RATE = 6.25; // RBI Press Release 2026-2027/1638 (64th MPC) dated 04.12.2026
+export const MSME_PENAL_INTEREST_RATE = 3 * CURRENT_RBI_BANK_RATE; // 18.75% p.a.
 export const STANDARD_CORPORATE_TAX_RATE = 0.2517; // 25.17% (Base 22% + 10% Surcharge + 4% Cess)
 
 /**
@@ -342,7 +342,7 @@ export function calculateMsme1Compliance(params: Msme1CalculationParams): Msme1C
     {
       step: 4,
       title: 'Calculate Section 16 Interest & Section 43B(h) Provision',
-      description: `Provide for compound interest at 17.25% p.a. (3× 5.75% RBI Bank Rate) with monthly rests and mark non-deductible in tax audit return.`,
+      description: `Provide for compound interest at ${MSME_PENAL_INTEREST_RATE.toFixed(2)}% p.a. (3× ${CURRENT_RBI_BANK_RATE.toFixed(2)}% RBI Bank Rate) with monthly rests and mark non-deductible in tax audit return.`,
       mandatory: delayedPrincipalAmount > 0
     },
     {

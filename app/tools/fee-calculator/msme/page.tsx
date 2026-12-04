@@ -156,7 +156,7 @@ const msmeWorkedExample = calculateMsmeInterest({
   invoiceAmount: 1000000,
   deliveryDate: '2026-01-01',
   actualPaymentDate: '2026-04-01',
-  bankRateOverride: 5.75,
+  bankRateOverride: 6.25,
 })
 
 function MSMESEO() {
@@ -188,7 +188,7 @@ function MSMESEO() {
             3x RBI Bank Rate Compounding (Section 16)
           </div>
           <p className="text-xs text-red-800 dark:text-red-300 leading-relaxed">
-            Delayed amounts attract mandatory compound interest with calendar monthly rests at <strong>3x the RBI Bank Rate</strong>. With the operative RBI Bank Rate benchmarked at <strong>5.75%</strong>, the applicable statutory interest rate is <strong>17.25% p.a.</strong> (compounded monthly).
+            Delayed amounts attract mandatory compound interest with calendar monthly rests at <strong>3x the RBI Bank Rate</strong>. With the operative RBI Bank Rate benchmarked at <strong>6.25%</strong> (w.e.f. 4 December 2026), the applicable statutory interest rate is <strong>18.75% p.a.</strong> (compounded monthly).
           </p>
         </div>
 
@@ -241,13 +241,13 @@ function MSMESEO() {
             </thead>
             <tbody className="divide-y divide-slate-800/80 text-slate-300 font-mono">
               <tr>
-                <td className="py-2.5 px-3 font-sans font-medium text-white">FY 2026-27 (as on 31st March 2026)</td>
-                <td className="py-2.5 px-3">5.75%</td>
-                <td className="py-2.5 px-3 font-bold text-amber-400 text-sm">17.25% p.a.</td>
-                <td className="py-2.5 px-3 font-sans text-slate-400 text-[11px]">Section 16 MSMED Act 2006</td>
+                <td className="py-2.5 px-3 font-sans font-medium text-white">FY 2026-27 (w.e.f. 4 Dec 2026 — 64th MPC)</td>
+                <td className="py-2.5 px-3">6.25%</td>
+                <td className="py-2.5 px-3 font-bold text-amber-400 text-sm">18.75% p.a.</td>
+                <td className="py-2.5 px-3 font-sans text-slate-400 text-[11px]">RBI PR 2026-2027/1638 &amp; Sec 16 MSMED Act</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-3 font-sans font-medium text-white">FY 2025-26 (Full Fiscal Year)</td>
+                <td className="py-2.5 px-3 font-sans font-medium text-white">FY 2025-26 &amp; FY 2026-27 (5 Dec 2025 – 3 Dec 2026)</td>
                 <td className="py-2.5 px-3">5.75%</td>
                 <td className="py-2.5 px-3 font-bold text-amber-400 text-sm">17.25% p.a.</td>
                 <td className="py-2.5 px-3 font-sans text-slate-400 text-[11px]">Section 16 MSMED Act 2006</td>
@@ -363,7 +363,7 @@ function MSMESEO() {
           =Principal * ((1 + (AnnualRate/12))^Months - 1)
         </div>
         <p className="text-[11px] text-emerald-800 dark:text-emerald-400">
-          Example: For ₹5,00,000 overdue at 17.25% p.a. for 4 delayed months, enter: <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded-sm font-mono">=500000 * ((1 + (17.25%/12))^4 - 1)</code>. You can also export an itemized calculation schedule PDF directly using the <strong>Download PDF</strong> button in our calculator above.
+          Example: For ₹5,00,000 overdue at 18.75% p.a. (3× 6.25% Bank Rate) for 4 delayed months, enter: <code className="bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded-sm font-mono">=500000 * ((1 + (18.75%/12))^4 - 1)</code>. You can also export an itemized calculation schedule PDF directly using the <strong>Download PDF</strong> button in our calculator above.
         </p>
       </div>
 
@@ -463,7 +463,7 @@ async function getSettings() {
   const { data: siteData } = await supabase
     .from('site_settings')
     .select('key, value')
-    .in('key', ['next_mpc_date'])
+    .in('key', ['next_mpc_date', 'msf_rate'])
 
   const settings: Record<string, string> = {}
   data?.forEach(row => {
@@ -477,11 +477,11 @@ async function getSettings() {
 
 export default async function MSMEFeePage() {
   const settings = await getSettings()
-  const rawBankRate = settings.rbi_bank_rate
-  const bankRateStr = (!rawBankRate || rawBankRate === '5.50' || rawBankRate === '5.5') ? '5.75' : rawBankRate
-  const bankRateNum = parseFloat(bankRateStr) || 5.75
+  const rawBankRate = settings.rbi_bank_rate || (settings.msf_rate ? settings.msf_rate.replace('%', '').trim() : '')
+  const bankRateStr = (!rawBankRate || rawBankRate === '5.50' || rawBankRate === '5.5') ? '6.25' : rawBankRate
+  const bankRateNum = parseFloat(bankRateStr) || 6.25
   const msmeRateNum = bankRateNum * 3
-  const nextMpcDate = settings.next_mpc_date || 'Scheduled MPC'
+  const nextMpcDate = settings.next_mpc_date || 'February 3 to 5, 2027'
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 transition-colors duration-200 pb-20">

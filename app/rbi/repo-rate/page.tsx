@@ -30,16 +30,16 @@ export const revalidate = 300 // 5 minutes fallback
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getRateSettings()
-  const rate = settings.current_repo_rate || '5.50%'
-  const rawDate = settings.current_repo_rate_date || 'November 2026 (In Force)'
-  const cleanDate = rawDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'November 2026'
-  const nextMpc = settings.next_mpc_date || 'December 2 to 4, 2026'
-  const sdfRate = settings.sdf_rate || '5.25%'
-  const msfRate = settings.msf_rate || '5.75%'
+  const rate = settings.current_repo_rate || '6.00%'
+  const rawDate = settings.current_repo_rate_date || 'December 2026 (In Force)'
+  const cleanDate = rawDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'December 2026'
+  const nextMpc = settings.next_mpc_date || 'February 3 to 5, 2027'
+  const sdfRate = settings.sdf_rate || '5.75%'
+  const msfRate = settings.msf_rate || '6.25%'
 
   return {
-    title: { absolute: `Current RBI Repo Rate: ${rate} | CorpLawUpdates.in` },
-    description: `Current RBI repo rate (${rate}), SDF (${sdfRate}), MSF (${msfRate}), and Bank Rate in 2026. Calculate loan EMI adjustments and track next MPC meeting dates (${nextMpc}).`,
+    title: { absolute: `Current RBI Repo Rate: ${rate} (Dec 2026) | CorpLawUpdates.in` },
+    description: `Current RBI repo rate (${rate}, +50 bps hike on 4 Dec 2026), SDF (${sdfRate}), MSF (${msfRate}), and Bank Rate (${msfRate}). Calculate loan EMI adjustments and track next MPC meeting (${nextMpc}).`,
     keywords: [
       'new repo rate effective date',
       'rbi repo rate effective date',
@@ -48,35 +48,34 @@ export async function generateMetadata(): Promise<Metadata> {
       'repo rate effective date',
       'repo rate changes in 2026',
       'repo rate 2026',
-      'rbi monetary policy next date 2026',
+      'rbi monetary policy next date 2027',
       'repo rate change effective date',
       'rbi new repo rate effective date',
       'new repo rate of rbi effective date',
       'new repo rate applicable from which date',
       'new repo rate implementation date',
-      'repo rate 5.50 effective date',
+      'repo rate 6.00 effective date',
+      'rbi repo rate 6 percent december 2026',
       'msf and sdf rate',
       'sdf and msf rate',
       'revised repo rate effective date',
       'when new repo rate will be applicable',
       'repo rate kitna hai 2026',
-      'will repo rate increase in 2026',
-      'repo rate change date 2026',
+      'will repo rate increase in 2027',
+      'repo rate change date december 2026',
       'sbi repo rate today',
-      'pnb sms interest rate modified 08 10 2026',
       'what is the current repo rate of rbi in india',
       'current repo rate',
       'current rbi repo rate',
       'repo rate today',
-      'rbi repo rate november 2026',
-      'current repo rate november 2026',
-      'november 2026 rbi repo rate',
-      'rbi repo rate october 2026',
-      'october 2026 rbi repo rate hike',
+      'rbi repo rate december 2026',
+      'current repo rate december 2026',
+      'december 2026 rbi repo rate',
+      'december 2026 rbi repo rate hike 50 bps',
       'current repo rate of india',
       'rbi repo rate today',
       'rbi repo rate',
-      'rbi current standing deposit facility rate october 2026 official sdf msf difference',
+      'rbi current standing deposit facility rate december 2026 official sdf msf difference',
       'sdf loan interest rate',
       'repo rate impact on home loan emi',
       'bank rate india 2026',
@@ -132,13 +131,13 @@ export default async function RepoRatePage() {
     getRateHistory(),
   ])
 
-  const repoRate = settings.current_repo_rate || '5.50%'
-  const rawRateDate = settings.current_repo_rate_date || 'November 2026 (In Force)'
-  const cleanRateDate = rawRateDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'November 2026'
-  const nextMpc = settings.next_mpc_date || 'December 2 to 4, 2026'
+  const repoRate = settings.current_repo_rate || '6.00%'
+  const rawRateDate = settings.current_repo_rate_date || 'December 2026 (In Force)'
+  const cleanRateDate = rawRateDate.replace(/\(.*?\)/g, '').replace(/62st/gi, '62nd').trim() || 'December 2026'
+  const nextMpc = settings.next_mpc_date || 'February 3 to 5, 2027'
   const stance = settings.mpc_stance || 'Calibrated Tightening'
-  const sdfRate = settings.sdf_rate || '5.25%'
-  const msfRate = settings.msf_rate || '5.75%'
+  const sdfRate = settings.sdf_rate || '5.75%'
+  const msfRate = settings.msf_rate || '6.25%'
 
   // Schema.org FAQPage structured data for Google Rich Snippets & AI Overviews
   const faqSchema = {
@@ -150,7 +149,7 @@ export default async function RepoRatePage() {
         name: 'From which date is the new RBI repo rate effective? (Effective Date & Implementation Schedule)',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `The new policy repo rate of ${repoRate} is effective immediately from 7 October 2026 for all RBI and interbank liquidity operations. For commercial bank retail borrowers (home loans, car loans, MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), the revised rate takes effect from 8 October 2026 or on the borrower's next scheduled interest reset date (typically the 1st of the subsequent month or quarter).`
+          text: `The new policy repo rate of ${repoRate} stands adjusted with the 64th MPC resolution dated 4 December 2026 (Press Release 2026-2027/1638) for all RBI and interbank liquidity operations. For commercial bank retail borrowers (home loans, car loans, MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), banks revise their benchmark lending rates following the announcement or on the borrower's next scheduled interest reset date.`
         }
       },
       {
@@ -158,15 +157,15 @@ export default async function RepoRatePage() {
         name: `What is the current repo rate of RBI in India (${cleanRateDate})?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `The current RBI repo rate in India is ${repoRate} as of ${cleanRateDate}. This policy rate was hiked by 25 basis points (from 5.25% to 5.50%) with a shift to a Calibrated Tightening stance by the 6-member Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra in its 63rd meeting. Because the MPC reviews interest rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`
+          text: `The current RBI repo rate in India is ${repoRate} as of ${cleanRateDate}. This policy rate was hiked by 50 basis points (from 5.50% to 6.00%) with a Calibrated Tightening stance retained by the 6-member Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra in its 64th meeting (2–4 December 2026, 5-1 vote). Because the MPC reviews interest rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`
         }
       },
       {
         '@type': 'Question',
-        name: 'Why did banks (SBI, PNB, HDFC, Bank of Baroda) send SMS stating interest rate modified from 08/10/2026?',
+        name: 'Why did banks (SBI, PNB, HDFC, Bank of Baroda) send SMS about EBLR/RLLR interest rate revisions?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Under RBI guidelines on External Benchmark Linked Lending Rates (EBLR), commercial banks are required to adjust floating loan interest rates in tandem with repo rate revisions. When RBI hiked the repo rate by 25 bps on 7 October 2026, leading public and private banks (including SBI, Punjab National Bank, HDFC Bank, and Bank of Baroda) updated their benchmark lending rates effective from 8 October 2026. Borrowers received automated SMS notifications alerting them of this mandatory benchmark revision.`
+          text: `Under RBI guidelines on External Benchmark Linked Lending Rates (EBLR), commercial banks are required to adjust floating loan interest rates in tandem with repo rate revisions. Following the 50 bps repo rate hike to ${repoRate} on 4 December 2026 (after the earlier 25 bps hike in October 2026), leading public and private banks update their EBLR/RLLR benchmarks and notify borrowers via SMS on their scheduled reset window.`
         }
       },
       {
@@ -174,31 +173,31 @@ export default async function RepoRatePage() {
         name: 'What are the current SDF, MSF, Bank Rate, CRR, and SLR rates in India?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Following the October 2026 policy hike, India's key policy interest rates and reserve requirements are: Policy Repo Rate: ${repoRate}, Standing Deposit Facility (SDF): ${sdfRate}, Marginal Standing Facility (MSF): ${msfRate}, Bank Rate: ${msfRate}, Fixed Reverse Repo Rate: 3.35%, Cash Reserve Ratio (CRR): 4.50%, and Statutory Liquidity Ratio (SLR): 18.00%.`
+          text: `Following the December 2026 policy hike, India's key policy interest rates and reserve requirements are: Policy Repo Rate: ${repoRate}, Standing Deposit Facility (SDF): ${sdfRate}, Marginal Standing Facility (MSF): ${msfRate}, Bank Rate: ${msfRate}, Fixed Reverse Repo Rate: 3.35%, Cash Reserve Ratio (CRR): 4.50%, and Statutory Liquidity Ratio (SLR): 18.00%.`
         }
       },
       {
         '@type': 'Question',
-        name: 'When is the next RBI MPC meeting in December 2026?',
+        name: 'When is the next RBI MPC meeting in 2027?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `The next RBI Monetary Policy Committee meeting is scheduled for ${nextMpc}. The 3-day policy deliberation concludes on December 4, 2026 at 10:00 AM IST with the Governor's policy resolution announcement, followed by detailed meeting minutes published 14 days later.`
+          text: `The next RBI Monetary Policy Committee meeting is scheduled for ${nextMpc}. The 3-day policy deliberation concludes on 5 February 2027 at 10:00 AM IST with the Governor's policy resolution announcement, while the minutes of the December 2026 meeting are published on 18 December 2026.`
         }
       },
       {
         '@type': 'Question',
-        name: 'Will the RBI repo rate increase further or decrease in December 2026?',
+        name: 'Will the RBI repo rate increase further or decrease in 2027?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Rate cuts are ruled out in the near term because the MPC shifted its monetary policy stance to 'Calibrated Tightening'. With headline CPI inflation projected to average 5.8% over Q2-Q4 FY27 (peaking at 6.0% in Q3), economists and policy analysts project either a rate pause (hold at 5.50%) or a potential 25 bps follow-up hike, but no rate cuts until mid-2027.`
+          text: `Near-term rate cuts are off the table because the MPC retained its 'Calibrated Tightening' stance and noted that the quantum and duration of the tightening cycle will depend on incoming data. With October 2026 CPI inflation hitting 6.1% and FY27 CPI projected at 5.3%, future decisions could involve another hike or a pause, not an early cut.`
         }
       },
       {
         '@type': 'Question',
-        name: 'How does the current repo rate affect floating home loan EMIs (SBI, HDFC, ICICI, PNB)?',
+        name: 'How does the current 6.00% repo rate affect floating home loan EMIs (SBI, HDFC, ICICI, PNB)?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `All floating-rate retail home loans sanctioned by commercial banks are mandated by the RBI to be linked to External Benchmark Lending Rates (EBLR/RLLR). With the repo rate at ${repoRate}, home loan interest rates average between 8.65% and 9.60% p.a. across major lenders (SBI, HDFC Bank, ICICI Bank, PNB). A 25 bps hike adds approximately ₹16 per lakh in monthly EMI on a 20-year loan (approx. ₹480/month on a ₹30 lakh loan).`
+          text: `All floating-rate retail home loans sanctioned by commercial banks are mandated by the RBI to be linked to External Benchmark Lending Rates (EBLR/RLLR). With the repo rate hiked by 50 bps to ${repoRate}, home loan interest rates move up accordingly across major lenders. A 50 bps hike adds approximately ₹32 per lakh in monthly EMI on a 20-year loan (approx. ₹960/month on a ₹30 lakh loan).`
         }
       },
       {
@@ -206,7 +205,7 @@ export default async function RepoRatePage() {
         name: 'RBI Repo Rate 2026: Kab Se Lagu Hoga Aur Loan Par Kya Asar Padega? (यह कब से लागू होगा?)',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `RBI का नया रेपो रेट 5.50% 7 अक्टूबर 2026 से तुरंत लागू (Effective Immediately) हो चुका है। बैंकों के होम लोन और पर्सनल लोन (EBLR/RLLR) पर यह 8 अक्टूबर 2026 या अगली रीसेट तारीख से लागू हो रहा है। 25 बेसिस पॉइंट की बढ़ोतरी से 20 साल के होम लोन पर प्रति 1 लाख रुपये पर लगभग ₹16 प्रति माह की EMI बढ़ोतरी होगी (यानी ₹30 लाख के लोन पर लगभग ₹480/महीना अधिक EMI)।`
+          text: `RBI का नया रेपो रेट 6.00% (50 bps बढ़ोतरी के बाद) 4 दिसंबर 2026 की MPC घोषणा के साथ लागू (Adjusted) हो चुका है। बैंकों के होम लोन और पर्सनल लोन (EBLR/RLLR) पर यह अगली रीसेट तारीख या बैंक के अपडेट चक्र के अनुसार लागू होता है। 50 बेसिस पॉइंट की बढ़ोतरी से 20 साल के होम लोन पर प्रति 1 लाख रुपये पर लगभग ₹32 प्रति माह की EMI बढ़ोतरी होगी (यानी ₹30 लाख के लोन पर लगभग ₹960/महीना अधिक EMI)।`
         }
       },
       {
@@ -238,7 +237,7 @@ export default async function RepoRatePage() {
         name: 'What are the GDP growth and inflation projections by RBI for 2026-27?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'The RBI MPC projects real GDP growth for FY 2026-27 at 7.1% (Q2: 7.2%, Q3: 6.9%, Q4: 6.8%, Q1 FY28: 7.1%) and headline CPI inflation at 5.2% (Q2: 4.9%, Q3: 6.0%, Q4: 5.7%, Q1 FY28: 5.6%).'
+          text: 'In its December 2026 resolution, the RBI MPC revised real GDP growth for FY 2026-27 upward to 7.5% (Q2 actual: 7.9%, Q3: 7.5%, Q4: 7.1%, Q1 FY28: 7.2%, Q2 FY28: 7.3%) and headline CPI inflation to 5.3% (Q3: 6.3%, Q4: 6.1%, Q1 FY28: 5.8%, Q2 FY28: 5.3%).'
         }
       }
     ]
@@ -339,21 +338,21 @@ export default async function RepoRatePage() {
           </p>
 
           <p className="text-slate-300 text-sm max-w-2xl mx-auto leading-relaxed">
-            Unanimously Hiked (+25 bps) by the 6-member Monetary Policy Committee (MPC) · Chaired by Governor Shri Sanjay Malhotra · <strong>{stance} Stance</strong>
+            Hiked (+50 bps) by the 6-member Monetary Policy Committee (MPC, 5-1 vote) · Chaired by Governor Shri Sanjay Malhotra · <strong>{stance} Stance</strong>
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-xs">
               <CheckCircle2 className="size-3.5 text-emerald-400" aria-hidden="true" />
-              Effective Date: Immediately from 7 October 2026
+              Effective Date: 4 December 2026 (PR 2026-2027/1638)
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/10 backdrop-blur-xs">
               <Building2 className="size-3.5 text-blue-400" aria-hidden="true" />
-              Bank Loan Resets: From 8 October 2026 onwards
+              Bank Loan Resets: Next EBLR/RLLR Cycle
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-white/10 text-slate-200 border border-white/10 backdrop-blur-xs">
               <Clock className="size-3.5 text-amber-400" aria-hidden="true" />
-              Next MPC Decision: December 4, 2026 (10 AM IST)
+              Next MPC Decision: {nextMpc}
             </span>
           </div>
 
@@ -410,7 +409,7 @@ export default async function RepoRatePage() {
               What is the Current Repo Rate &amp; Effective Date of RBI in India? ({cleanRateDate})
             </h2>
             <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
-              The current RBI repo rate in India is <strong className="text-blue-700 dark:text-blue-400 font-extrabold text-lg tabular-nums">{repoRate}</strong>, which took effect with <strong className="text-emerald-700 dark:text-emerald-400 font-bold">immediate effect on 7 October 2026</strong> for all central bank and interbank liquidity operations. For commercial bank retail loans (home, personal, car, and MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), bank loan rate resets take effect from <strong>8 October 2026 onwards</strong> or on the borrower&apos;s scheduled monthly/quarterly reset cycle. At its 63rd meeting on October 7, 2026 (Press Release 2026-2027/1264), the Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra voted unanimously to increase the policy repo rate by 25 bps from 5.25% to 5.50%. Consequently, the Standing Deposit Facility (SDF) rate stands adjusted to <strong className="tabular-nums">{sdfRate}</strong>, the Marginal Standing Facility (MSF) and Bank Rate to <strong className="tabular-nums">{msfRate}</strong>, and Fixed Reverse Repo is 3.35%. The MPC also shifted its policy stance to <em>{stance}</em>, signaling that near-term rate cuts are off the table. This benchmark rate remains operative until the 64th MPC resolution on <strong>{nextMpc}</strong>.
+              The current RBI repo rate in India is <strong className="text-blue-700 dark:text-blue-400 font-extrabold text-lg tabular-nums">{repoRate}</strong>, adjusted with the <strong className="text-emerald-700 dark:text-emerald-400 font-bold">64th MPC resolution dated 4 December 2026</strong> (Press Release 2026-2027/1638) for all central bank and interbank liquidity operations. For commercial bank retail loans (home, personal, car, and MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), bank loan rate resets take effect on the lender&apos;s updated benchmark cycle or the borrower&apos;s scheduled monthly/quarterly reset date. At its 64th meeting (2–4 December 2026), the Monetary Policy Committee (MPC) chaired by Governor Shri Sanjay Malhotra voted 5–1 to increase the policy repo rate by 50 bps from 5.50% to 6.00%. Consequently, the Standing Deposit Facility (SDF) rate stands adjusted to <strong className="tabular-nums">{sdfRate}</strong>, the Marginal Standing Facility (MSF) and Bank Rate to <strong className="tabular-nums">{msfRate}</strong>, and Fixed Reverse Repo is 3.35%. The MPC retained its <em>{stance}</em> stance, signaling that near-term rate cuts remain off the table. This benchmark rate remains operative until the 65th MPC resolution on <strong>{nextMpc}</strong>.
             </p>
           </div>
 
@@ -594,7 +593,7 @@ export default async function RepoRatePage() {
           ))}
         </div>
 
-        {/* 63rd MPC MEETING SUMMARY & OFFICIAL RATIONALE BANNER */}
+        {/* 64th MPC MEETING SUMMARY & OFFICIAL RATIONALE BANNER */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
@@ -603,11 +602,11 @@ export default async function RepoRatePage() {
                   <Landmark className="size-5" aria-hidden="true" />
                 </span>
                 <h2 className="text-xl font-heading font-bold text-slate-900 dark:text-white">
-                  63rd MPC Meeting Key Decisions &amp; Official Resolution (October 2026)
+                  64th MPC Meeting Key Decisions &amp; Official Resolution (December 2026)
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Resolution of the Monetary Policy Committee published via RBI Press Release No. 2026-2027/1264 on October 7, 2026.
+                Resolution of the Monetary Policy Committee published via RBI Press Release No. 2026-2027/1638 on December 4, 2026.
               </p>
             </div>
             <a
@@ -617,7 +616,7 @@ export default async function RepoRatePage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0 self-start sm:self-auto"
             >
               <FileText className="size-3.5 text-red-600 dark:text-red-400" aria-hidden="true" />
-              <span>Official RBI PR 1264</span>
+              <span>Official RBI PR 1638</span>
               <ExternalLink className="size-3 text-slate-400" aria-hidden="true" />
             </a>
           </div>
@@ -627,26 +626,26 @@ export default async function RepoRatePage() {
             <div className="p-5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/40 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-blue-900 dark:text-blue-300 uppercase tracking-wider">Real GDP Growth (2026-27)</span>
-                <span className="text-lg font-heading font-black text-blue-800 dark:text-blue-200 tabular-nums">7.1% Projected</span>
+                <span className="text-lg font-heading font-black text-blue-800 dark:text-blue-200 tabular-nums">7.5% Projected</span>
               </div>
               <p className="text-xs text-blue-900/80 dark:text-blue-200/80 leading-relaxed">
-                Projected quarterly trajectory: <strong className="tabular-nums">Q1 (actual): 7.8%</strong> | <strong className="tabular-nums">Q2: 7.2%</strong> | <strong className="tabular-nums">Q3: 6.9%</strong> | <strong className="tabular-nums">Q4: 6.8%</strong>. Projected at <strong className="tabular-nums">7.1%</strong> for Q1:2027-28.
+                Projected quarterly trajectory: <strong className="tabular-nums">Q2 (actual): 7.9%</strong> | <strong className="tabular-nums">Q3: 7.5%</strong> | <strong className="tabular-nums">Q4: 7.1%</strong>. Projected at <strong className="tabular-nums">7.2%</strong> (Q1) and <strong className="tabular-nums">7.3%</strong> (Q2) for FY 2027-28.
               </p>
               <p className="text-[11px] text-blue-700 dark:text-blue-300">
-                Underpinned by robust domestic demand, buoyant services momentum, strong manufacturing, healthy bank credit flows, and government infrastructure investments.
+                Upgraded from 7.1% on resilient private consumption, fixed investment, and a sharp rebound in merchandise exports.
               </p>
             </div>
 
             <div className="p-5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">CPI Inflation (2026-27)</span>
-                <span className="text-lg font-heading font-black text-amber-800 dark:text-amber-200 tabular-nums">5.2% Projected</span>
+                <span className="text-lg font-heading font-black text-amber-800 dark:text-amber-200 tabular-nums">5.3% Projected</span>
               </div>
               <p className="text-xs text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
-                Projected quarterly trajectory: <strong className="tabular-nums">Q2: 4.9%</strong> | <strong className="tabular-nums">Q3: 6.0% (Peak)</strong> | <strong className="tabular-nums">Q4: 5.7%</strong>. Projected at <strong className="tabular-nums">5.6%</strong> for Q1:2027-28.
+                Projected quarterly trajectory: <strong className="tabular-nums">Q3: 6.3%</strong> | <strong className="tabular-nums">Q4: 6.1%</strong>. Projected at <strong className="tabular-nums">5.8%</strong> (Q1) and <strong className="tabular-nums">5.3%</strong> (Q2) for FY 2027-28.
               </p>
               <p className="text-[11px] text-amber-800 dark:text-amber-300">
-                Headline inflation is expected to average 5.8% across the next three quarters with food spikes (sugar, onion) and crude volatility from West Asia conflicts. Core inflation projected at 4.4%.
+                October 2026 headline CPI hit 6.1% (above the 6% upper tolerance band for the first time in two years) with core inflation at 4.5%.
               </p>
             </div>
           </div>
@@ -655,16 +654,16 @@ export default async function RepoRatePage() {
           <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-2 leading-relaxed">
             <p className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
               <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              Why the MPC Hiked Rates by 25 bps and Shifted to Calibrated Tightening:
+              Why the MPC Hiked Rates by 50 bps and Retained Calibrated Tightening:
             </p>
             <p>
-              1. <strong>Inflation Outlook Not Benign:</strong> The MPC noted that headline CPI inflation is expected to average almost 5.8% over the next three quarters, driven by ongoing El Niño conditions, food price spikes, and volatile global energy benchmarks. In this milieu, recalibrating the policy rate was imperative.
+              1. <strong>Inflation Above 6% Tolerance Band:</strong> October 2026 CPI jumped to 6.1% from 5.5% in September, with over half the CPI basket above 4% and one-third above 6%. Headline inflation is projected to stay near or above 6% over the next three quarters.
             </p>
             <p>
-              2. <strong>Preempting Second-Round Effects:</strong> Monetary policy action acts to curtail second-round effects in inflation expectations and firm-level pricing behaviour, particularly amid strong growth in monetary and credit aggregates.
+              2. <strong>Decisive Action Amid Strong Growth:</strong> With Q2 FY27 real GDP growing 7.9%, the MPC judged that strong domestic demand gives room to act decisively to anchor inflation expectations.
             </p>
             <p>
-              3. <strong>Voting Breakdown:</strong> The MPC voted <strong>unanimously (6-0)</strong> to increase the repo rate by 25 bps to 5.50%. On the stance, a 4-2 majority voted to shift to calibrated tightening (signaling that rate cuts are off the table in the near term), while Dr. Nagesh Kumar and Prof. Ram Singh favoured retaining a neutral stance.
+              3. <strong>Voting Breakdown (5–1):</strong> Five members voted for the 50 bps hike to 6.00%, while Dr. Nagesh Kumar preferred a smaller 25 bps increase. On the stance, five members voted to retain calibrated tightening, while Prof. Ram Singh preferred a neutral stance.
             </p>
           </div>
         </div>
@@ -723,7 +722,7 @@ export default async function RepoRatePage() {
                 Borrower Impact Window
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Following the October hike, commercial banks (SBI, HDFC, ICICI, PNB) are adjusting their external benchmark lending rates (EBLR/RLLR) for home and business loans upward by 25 bps within their scheduled reset windows.
+                Following the December hike, commercial banks (SBI, HDFC, ICICI, PNB) adjust their external benchmark lending rates (EBLR/RLLR) for home and business loans upward by 50 bps within their scheduled reset windows.
               </p>
             </div>
           </div>
@@ -766,25 +765,25 @@ export default async function RepoRatePage() {
                     Policy Repo Rate
                   </td>
                   <td className="px-4 py-3 text-center font-extrabold text-blue-700 dark:text-blue-400 tabular-nums">{repoRate}</td>
-                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.25%</td>
+                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.50%</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">Rate at which RBI injects liquidity to commercial banks against securities.</td>
                 </tr>
                 <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                   <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">Standing Deposit Facility (SDF)</td>
                   <td className="px-4 py-3 text-center font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{sdfRate}</td>
-                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.00%</td>
+                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.25%</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">Floor rate for absorbing uncollateralised surplus liquidity from banks.</td>
                 </tr>
                 <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                   <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">Marginal Standing Facility (MSF)</td>
                   <td className="px-4 py-3 text-center font-extrabold text-purple-700 dark:text-purple-400 tabular-nums">{msfRate}</td>
-                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.50%</td>
+                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.75%</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">Penal ceiling rate for emergency overnight borrowing by banks.</td>
                 </tr>
                 <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                   <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200">Bank Rate</td>
                   <td className="px-4 py-3 text-center font-extrabold text-purple-700 dark:text-purple-400 tabular-nums">{msfRate}</td>
-                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.50%</td>
+                  <td className="px-4 py-3 text-center text-slate-500 dark:text-slate-400 tabular-nums">5.75%</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">Standard rate for long-term lending & statutory penalty calculations.</td>
                 </tr>
                 <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
@@ -959,35 +958,35 @@ export default async function RepoRatePage() {
             {[
               {
                 q: 'From which date is the new RBI repo rate effective? (Effective Date & Implementation Schedule)',
-                a: `The new policy repo rate of ${repoRate} is effective immediately from 7 October 2026 for all RBI and interbank liquidity operations. For commercial bank retail borrowers (home loans, car loans, MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), the revised rate takes effect from 8 October 2026 or on the borrower's next scheduled interest reset date (typically the 1st of the subsequent month or quarter).`,
+                a: `The new policy repo rate of ${repoRate} stands adjusted with the 64th MPC resolution dated 4 December 2026 (Press Release 2026-2027/1638) for all RBI and interbank liquidity operations. For commercial bank retail borrowers (home loans, car loans, MSME credit) linked to External Benchmark Lending Rates (EBLR/RLLR), banks revise their benchmark lending rates following the announcement or on the borrower's next scheduled interest reset date.`,
               },
               {
                 q: `What is the current repo rate of RBI in India? (${cleanRateDate})`,
-                a: `The current RBI repo rate in India is ${repoRate} as of ${cleanRateDate}. This policy rate was hiked by 25 basis points (from 5.25% to 5.50%) at the 63rd Monetary Policy Committee (MPC) meeting under the chairmanship of Governor Shri Sanjay Malhotra with a unanimous 6-0 vote on the rate hike and a shift to Calibrated Tightening stance (4-2 majority). Because the MPC reviews rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`,
+                a: `The current RBI repo rate in India is ${repoRate} as of ${cleanRateDate}. This policy rate was hiked by 50 basis points (from 5.50% to 6.00%) at the 64th Monetary Policy Committee (MPC) meeting under the chairmanship of Governor Shri Sanjay Malhotra with a 5-1 vote and Calibrated Tightening stance retained. Because the MPC reviews rates bi-monthly, ${repoRate} remains India's operative benchmark lending rate until the next MPC resolution on ${nextMpc}.`,
               },
               {
-                q: 'Why did banks (SBI, PNB, HDFC, Bank of Baroda) send SMS stating interest rate modified from 08/10/2026?',
-                a: 'Under RBI guidelines on External Benchmark Linked Lending Rates (EBLR), commercial banks are required to adjust floating loan interest rates in tandem with repo rate revisions. When RBI hiked the repo rate by 25 bps on 7 October 2026, leading public and private banks (including SBI, Punjab National Bank, HDFC Bank, and Bank of Baroda) updated their benchmark lending rates effective from 8 October 2026. Borrowers received automated SMS notifications alerting them of this mandatory benchmark revision.',
+                q: 'Why did banks (SBI, PNB, HDFC, Bank of Baroda) send SMS about EBLR/RLLR interest rate revisions?',
+                a: `Under RBI guidelines on External Benchmark Linked Lending Rates (EBLR), commercial banks are required to adjust floating loan interest rates in tandem with repo rate revisions. Following the 50 bps repo rate hike to ${repoRate} on 4 December 2026 (after the earlier 25 bps hike in October 2026), leading public and private banks update their EBLR/RLLR benchmarks and notify borrowers via SMS on their scheduled reset window.`,
               },
               {
                 q: 'What are the current SDF, MSF, Bank Rate, CRR, and SLR rates in India?',
-                a: `Following the October 2026 policy hike, India's key policy interest rates and reserve requirements are: Policy Repo Rate: ${repoRate}, Standing Deposit Facility (SDF): ${sdfRate}, Marginal Standing Facility (MSF): ${msfRate}, Bank Rate: ${msfRate}, Fixed Reverse Repo Rate: 3.35%, Cash Reserve Ratio (CRR): 4.50%, and Statutory Liquidity Ratio (SLR): 18.00%.`,
+                a: `Following the December 2026 policy hike, India's key policy interest rates and reserve requirements are: Policy Repo Rate: ${repoRate}, Standing Deposit Facility (SDF): ${sdfRate}, Marginal Standing Facility (MSF): ${msfRate}, Bank Rate: ${msfRate}, Fixed Reverse Repo Rate: 3.35%, Cash Reserve Ratio (CRR): 4.50%, and Statutory Liquidity Ratio (SLR): 18.00%.`,
               },
               {
-                q: 'When is the next RBI MPC meeting in December 2026?',
-                a: `The next RBI Monetary Policy Committee meeting is scheduled for ${nextMpc}. The 3-day policy deliberation concludes on December 4, 2026 at 10:00 AM IST with the Governor's live policy resolution address and interest rate decision. Detailed meeting minutes are published on October 21, 2026.`,
+                q: 'When is the next RBI MPC meeting in 2027?',
+                a: `The next RBI Monetary Policy Committee meeting is scheduled for ${nextMpc}. The 3-day policy deliberation concludes on 5 February 2027 at 10:00 AM IST with the Governor's live policy resolution address and interest rate decision. Detailed meeting minutes of the 64th MPC are published on 18 December 2026.`,
               },
               {
-                q: 'Will the RBI repo rate increase further or decrease in December 2026?',
-                a: "Rate cuts are ruled out in the near term because the MPC shifted its monetary policy stance to 'Calibrated Tightening'. With headline CPI inflation projected to average 5.8% over Q2-Q4 FY27 (peaking at 6.0% in Q3), economists and policy analysts project either a rate pause (hold at 5.50%) or a potential 25 bps follow-up hike, but no rate cuts until mid-2027.",
+                q: 'Will the RBI repo rate increase further or decrease in 2027?',
+                a: "Near-term rate cuts are off the table because the MPC retained its 'Calibrated Tightening' stance and noted that the quantum and duration of the tightening cycle will depend on incoming data. With October 2026 CPI inflation hitting 6.1% and FY27 CPI projected at 5.3%, future decisions could involve another hike or a pause, not an early cut.",
               },
               {
-                q: 'How does the current repo rate affect floating home loan EMIs (SBI, HDFC, ICICI, PNB)?',
-                a: `All floating-rate retail loans (home and personal loans) sanctioned by commercial banks are mandated by the RBI to be linked to External Benchmark Lending Rates (EBLR/RLLR). With the repo rate at ${repoRate}, home loan interest rates average between 8.65% and 9.60% p.a. across major lenders (SBI, HDFC Bank, ICICI Bank, PNB, Bank of Baroda), reflecting the 25 bps rate increase. A 25 bps hike adds approximately ₹16 per lakh in monthly EMI on a 20-year loan (approx. ₹480/month on a ₹30 lakh loan). Use our interactive calculator above to simulate your exact EMI impact.`,
+                q: 'How does the current 6.00% repo rate affect floating home loan EMIs (SBI, HDFC, ICICI, PNB)?',
+                a: `All floating-rate retail loans (home and personal loans) sanctioned by commercial banks are mandated by the RBI to be linked to External Benchmark Lending Rates (EBLR/RLLR). With the repo rate hiked by 50 bps to ${repoRate}, home loan interest rates move up accordingly across major lenders. A 50 bps hike adds approximately ₹32 per lakh in monthly EMI on a 20-year loan (approx. ₹960/month on a ₹30 lakh loan). Use our interactive calculator above to simulate your exact EMI impact.`,
               },
               {
                 q: 'RBI Repo Rate 2026: Kab Se Lagu Hoga Aur Loan Par Kya Asar Padega? (यह कब से लागू होगा?)',
-                a: 'RBI का नया रेपो रेट 5.50% 7 अक्टूबर 2026 से तुरंत लागू (Effective Immediately) हो चुका है। बैंकों के होम लोन और पर्सनल लोन (EBLR/RLLR) पर यह 8 अक्टूबर 2026 या अगली रीसेट तारीख से लागू हो रहा है। 25 बेसिस पॉइंट की बढ़ोतरी से 20 साल के होम लोन पर प्रति 1 लाख रुपये पर लगभग ₹16 प्रति माह की EMI बढ़ोतरी होगी (यानी ₹30 लाख के लोन पर लगभग ₹480/महीना अधिक EMI)।',
+                a: 'RBI का नया रेपो रेट 6.00% (50 bps बढ़ोतरी के बाद) 4 दिसंबर 2026 की MPC घोषणा के साथ लागू (Adjusted) हो चुका है। बैंकों के होम लोन और पर्सनल लोन (EBLR/RLLR) पर यह अगली रीसेट तारीख या बैंक के अपडेट चक्र के अनुसार लागू होता है। 50 बेसिस पॉइंट की बढ़ोतरी से 20 साल के होम लोन पर प्रति 1 लाख रुपये पर लगभग ₹32 प्रति माह की EMI बढ़ोतरी होगी (यानी ₹30 लाख के लोन पर लगभग ₹960/महीना अधिक EMI)।',
               },
               {
                 q: 'What is the difference between Repo Rate, SDF Rate, and MSF Rate?',
@@ -1007,7 +1006,7 @@ export default async function RepoRatePage() {
               },
               {
                 q: 'What were the GDP growth and inflation forecasts in the latest MPC resolution?',
-                a: 'For FY 2026-27, the RBI MPC projected real GDP growth at 7.1% (Q1 actual: 7.8%, Q2: 7.2%, Q3: 6.9%, Q4: 6.8%, Q1 FY28: 7.1%) and headline CPI inflation at 5.2% (Q2: 4.9%, Q3: 6.0% [Peak], Q4: 5.7%, Q1 FY28: 5.6%). Core inflation is projected at 4.4%.',
+                a: 'In its December 2026 resolution, the RBI MPC revised real GDP growth for FY 2026-27 upward to 7.5% (Q2 actual: 7.9%, Q3: 7.5%, Q4: 7.1%, Q1 FY28: 7.2%, Q2 FY28: 7.3%) and headline CPI inflation to 5.3% (Q3: 6.3%, Q4: 6.1%, Q1 FY28: 5.8%, Q2 FY28: 5.3%).',
               }
             ].map((faq, i) => (
               <div key={i} className="border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-amber-300 dark:hover:border-amber-700/50 bg-slate-50/30 dark:bg-slate-800/20 transition-colors">
@@ -1031,24 +1030,24 @@ export default async function RepoRatePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {/* Latest October 2026 MPC Meeting Analysis Card */}
+            {/* Latest December 2026 MPC Meeting Analysis Card */}
             <Link
-              href="/updates/rbi-repo-rate-hike-5-50-percent-october-2026"
+              href="/updates/rbi-mpc-repo-rate-6-percent-december-2026"
               className="p-4 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700/60 hover:border-amber-500 dark:hover:border-amber-500 hover:shadow-md transition-all group flex flex-col justify-between space-y-2 relative overflow-hidden"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-2 py-0.5 rounded-sm text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5">
                     <span className="size-1.5 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true" />
-                    Latest MPC Analysis (63rd)
+                    Latest MPC Analysis (64th)
                   </span>
                   <ArrowRight className="size-4 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                 </div>
                 <p className="font-heading font-bold text-sm text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors mt-1.5">
-                  RBI Hikes Repo Rate by 25 bps to 5.50%: October 2026 Analysis
+                  RBI Hikes Repo Rate by 50 bps to 6.00%: December 2026 Analysis
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Full 25 bps rate hike breakdown, shift to calibrated tightening, voting split, GDP &amp; CPI forecasts, and retail loan EMI impacts.
+                  Full 50 bps hike breakdown (PR 2026-2027/1638), SDF 5.75% &amp; MSF/Bank Rate 6.25%, 5-1 vote split, FY27 GDP &amp; CPI forecasts, and borrower impacts.
                 </p>
               </div>
             </Link>

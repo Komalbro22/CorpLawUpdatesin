@@ -111,10 +111,10 @@ describe('MSME Form 1 Statutory Rule Engine', () => {
     });
   });
 
-  describe('Section 16 MSMED Act Compound Interest (17.25% p.a.)', () => {
-    test('Correct interest rate based on RBI Bank Rate 5.75%', () => {
-      expect(CURRENT_RBI_BANK_RATE).toBe(5.75);
-      expect(MSME_PENAL_INTEREST_RATE).toBe(17.25);
+  describe('Section 16 MSMED Act Compound Interest (18.75% p.a.)', () => {
+    test('Correct interest rate based on RBI Bank Rate 6.25%', () => {
+      expect(CURRENT_RBI_BANK_RATE).toBe(6.25);
+      expect(MSME_PENAL_INTEREST_RATE).toBe(18.75);
     });
 
     test('Computes compound interest with monthly rests', () => {
