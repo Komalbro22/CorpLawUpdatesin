@@ -73,7 +73,7 @@ const toolGroups = {
     ],
     trackers: [
         { href: '/calendar', label: 'Compliance Calendar', sub: 'Track statutory filing deadlines', Icon: Calendar, color: 'text-cyan-600 dark:text-cyan-400', bg: 'hover:bg-cyan-50/70 dark:hover:bg-cyan-950/30' },
-        { href: '/rbi/repo-rate', label: 'RBI Repo Rate Tracker', sub: 'Current: 5.50% benchmark rate', Icon: TrendingUp, color: 'text-violet-600 dark:text-violet-400', bg: 'hover:bg-violet-50/70 dark:hover:bg-violet-950/30' },
+        { href: '/rbi/repo-rate', label: 'RBI Repo Rate Tracker', sub: 'Current: 6.00% benchmark rate', Icon: TrendingUp, color: 'text-violet-600 dark:text-violet-400', bg: 'hover:bg-violet-50/70 dark:hover:bg-violet-950/30' },
         { href: '/company-search', label: 'Company Search', sub: 'Entity master data & search', Icon: Search, color: 'text-indigo-600 dark:text-indigo-400', bg: 'hover:bg-indigo-50/70 dark:hover:bg-indigo-950/30' },
     ],
 }
@@ -644,7 +644,7 @@ export default function Navbar() {
                                         <TrendingUp className="size-4 text-violet-600 dark:text-violet-400" />
                                         <span>RBI Repo Rate Tracker</span>
                                     </span>
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300 tabular-nums">5.50%</span>
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300 tabular-nums">6.00%</span>
                                 </Link>
 
                                 <Link

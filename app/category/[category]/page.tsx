@@ -1279,15 +1279,15 @@ export default async function CategoryPage({
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 text-xs mb-5">
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">Policy Repo Rate</span>
-                                <span className="text-lg sm:text-xl font-bold text-emerald-400 tabular-nums">{rbiRates.current_repo_rate || '5.50%'}</span>
+                                <span className="text-lg sm:text-xl font-bold text-emerald-400 tabular-nums">{rbiRates.current_repo_rate || '6.00%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">Standing Deposit (SDF)</span>
-                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.sdf_rate || '5.25%'}</span>
+                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.sdf_rate || '5.75%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">MSF / Bank Rate</span>
-                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.msf_rate || '5.75%'}</span>
+                                <span className="text-lg sm:text-xl font-bold text-white tabular-nums">{rbiRates.msf_rate || '6.25%'}</span>
                             </div>
                             <div className="bg-white/5 backdrop-blur-md rounded-xl p-3.5 border border-white/10">
                                 <span className="text-slate-400 block text-[11px] font-medium">Cash Reserve (CRR)</span>

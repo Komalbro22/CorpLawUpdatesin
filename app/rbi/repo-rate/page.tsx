@@ -517,9 +517,9 @@ export default async function RepoRatePage() {
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-extrabold uppercase bg-emerald-200 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200">
                 2. RBI Operations
               </span>
-              <p className="font-heading font-black text-sm text-emerald-800 dark:text-emerald-300">Immediate Effect (7 Oct 2026)</p>
+              <p className="font-heading font-black text-sm text-emerald-800 dark:text-emerald-300">Immediate Effect (4 Dec 2026)</p>
               <p className="text-xs text-emerald-900/80 dark:text-emerald-300/80 leading-relaxed">
-                Operative repo rate (5.50%), SDF floor (5.25%), MSF ceiling (5.75%), and Bank Rate took effect same-day across all RBI windows.
+                Operative repo rate (6.00%), SDF floor (5.75%), MSF ceiling (6.25%), and Bank Rate (6.25%) stand adjusted with the 64th MPC resolution.
               </p>
             </div>
 
@@ -527,9 +527,9 @@ export default async function RepoRatePage() {
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-extrabold uppercase bg-blue-200 dark:bg-blue-900/60 text-blue-900 dark:text-blue-200">
                 3. Bank Loan Resets
               </span>
-              <p className="font-heading font-black text-sm text-blue-800 dark:text-blue-300">8 October 2026 onwards</p>
+              <p className="font-heading font-black text-sm text-blue-800 dark:text-blue-300">Next EBLR/RLLR Reset Cycle</p>
               <p className="text-xs text-blue-900/80 dark:text-blue-300/80 leading-relaxed">
-                Commercial banks (SBI, PNB, HDFC, ICICI, BoB) update external benchmark lending rates (EBLR/RLLR) w.e.f. 08/10/2026 or on scheduled reset cycles.
+                Commercial banks (SBI, PNB, HDFC, ICICI, BoB) adjust external benchmark lending rates (EBLR/RLLR) upward by 50 bps on scheduled reset cycles.
               </p>
             </div>
 
