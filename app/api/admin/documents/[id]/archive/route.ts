@@ -25,8 +25,8 @@ export async function POST(
     revalidateDocumentMutation(document.slug)
 
     await logApiAudit({
-      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
-      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
+      keyId: auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null,
+      keyName: auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`,
       action: 'documents:archive',
       entityType: 'document',
       entityId: document.slug,

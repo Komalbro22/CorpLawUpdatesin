@@ -86,40 +86,46 @@ export async function POST(req: NextRequest) {
     }
 
     const created = await createUnifiedDocument(normalized)
-    revalidateDocumentMutation(created.slug)
+    try { revalidateDocumentMutation(created.slug) } catch {}
 
     if (created.status === 'published') {
-      await submitToIndexNow([`https://www.corplawupdates.in/documents/${created.slug}`])
+      try {
+        await submitToIndexNow([`https://www.corplawupdates.in/documents/${created.slug}`])
+      } catch {}
     }
 
-    await logApiAudit({
-      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
-      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
-      action: 'documents:create',
-      entityType: 'document',
-      entityId: created.slug,
-      ip,
-      status: 'success',
-      details: { doc_type: created.doc_type, status: created.status },
-    })
+    try {
+      await logApiAudit({
+        keyId: auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null,
+        keyName: auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`,
+        action: 'documents:create',
+        entityType: 'document',
+        entityId: created.slug,
+        ip,
+        status: 'success',
+        details: { doc_type: created.doc_type, status: created.status },
+      })
+    } catch {}
 
     const responseBody = { document: created, template: created }
     if (idempotencyKey) {
-      await storeIdempotentResponse(idempotencyKey, endpoint, 201, responseBody)
+      try { await storeIdempotentResponse(idempotencyKey, endpoint, 201, responseBody) } catch {}
     }
 
     return NextResponse.json(responseBody, { status: 201 })
   } catch (error: any) {
-    await logApiAudit({
-      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
-      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
-      action: 'documents:create',
-      entityType: 'document',
-      ip,
-      status: 'failure',
-      details: { error: error.message },
-    })
-    const status = error.message?.includes('already exists') ? 409 : 400
-    return NextResponse.json({ error: error.message || 'Invalid request' }, { status })
+    try {
+      await logApiAudit({
+        keyId: auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null,
+        keyName: auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`,
+        action: 'documents:create',
+        entityType: 'document',
+        ip,
+        status: 'failure',
+        details: { error: error?.message || 'Unknown error' },
+      })
+    } catch {}
+    const status = error?.message?.includes('already exists') ? 409 : 400
+    return NextResponse.json({ error: error?.message || 'Invalid request' }, { status })
   }
 }

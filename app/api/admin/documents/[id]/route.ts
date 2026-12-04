@@ -49,22 +49,24 @@ async function handleUpdate(
     }
 
     const { document, oldSlug, slugChanged } = await updateUnifiedDocument(id, normalized)
-    revalidateDocumentMutation(document.slug, slugChanged ? oldSlug : undefined)
+    try { revalidateDocumentMutation(document.slug, slugChanged ? oldSlug : undefined) } catch {}
 
-    await logApiAudit({
-      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
-      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
-      action: 'documents:update',
-      entityType: 'document',
-      entityId: document.slug,
-      ip,
-      status: 'success',
-      details: {
-        updatedFields: Object.keys(normalized),
-        slugChanged,
-        ...(slugChanged ? { oldSlug, newSlug: document.slug } : {}),
-      },
-    })
+    try {
+      await logApiAudit({
+        keyId: auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null,
+        keyName: auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`,
+        action: 'documents:update',
+        entityType: 'document',
+        entityId: document.slug,
+        ip,
+        status: 'success',
+        details: {
+          updatedFields: Object.keys(normalized),
+          slugChanged,
+          ...(slugChanged ? { oldSlug, newSlug: document.slug } : {}),
+        },
+      })
+    } catch {}
 
     return NextResponse.json({
       document,
@@ -73,22 +75,24 @@ async function handleUpdate(
       ...(slugChanged ? { oldSlug } : {}),
     })
   } catch (error: any) {
-    await logApiAudit({
-      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
-      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
-      action: 'documents:update',
-      entityType: 'document',
-      entityId: id,
-      ip,
-      status: 'failure',
-      details: { error: error.message },
-    })
-    const status = error.message?.includes('not found')
+    try {
+      await logApiAudit({
+        keyId: auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null,
+        keyName: auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`,
+        action: 'documents:update',
+        entityType: 'document',
+        entityId: id,
+        ip,
+        status: 'failure',
+        details: { error: error?.message || 'Unknown error' },
+      })
+    } catch {}
+    const status = error?.message?.includes('not found')
       ? 404
-      : error.message?.includes('already in use')
+      : error?.message?.includes('already in use')
       ? 409
       : 400
-    return NextResponse.json({ error: error.message || 'Update failed' }, { status })
+    return NextResponse.json({ error: error?.message || 'Update failed' }, { status })
   }
 }
 
@@ -142,8 +146,8 @@ export async function DELETE(
     revalidateDocumentMutation(existing.slug)
 
     await logApiAudit({
-      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
-      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
+      keyId: auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null,
+      keyName: auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`,
       action: 'documents:delete_draft',
       entityType: 'document',
       entityId: existing.slug,

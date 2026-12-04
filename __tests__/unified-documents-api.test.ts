@@ -15,6 +15,7 @@ import { GET as getDocsFeedback } from '@/app/api/admin/documents/feedback/route
 import { logApiAudit } from '@/lib/api-key-auth'
 import {
   getUnifiedDocument,
+  createUnifiedDocument,
   updateUnifiedDocument,
   flagAllAffectedDocumentsNeedsReverification,
 } from '@/lib/unified-documents'
@@ -63,6 +64,7 @@ jest.mock('@/lib/unified-documents', () => {
     ...actual,
     listUnifiedDocuments: jest.fn().mockResolvedValue([]),
     getUnifiedDocument: jest.fn(),
+    createUnifiedDocument: jest.fn(),
     updateUnifiedDocument: jest.fn(),
     flagAllAffectedDocumentsNeedsReverification: jest.fn().mockResolvedValue(12),
   }
@@ -87,6 +89,7 @@ jest.mock('@/lib/legal-data-schedule', () => ({
 const mockVerify = verifyAdminOrKey as jest.MockedFunction<typeof verifyAdminOrKey>
 const mockSubmitIndexNow = submitToIndexNow as jest.MockedFunction<typeof submitToIndexNow>
 const mockGetDoc = getUnifiedDocument as jest.MockedFunction<typeof getUnifiedDocument>
+const mockCreateDoc = createUnifiedDocument as jest.MockedFunction<typeof createUnifiedDocument>
 const mockUpdateDoc = updateUnifiedDocument as jest.MockedFunction<typeof updateUnifiedDocument>
 const mockFlagReverify = flagAllAffectedDocumentsNeedsReverification as jest.MockedFunction<
   typeof flagAllAffectedDocumentsNeedsReverification
@@ -131,7 +134,7 @@ describe('Unified Documents API — Scopes, Security & IndexNow (Phase A)', () =
   test('Legal-value PATCH without source_reference is rejected with 400; with reference succeeds and flags documents', async () => {
     mockVerify.mockResolvedValue({
       success: true,
-      context: { type: 'api_key', key: { id: 'k1', name: 'muse ai', scopes: ['documents:write'] } },
+      auth: { type: 'api_key', key: { id: 'k1', name: 'muse ai', scopes: ['documents:write'] } },
     } as any)
 
     const badReq = new NextRequest('http://localhost:3000/api/admin/documents/legal-schedule/DEADLINE_DIR12_FILING', {
@@ -157,7 +160,7 @@ describe('Unified Documents API — Scopes, Security & IndexNow (Phase A)', () =
   test('Publish via API triggers IndexNow and hard-delete of published document is refused (400)', async () => {
     mockVerify.mockResolvedValue({
       success: true,
-      context: {
+      auth: {
         type: 'api_key',
         key: { id: 'k1', name: 'muse ai', scopes: ['documents:write', 'documents:publish'] },
       },
@@ -223,7 +226,7 @@ describe('Unified Documents API — Scopes, Security & IndexNow (Phase A)', () =
   test('Bulk API updates 5 documents, reports each item individually (with partial success), and audit-logs every change (Phase C)', async () => {
     mockVerify.mockResolvedValue({
       success: true,
-      context: {
+      auth: {
         type: 'api_key',
         key: { id: 'k1', name: 'muse ai', scopes: ['documents:write'] },
       },
@@ -283,5 +286,52 @@ describe('Unified Documents API — Scopes, Security & IndexNow (Phase A)', () =
 
     const req = new NextRequest('http://localhost:3000/api/admin/documents/feedback', { method: 'GET' })
     expect((await getDocsFeedback(req)).status).toBe(403)
+  })
+
+  test('POST /api/admin/documents and PATCH /api/admin/documents/[id] succeed with auth.auth (no 500 empty body)', async () => {
+    mockVerify.mockResolvedValue({
+      success: true,
+      auth: {
+        type: 'api_key',
+        key: { id: 'k1', name: 'muse ai', scopes: ['documents:write'] },
+      },
+    } as any)
+
+    mockCreateDoc.mockResolvedValue({
+      id: 'new-doc-id',
+      slug: 'muse-test-draft',
+      title: 'Muse Test Draft',
+      doc_type: 'template',
+      status: 'draft',
+    } as any)
+    mockUpdateDoc.mockResolvedValue({
+      document: {
+        id: 'bg-id',
+        slug: 'bank-guarantee',
+        title: 'Bank Guarantee (Performance/Financial)',
+        seo_title: 'Updated BG Title',
+        status: 'published',
+      } as any,
+      oldSlug: 'bank-guarantee',
+      slugChanged: false,
+    })
+
+    const createReq = new NextRequest('http://localhost:3000/api/admin/documents', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'Muse Test Draft', slug: 'muse-test-draft' }),
+    })
+    const createRes = await createDoc(createReq)
+    expect(createRes.status).toBe(201)
+    const createJson = await createRes.json()
+    expect(createJson.document.slug).toBe('muse-test-draft')
+
+    const patchReq = new NextRequest('http://localhost:3000/api/admin/documents/bank-guarantee', {
+      method: 'PATCH',
+      body: JSON.stringify({ seo_title: 'Updated BG Title' }),
+    })
+    const patchRes = await patchDoc(patchReq, { params: Promise.resolve({ id: 'bank-guarantee' }) })
+    expect(patchRes.status).toBe(200)
+    const patchJson = await patchRes.json()
+    expect(patchJson.document.seo_title).toBe('Updated BG Title')
   })
 })

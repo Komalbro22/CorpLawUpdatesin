@@ -25,9 +25,9 @@ async function handleBulk(req: NextRequest) {
   if (!auth.success) return auth.response
 
   const ip = getClientIp(req)
-  const keyId = auth.context.type === 'api_key' ? auth.context.key.id : null
+  const keyId = auth.auth?.type === 'api_key' ? auth.auth?.key?.id : null
   const keyName =
-    auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`
+    auth.auth?.type === 'api_key' ? auth.auth?.key?.name : `admin:${(auth.auth?.role || 'admin')}`
 
   try {
     const body = await req.json()
