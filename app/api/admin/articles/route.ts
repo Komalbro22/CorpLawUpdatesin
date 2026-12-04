@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
 
     const selectCols = includeBody
       ? '*'
-      : 'id, title, slug, summary, category, tags, image_url, source_url, source_name, published_at, created_at, updated_at, seo_title, seo_description, is_featured, views, author, read_time'
+      : 'id, title, slug, summary, category, tags, source_url, source_name, published_at, is_featured, created_at, updated_at, views, key_change, effective_date, impact_level, seo_title, seo_description, key_changes, sources, featured_image_url, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, reading_time, is_sponsored, sponsor_name, contributor_name, hold_external_links, hide_from_listings, noindex, active_banner_id'
 
     let query = supabaseAdmin
       .from('updates')
