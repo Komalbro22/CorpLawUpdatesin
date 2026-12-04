@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
             : null
         const hasFrequency = Object.prototype.hasOwnProperty.call(body, 'frequency')
         const frequency = body.frequency === 'Daily' ? 'Daily' : 'Weekly'
-        const allowedSources = new Set(['gazette-pdf', 'template', 'other'])
+        const allowedSources = new Set(['gazette-pdf', 'template', 'repo-rate-page', 'other'])
         const hasSource = Object.prototype.hasOwnProperty.call(body, 'source')
         const source = typeof body.source === 'string' && allowedSources.has(body.source)
             ? body.source

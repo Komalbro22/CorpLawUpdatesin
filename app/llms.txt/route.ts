@@ -8,20 +8,33 @@ export async function GET() {
   const BASE_URL = 'https://www.corplawupdates.in'
 
   let recentUpdates: Array<{ title: string; slug: string; category: string | null; summary: string }> = []
+  let rbiRateNote = 'Current Repo Rate: 6.00% (SDF 5.75%, MSF/Bank Rate 6.25%, effective 4 Dec 2026; Next MPC: February 3 to 5, 2027).'
   
   if (supabaseAdmin) {
-    const { data } = await supabaseAdmin
-      .from('updates')
-      .select('title, slug, category, summary')
-      .eq('hide_from_listings', false)
-      .eq('is_sponsored', false)
-      .neq('noindex', true)
-      .not('published_at', 'is', null)
-      .lte('published_at', new Date().toISOString())
-      .order('published_at', { ascending: false })
-      .limit(60)
+    const [updatesRes, ratesRes] = await Promise.all([
+      supabaseAdmin
+        .from('updates')
+        .select('title, slug, category, summary')
+        .eq('hide_from_listings', false)
+        .eq('is_sponsored', false)
+        .neq('noindex', true)
+        .not('published_at', 'is', null)
+        .lte('published_at', new Date().toISOString())
+        .order('published_at', { ascending: false })
+        .limit(60),
+      supabaseAdmin
+        .from('site_settings')
+        .select('key, value')
+        .in('key', ['current_repo_rate', 'sdf_rate', 'msf_rate', 'next_mpc_date']),
+    ])
 
-    recentUpdates = (data || []) as any[]
+    recentUpdates = (updatesRes.data || []) as any[]
+    if (ratesRes.data?.length) {
+      const m = Object.fromEntries(ratesRes.data.map((r: any) => [r.key, r.value]))
+      if (m.current_repo_rate) {
+        rbiRateNote = `Current Repo Rate: ${m.current_repo_rate} (SDF ${m.sdf_rate || '5.75%'}, MSF/Bank Rate ${m.msf_rate || '6.25%'}; Next MPC: ${m.next_mpc_date || 'February 3 to 5, 2027'}).`
+      }
+    }
   }
 
   const updatesList = recentUpdates.length > 0
@@ -59,7 +72,7 @@ ${updatesList}
 - [Form SH-7 Share Capital Alteration Fee Calculator](${BASE_URL}/tools/fee-calculator/companies/sh-7): Calculate Form SH-7 statutory fees, incremental capital registration fee slabs, state stamp duty on MOA, Table B late multipliers, and Section 64(2) adjudication penalties.
 - [Form MGT-14 Resolutions Filing & Late Fee Calculator](${BASE_URL}/tools/fee-calculator/companies/mgt-14): Calculate Form MGT-14 statutory fees, Table B delay multipliers (2× to 12×), IFSC 60-day deadlines, Section 117(2) adjudication penalties, Section 446B relief, and 300-day condonation rules.
 - [LLP Fee Calculator](${BASE_URL}/tools/fee-calculator/llp): Calculator for LLP Form 8 and Form 11 late additional fees and Section 34/35 penalties.
-- [RBI Repo Rate Tracker](${BASE_URL}/rbi/repo-rate): Live tracker for RBI Repo Rate, SDF, MSF, and MPC monetary policy statements.
+- [RBI Repo Rate Tracker](${BASE_URL}/rbi/repo-rate): Live tracker for RBI Repo Rate, SDF, MSF, and MPC monetary policy statements. ${rbiRateNote}
 - [AI Agent Hub & WebMCP Guide](${BASE_URL}/mcp): Developer & AI agent integration hub for WebMCP tools.
 
 ## AI Agent & WebMCP Tools (Machine-Callable APIs)

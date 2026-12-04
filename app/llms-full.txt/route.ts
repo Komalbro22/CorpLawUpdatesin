@@ -8,19 +8,32 @@ export async function GET() {
   const BASE_URL = 'https://www.corplawupdates.in'
 
   let recentUpdates: Array<{ title: string; slug: string; category: string | null; summary: string }> = []
+  let rbiRateSummary = '6.00% (SDF 5.75%, MSF/Bank Rate 6.25%, effective 4 Dec 2026)'
   
   if (supabaseAdmin) {
-    const { data } = await supabaseAdmin
-      .from('updates')
-      .select('title, slug, category, summary')
-      .eq('hide_from_listings', false)
-      .neq('noindex', true)
-      .not('published_at', 'is', null)
-      .lte('published_at', new Date().toISOString())
-      .order('published_at', { ascending: false })
-      .limit(200)
+    const [updatesRes, ratesRes] = await Promise.all([
+      supabaseAdmin
+        .from('updates')
+        .select('title, slug, category, summary')
+        .eq('hide_from_listings', false)
+        .neq('noindex', true)
+        .not('published_at', 'is', null)
+        .lte('published_at', new Date().toISOString())
+        .order('published_at', { ascending: false })
+        .limit(200),
+      supabaseAdmin
+        .from('site_settings')
+        .select('key, value')
+        .in('key', ['current_repo_rate', 'sdf_rate', 'msf_rate', 'next_mpc_date']),
+    ])
 
-    recentUpdates = (data || []) as any[]
+    recentUpdates = (updatesRes.data || []) as any[]
+    if (ratesRes.data?.length) {
+      const m = Object.fromEntries(ratesRes.data.map((r: any) => [r.key, r.value]))
+      if (m.current_repo_rate) {
+        rbiRateSummary = `${m.current_repo_rate} (SDF ${m.sdf_rate || '5.75%'}, MSF/Bank Rate ${m.msf_rate || '6.25%'}; Next MPC: ${m.next_mpc_date || 'February 3 to 5, 2027'})`
+      }
+    }
   }
 
   const updatesList = recentUpdates.length > 0
@@ -37,7 +50,7 @@ export async function GET() {
 - Tools Directory: ${BASE_URL}/tools
 - Document Generator: ${BASE_URL}/documents
 - ROC Fee Calculator: ${BASE_URL}/tools/fee-calculator
-- RBI Repo Rate Tracker: ${BASE_URL}/rbi/repo-rate
+- RBI Repo Rate Tracker: ${BASE_URL}/rbi/repo-rate (${rbiRateSummary})
 
 ## Regulatory Categories
 - Ministry of Corporate Affairs (MCA): ${BASE_URL}/category/mca
