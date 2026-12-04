@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import {
   ShieldCheck,
   CheckCircle2,
@@ -313,6 +314,7 @@ export default function ServiceLevelAgreementPage() {
 
         {/* ─── Client Interactive Suite Embed ─────────────────────────────── */}
         <SlaClient />
+      <UnifiedDirectFormatBanner slug="service-level-agreement" />
 
         {/* ─── GEO Direct-Answer Block (AI Citations & LLM Grounding) ─────── */}
         <div className="bg-white border-l-4 border-amber-500 border-y border-r border-slate-200 rounded-r-2xl p-6 shadow-2xs space-y-3">

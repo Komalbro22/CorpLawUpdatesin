@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { DocumentSetDocument, DocumentSetStep, DocumentSet } from '@/lib/document-sets-data'
+import CopyFormatButton from '@/components/documents/CopyFormatButton'
 
 interface SpokeShellProps {
   document: DocumentSetDocument
@@ -129,21 +130,22 @@ export default function SpokeDocumentShell({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href={downloadDocxUrl}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-[#D4AF37] text-xs font-bold transition-colors shadow-sm min-h-[44px]"
             >
               <FileText className="w-4 h-4" />
               Download Word (.docx)
             </a>
             <a
               href={downloadPdfUrl}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted text-foreground text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted text-foreground text-xs font-bold transition-colors min-h-[44px]"
             >
               <Download className="w-4 h-4 text-rose-500" />
               Download PDF
             </a>
+            <CopyFormatButton text={doc.template_text} />
           </div>
         </div>
 

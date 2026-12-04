@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, FileText, Landmark, ShieldCheck } from 'lucide-react'
 import DividendResolutionClient from './DividendResolutionClient'
@@ -151,6 +152,7 @@ export default function DividendResolutionPage() {
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-12">
         <DividendResolutionClient />
+      <UnifiedDirectFormatBanner slug="board-resolution-for-dividend-declaration" />
 
         <section aria-labelledby="answer-heading" className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/20 sm:p-7">
           <p className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">Quick legal answer</p>

@@ -19,6 +19,7 @@ import {
   ExternalLink
 } from 'lucide-react'
 import RegisteredOfficeClient from './RegisteredOfficeClient'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import JsonLd from '@/components/JsonLd'
 
 const pageUrl =
@@ -309,6 +310,7 @@ export default function RegisteredOfficePage() {
       <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-20">
         {/* Interactive Client Component */}
         <RegisteredOfficeClient />
+      <UnifiedDirectFormatBanner slug="board-resolution-registered-office-change" />
 
         {/* In-Depth Statutory Reference Guide */}
         <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-12">

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import {
   ShieldCheck,
   Building2,
@@ -263,6 +264,7 @@ export default function MemorandumOfUnderstandingPage() {
 
           {/* Interactive Document Generator Workstation */}
           <MouClient />
+      <UnifiedDirectFormatBanner slug="memorandum-of-understanding" />
 
           {/* STATUTORY SECTION 1: MASTER COMPARISON TABLE */}
           <section className="space-y-6 pt-4">

@@ -1,4 +1,5 @@
 import { HelpCircle, Landmark, Scale, ShieldCheck, FileText, CheckCircle2, Info } from 'lucide-react'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import BankLoanClient from './BankLoanClient'
 import JsonLd from '@/components/JsonLd'
 
@@ -217,6 +218,7 @@ export default function BankLoanPage() {
 
         {/* Interactive Client Workspace */}
         <BankLoanClient />
+      <UnifiedDirectFormatBanner slug="board-resolution-bank-loan" />
 
         {/* 5 Statutory Master Reference Tables */}
         <section className="max-w-5xl mx-auto px-4 py-12 space-y-12">

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import {
   ShieldCheck,
   Building2,
@@ -573,6 +574,7 @@ export default function PartnershipDeedPage() {
           </div>
 
           <PartnershipDeedClient />
+      <UnifiedDirectFormatBanner slug="partnership-deed" />
         </div>
       </section>
 

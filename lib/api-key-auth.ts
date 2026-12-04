@@ -15,6 +15,7 @@ export type ApiKeyScope =
   | 'analytics:read'
   | 'audit:read'
   | 'document-sets:read' | 'document-sets:write' | 'document-sets:usage'
+  | 'documents:read' | 'documents:write' | 'documents:publish' | 'documents:usage'
   | 'banner:preview' | 'banner:write' | 'banner:activate'
   | 'calendar:read' | 'calendar:write'
 
@@ -51,6 +52,11 @@ export const ALL_API_SCOPES: { scope: ApiKeyScope; label: string; group: string 
   { scope: 'document-sets:read', label: 'Read Document Sets & Legal Schedule', group: 'Document Sets' },
   { scope: 'document-sets:write', label: 'Create & Edit Document Sets, Steps & Legal Schedule', group: 'Document Sets' },
   { scope: 'document-sets:usage', label: 'Read Document Sets Usage Analytics & CSV', group: 'Document Sets' },
+
+  { scope: 'documents:read', label: 'Read All Documents, Metadata & Legal Schedule', group: 'Documents' },
+  { scope: 'documents:write', label: 'Create, Edit, Archive & Upload Documents', group: 'Documents' },
+  { scope: 'documents:publish', label: 'Publish & Unpublish Documents (Triggers IndexNow)', group: 'Documents' },
+  { scope: 'documents:usage', label: 'Read Document Usage Analytics & CSV', group: 'Documents' },
 
   { scope: 'banner:preview', label: 'Preview Banners & Read Catalog', group: 'Banners' },
   { scope: 'banner:write', label: 'Create & Attach Candidate Banners', group: 'Banners' },

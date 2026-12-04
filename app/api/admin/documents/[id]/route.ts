@@ -1,155 +1,158 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import { revalidateDocumentMutation } from '@/lib/content-revalidation'
-import { verifyAdminSession } from '@/lib/admin-auth'
+import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
+import { getUnifiedDocument, updateUnifiedDocument } from '@/lib/unified-documents'
 import { supabaseAdmin } from '@/lib/supabase-server'
-import { documentTemplateSchema } from '@/lib/admin-schemas'
+import { revalidateDocumentMutation } from '@/lib/content-revalidation'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(
-  _request: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAdminOrKey(req, 'documents:read')
+  if (!auth.success) return auth.response
+
   try {
-    void cookies()
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const { id } = await params
+    const document = await getUnifiedDocument(id)
+    if (!document) {
+      return NextResponse.json({ error: `Document '${id}' not found` }, { status: 404 })
     }
-
-    const { data, error } = await supabaseAdmin
-      .from('document_templates')
-      .select('*')
-      .eq('id', (await params).id)
-      .single()
-
-    if (error || !data) {
-      return NextResponse.json({ error: 'Template not found' }, { status: 404 })
-    }
-
-    return NextResponse.json({ template: data })
-  } catch (error) {
-    console.error('[API Error]', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({ document, template: document })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 })
   }
 }
 
-export async function PUT(
-  request: NextRequest,
+async function handleUpdate(
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAdminOrKey(req, 'documents:write')
+  if (!auth.success) return auth.response
+
+  const ip = getClientIp(req)
+  const { id } = await params
+
   try {
-    void cookies()
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const body = await req.json()
+    const normalized = {
+      ...body,
+      ...(body.name !== undefined && body.title === undefined ? { title: body.name } : {}),
     }
 
-    const rawBody = await request.json()
-    const parsed = documentTemplateSchema.safeParse(rawBody)
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid data', details: parsed.error.format() }, { status: 400 })
-    }
-    const body = parsed.data
-
-    const { data: oldTemplate, error: fetchError } = await supabaseAdmin
-      .from('document_templates')
-      .select('slug')
-      .eq('id', (await params).id)
-      .single()
-
-    if (fetchError || !oldTemplate) {
-      return NextResponse.json({ error: 'Template not found' }, { status: 404 })
+    // Disallow publishing directly via PATCH if caller lacks documents:publish
+    if (normalized.status === 'published') {
+      const pubAuth = await verifyAdminOrKey(req, 'documents:publish')
+      if (!pubAuth.success) return pubAuth.response
     }
 
-    const { data, error } = await supabaseAdmin
-      .from('document_templates')
-      .update(body)
-      .eq('id', (await params).id)
-      .select()
-      .single()
+    const { document, oldSlug, slugChanged } = await updateUnifiedDocument(id, normalized)
+    revalidateDocumentMutation(document.slug, slugChanged ? oldSlug : undefined)
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
+    await logApiAudit({
+      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
+      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
+      action: 'documents:update',
+      entityType: 'document',
+      entityId: document.slug,
+      ip,
+      status: 'success',
+      details: {
+        updatedFields: Object.keys(normalized),
+        slugChanged,
+        ...(slugChanged ? { oldSlug, newSlug: document.slug } : {}),
+      },
+    })
 
-    if (!data) {
-      return NextResponse.json({ error: 'Update failed' }, { status: 500 })
-    }
-
-    revalidateDocumentMutation(body.slug || oldTemplate.slug, oldTemplate.slug)
-
-    return NextResponse.json({ template: data })
-  } catch (error) {
-    console.error('[API Error]', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({
+      document,
+      template: document,
+      slugChanged,
+      ...(slugChanged ? { oldSlug } : {}),
+    })
+  } catch (error: any) {
+    await logApiAudit({
+      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
+      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
+      action: 'documents:update',
+      entityType: 'document',
+      entityId: id,
+      ip,
+      status: 'failure',
+      details: { error: error.message },
+    })
+    const status = error.message?.includes('not found')
+      ? 404
+      : error.message?.includes('already in use')
+      ? 409
+      : 400
+    return NextResponse.json({ error: error.message || 'Update failed' }, { status })
   }
+}
+
+export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  return handleUpdate(req, ctx)
+}
+
+export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  return handleUpdate(req, ctx)
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyAdminOrKey(req, 'documents:write')
+  if (!auth.success) return auth.response
+
+  const ip = getClientIp(req)
+  const { id } = await params
+
   try {
-    void cookies()
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const existing = await getUnifiedDocument(id)
+    if (!existing) {
+      return NextResponse.json({ error: `Document '${id}' not found` }, { status: 404 })
     }
 
-    const { data: template } = await supabaseAdmin
-      .from('document_templates')
-      .select('slug')
-      .eq('id', (await params).id)
-      .single()
-
-    const { error } = await supabaseAdmin
-      .from('document_templates')
-      .delete()
-      .eq('id', (await params).id)
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+    // §1 hard rule: never hard-delete a published document
+    if (existing.status === 'published') {
+      return NextResponse.json(
+        { error: 'Published documents cannot be hard-deleted. Use POST /archive instead.' },
+        { status: 400 }
+      )
     }
 
-    revalidateDocumentMutation(template?.slug)
-
-    return NextResponse.json({ success: true })
-  } catch (error) {
-    console.error('[API Error]', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
-  }
-}
-
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    void cookies()
-    if (!await verifyAdminSession()) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (
+      existing.doc_type !== 'set' &&
+      existing.doc_type !== 'spoke' &&
+      !existing.id.startsWith('standalone-')
+    ) {
+      const { error } = await supabaseAdmin
+        .from('document_templates')
+        .delete()
+        .eq('id', existing.id)
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 })
+      }
+      await supabaseAdmin.from('site_settings').delete().eq('key', `doc_meta:${existing.slug}`)
     }
 
-    const rawBody = await request.json()
-    const parsed = documentTemplateSchema.safeParse(rawBody)
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid data', details: parsed.error.format() }, { status: 400 })
-    }
-    const body = parsed.data
+    revalidateDocumentMutation(existing.slug)
 
-    const { data, error } = await supabaseAdmin
-      .from('document_templates')
-      .update(body)
-      .eq('id', (await params).id)
-      .select()
-      .single()
+    await logApiAudit({
+      keyId: auth.context.type === 'api_key' ? auth.context.key.id : null,
+      keyName: auth.context.type === 'api_key' ? auth.context.key.name : `admin:${auth.context.role}`,
+      action: 'documents:delete_draft',
+      entityType: 'document',
+      entityId: existing.slug,
+      ip,
+      status: 'success',
+    })
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-
-    revalidateDocumentMutation(data?.slug)
-
-    return NextResponse.json({ template: data })
-  } catch (error) {
-    console.error('[API Error]', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({ ok: true, deleted: existing.slug })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 })
   }
 }

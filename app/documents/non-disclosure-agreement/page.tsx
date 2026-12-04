@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -229,6 +230,7 @@ export default function NdaPage() {
         {/* Interactive Generator Section */}
         <section id="generator" className="scroll-mt-16 mb-16">
           <NdaClient />
+      <UnifiedDirectFormatBanner slug="non-disclosure-agreement" />
         </section>
 
         {/* Infographic Overview */}

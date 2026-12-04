@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import {
   ShieldCheck,
   Building2,
@@ -311,6 +312,7 @@ export default function EmploymentAgreementPage() {
         {/* ─── Interactive AI Generator Component ───────────────────────────── */}
         <section id="generator" className="scroll-mt-16">
           <EmploymentAgreementClient />
+      <UnifiedDirectFormatBanner slug="employment-agreement" />
         </section>
 
         {/* ─── Educational Pillar 1: Contract vs Letter Distinctions ────────── */}

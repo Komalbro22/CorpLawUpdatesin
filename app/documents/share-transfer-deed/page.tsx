@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import {
   ShieldCheck,
   CheckCircle2,
@@ -259,6 +260,7 @@ export default function ShareTransferDeedPage() {
       {/* Main Interactive Studio & Downloads */}
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <Sh4DeedClient />
+      <UnifiedDirectFormatBanner slug="share-transfer-deed" />
       </div>
 
       {/* Legal & Procedural Guide (Authority & AI SEO / GEO Section) */}

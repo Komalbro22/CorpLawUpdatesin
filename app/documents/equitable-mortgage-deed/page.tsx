@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import {
   ShieldCheck,
   Building2,
@@ -256,6 +257,7 @@ export default function EquitableMortgagePage() {
 
           {/* Interactive Document Generator Workstation */}
           <EquitableMortgageClient />
+      <UnifiedDirectFormatBanner slug="equitable-mortgage-deed" />
 
           {/* STATUTORY SECTION 1: MASTER COMPARISON TABLE */}
           <section className="space-y-6 pt-4">

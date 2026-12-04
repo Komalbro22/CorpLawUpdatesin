@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getCachedDocumentTemplate } from '@/lib/document-template-cache'
+import { getUnifiedDocument } from '@/lib/unified-documents'
 import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import JsonLd from '@/components/JsonLd'
 
@@ -17,21 +18,27 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     notFound()
   }
 
-  const template = await getCachedDocumentTemplate(slug)
+  const [template, unifiedDoc] = await Promise.all([
+    getCachedDocumentTemplate(slug),
+    getUnifiedDocument(slug),
+  ])
 
-  if (!template) {
+  if (!template && !unifiedDoc) {
     notFound()
   }
 
+  const effectiveName = unifiedDoc?.title || template?.name || slug
+  const effectiveDescription = unifiedDoc?.description || template?.description || ''
+  const effectiveTags = unifiedDoc?.tags || template?.tags || []
   const guide = getDocumentSeoGuide(slug)
 
   // Optimize title/description for SEO based on document type (Next.js applies %s | CorpLawUpdates.in)
-  let title = `${template.name} Format (Free Generator)`
-  let description = `${template.description} Create and customize an editable draft for professional review. Check the stated legal references and suitability for your circumstances before use.`
-  let keywords = [template.name, `${template.name} format`, `${template.name} india`, 'generator', 'drafting', 'legal template', 'pdf download']
+  let title = `${effectiveName} Format (Free Generator)`
+  let description = `${effectiveDescription} Create and customize an editable draft for professional review. Check the stated legal references and suitability for your circumstances before use.`
+  let keywords = [effectiveName, `${effectiveName} format`, `${effectiveName} india`, 'generator', 'drafting', 'legal template', 'pdf download']
 
-  if (template.tags && Array.isArray(template.tags)) {
-    keywords = [...keywords, ...template.tags]
+  if (Array.isArray(effectiveTags)) {
+    keywords = [...keywords, ...effectiveTags]
   }
 
   if (guide) {
@@ -43,12 +50,12 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     description = 'Generate a legally compliant Lease Agreement or Rent Deed under the Transfer of Property Act 1882. Add security deposit, lock-in, escalation, and TDS clauses. Draft in minutes.'
     keywords = [...keywords, 'rent agreement generator', 'commercial lease india', '11 month rent agreement']
   } else if (slug.includes('mortgage')) {
-    title = `${template.name} Format & Generator`
-    description = `Draft a ${template.name} referencing the Transfer of Property Act, 1882. Add custom clauses, specify property details, and download in PDF/Word format for review.`
+    title = `${effectiveName} Format & Generator`
+    description = `Draft a ${effectiveName} referencing the Transfer of Property Act, 1882. Add custom clauses, specify property details, and download in PDF/Word format for review.`
     keywords = [...keywords, 'mortgage deed format', 'TPA 1882', 'property mortgage india']
   } else if (slug.includes('bank-guarantee') || slug.includes('letter-of-credit')) {
-    title = `${template.name} Draft Generator`
-    description = `Draft a ${template.name} using the template details and review it against applicable Indian banking requirements before execution.`
+    title = `${effectiveName} Draft Generator`
+    description = `Draft a ${effectiveName} using the template details and review it against applicable Indian banking requirements before execution.`
     keywords = [...keywords, 'bank guarantee format', 'trade finance india']
   } else if (slug === 'special-resolution-registered-office-shifting') {
     title = 'Special Resolution for Shifting Registered Office'
@@ -56,9 +63,17 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     keywords = [...keywords, 'shifting of registered office from one state to another', 'state to state registered office shifting', 'section 13 special resolution', 'explanatory statement section 102']
   }
 
+  // Honor explicit API-edited SEO fields (§1 / §3)
+  if (unifiedDoc?.seo_title) {
+    title = unifiedDoc.seo_title
+  }
+  if (unifiedDoc?.seo_description) {
+    description = unifiedDoc.seo_description
+  }
+
   const uniqueKeywords = Array.from(new Set(keywords))
 
-  const ogImageUrl = `https://www.corplawupdates.in/api/og?title=${encodeURIComponent(template.name)}&type=Document Generator`
+  const ogImageUrl = `https://www.corplawupdates.in/api/og?title=${encodeURIComponent(effectiveName)}&type=Document Generator`
 
   return {
     title,

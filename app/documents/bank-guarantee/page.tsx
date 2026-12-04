@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import UnifiedDirectFormatBanner from '@/components/documents/UnifiedDirectFormatBanner'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -227,6 +228,7 @@ export default function BankGuaranteePage() {
         {/* Interactive Generator Section */}
         <section id="generator" className="scroll-mt-16 mb-16">
           <BankGuaranteeClient />
+      <UnifiedDirectFormatBanner slug="bank-guarantee" />
         </section>
 
         {/* Infographic Overview */}

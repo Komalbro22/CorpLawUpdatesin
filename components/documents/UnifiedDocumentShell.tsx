@@ -1,0 +1,319 @@
+import React from 'react'
+import Link from 'next/link'
+import {
+  FileText,
+  Download,
+  Scale,
+  ShieldCheck,
+  HelpCircle,
+  AlertTriangle,
+  Building2,
+  Clock,
+  Sparkles,
+  ArrowDown,
+} from 'lucide-react'
+import JsonLd from '@/components/JsonLd'
+import CopyFormatButton from '@/components/documents/CopyFormatButton'
+import { htmlToPlainFormatText } from '@/lib/doc-generator/unified-document-compiler'
+import type { UnifiedDocumentRecord } from '@/lib/unified-documents'
+
+interface UnifiedDocumentShellProps {
+  doc: UnifiedDocumentRecord
+  h1Override?: string
+  heroBadge?: string
+  quickAnswerOverride?: string
+  whatItIsHtml?: string
+  children?: React.ReactNode // Optional interactive fill-details generator
+}
+
+export default function UnifiedDocumentShell({
+  doc,
+  h1Override,
+  heroBadge,
+  quickAnswerOverride,
+  whatItIsHtml,
+  children,
+}: UnifiedDocumentShellProps) {
+  const heading = h1Override || doc.title
+  const quickAnswer =
+    quickAnswerOverride ||
+    doc.quick_answer ||
+    doc.description ||
+    `${doc.title} prepared in accordance with ${doc.governing_section || 'applicable Indian corporate law'}.`
+
+  const rawBody = doc.body || ''
+  const plainFormatText = htmlToPlainFormatText(rawBody) || doc.description
+  const isHtmlBody = /<[a-z][\s\S]*>/i.test(rawBody)
+
+  const downloadDocxUrl =
+    doc.docx_url || `/api/documents/${doc.slug}/download?format=docx`
+  const downloadPdfUrl =
+    doc.pdf_url || `/api/documents/${doc.slug}/download?format=pdf`
+
+  const reviewerDisplay =
+    doc.reviewer_status === 'signed_off' && doc.reviewer_name
+      ? doc.reviewer_name
+      : 'Under professional review'
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.corplawupdates.in' },
+      { '@type': 'ListItem', position: 2, name: 'Documents', item: 'https://www.corplawupdates.in/documents' },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: doc.title,
+        item: `https://www.corplawupdates.in/documents/${doc.slug}`,
+      },
+    ],
+  }
+
+  const faqSchema =
+    doc.faqs && doc.faqs.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: doc.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        }
+      : null
+
+  return (
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16">
+      <JsonLd id={`doc-breadcrumb-${doc.slug}`} data={breadcrumbSchema} />
+      {faqSchema && <JsonLd id={`doc-faq-${doc.slug}`} data={faqSchema} />}
+
+      {/* Breadcrumb */}
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3">
+          <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
+            <Link href="/" className="hover:text-[#0B132B] dark:hover:text-white transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <Link href="/documents" className="hover:text-[#0B132B] dark:hover:text-white transition-colors">
+              Documents
+            </Link>
+            <span>/</span>
+            <span className="text-[#0B132B] dark:text-white font-semibold">{doc.title}</span>
+          </nav>
+        </div>
+      </div>
+
+      {/* Navy / Gold Header */}
+      <header className="bg-[#0B132B] text-white border-b border-slate-800">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="px-2.5 py-1 rounded-md bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30 font-bold">
+              {heroBadge || doc.governing_section || 'Indian Corporate Law'}
+            </span>
+            <span className="text-slate-300">•</span>
+            <span className="text-slate-300 font-medium">{doc.version || 'v1.0'}</span>
+            <span className="text-slate-300">•</span>
+            <span className="text-slate-300">Law as at {doc.law_as_at}</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-heading font-extrabold tracking-tight text-white leading-tight">
+            {heading}
+          </h1>
+
+          {/* 40-60 word self-contained Quick Answer */}
+          <div className="p-4 rounded-xl bg-white/5 border-l-4 border-[#D4AF37] text-sm text-slate-200 leading-relaxed">
+            <strong className="text-[#D4AF37]">Quick Answer:</strong> {quickAnswer}
+          </div>
+
+          {/* Direct Download + Copy + Generator Jump Strip (above fold / mobile-friendly) */}
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <a
+              href={downloadDocxUrl}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#0B132B] text-xs sm:text-sm font-bold transition-colors shadow-xs min-h-[44px]"
+            >
+              <FileText className="size-4" aria-hidden="true" />
+              Download Word (.docx)
+            </a>
+            <a
+              href={downloadPdfUrl}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-colors min-h-[44px]"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              Download PDF
+            </a>
+            <CopyFormatButton text={plainFormatText} />
+            {children && (
+              <a
+                href="#customise-generator"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-[#D4AF37] border border-[#D4AF37]/30 text-xs font-bold transition-colors min-h-[44px]"
+              >
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Personalise Draft
+                <ArrowDown className="size-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+        {/* What it is / When needed / Governing section */}
+        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
+          <h2 className="text-lg font-heading font-bold text-[#0B132B] dark:text-white flex items-center gap-2">
+            <Scale className="size-5 text-[#D4AF37]" aria-hidden="true" />
+            Overview &amp; Governing Law
+          </h2>
+          {whatItIsHtml ? (
+            <div
+              className="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-slate-300"
+              dangerouslySetInnerHTML={{ __html: whatItIsHtml }}
+            />
+          ) : (
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {doc.description}
+            </p>
+          )}
+          {doc.governing_section && (
+            <p className="text-xs font-semibold text-[#0B132B] dark:text-[#D4AF37] pt-1">
+              Governing Provision: {doc.governing_section}
+            </p>
+          )}
+        </section>
+
+        {/* Full Format Shown Directly ON the Page in HTML */}
+        {rawBody && (
+          <section
+            id="direct-format"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+          >
+            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base sm:text-lg font-heading font-bold text-[#0B132B] dark:text-white">
+                  Direct Document Format (Ready to Copy or Download)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Bookman Old Style 12pt in Word (.docx) — no sign-up or form required.
+                </p>
+              </div>
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#0B132B] text-[#D4AF37] self-start sm:self-auto">
+                {doc.version || 'v1.0'}
+              </span>
+            </div>
+
+            <div className="p-6 sm:p-8 overflow-x-auto">
+              {isHtmlBody ? (
+                <div
+                  className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
+                  dangerouslySetInnerHTML={{ __html: rawBody }}
+                />
+              ) : (
+                <pre className="whitespace-pre-wrap font-serif text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-200">
+                  {rawBody}
+                </pre>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Optional Interactive Generator (Personalise Draft) */}
+        {children && (
+          <section id="customise-generator" className="scroll-mt-6">
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B132B] dark:text-[#D4AF37]">
+              <Sparkles className="size-4" aria-hidden="true" />
+              Optional: Fill Details to Personalise Draft
+            </div>
+            {children}
+          </section>
+        )}
+
+        {/* Who signs / When filed */}
+        {(doc.who_signs || doc.when_filed) && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {doc.who_signs && (
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0B132B] dark:text-[#D4AF37] flex items-center gap-1.5">
+                  <Building2 className="size-4" aria-hidden="true" /> Who Signs
+                </p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{doc.who_signs}</p>
+              </div>
+            )}
+            {doc.when_filed && (
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0B132B] dark:text-[#D4AF37] flex items-center gap-1.5">
+                  <Clock className="size-4" aria-hidden="true" /> When Filed / Executed
+                </p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{doc.when_filed}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Common Mistakes */}
+        {doc.common_mistakes && doc.common_mistakes.length > 0 && (
+          <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h2 className="text-lg font-heading font-bold text-[#0B132B] dark:text-white flex items-center gap-2">
+              <AlertTriangle className="size-5 text-amber-500" aria-hidden="true" />
+              Common Mistakes to Avoid
+            </h2>
+            <div className="space-y-3">
+              {doc.common_mistakes.map((m, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40 text-sm space-y-1">
+                  <p className="font-bold text-slate-900 dark:text-white">{m.mistake}</p>
+                  <p className="text-xs text-rose-700 dark:text-rose-400">Impact: {m.consequence}</p>
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400">Fix: {m.correction}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* FAQs */}
+        {doc.faqs && doc.faqs.length > 0 && (
+          <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h2 className="text-lg font-heading font-bold text-[#0B132B] dark:text-white flex items-center gap-2">
+              <HelpCircle className="size-5 text-[#D4AF37]" aria-hidden="true" />
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-3">
+              {doc.faqs.map((faq, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                  <p className="font-bold text-sm text-slate-900 dark:text-white mb-1">Q: {faq.question}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">A: {faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Footer Block (§2 required fields) */}
+        <footer className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-xs text-slate-500 dark:text-slate-400 space-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-slate-700 dark:text-slate-300">
+            <span>Version: {doc.version || 'v1.0'}</span>
+            <span>•</span>
+            <span>Law as at {doc.law_as_at}</span>
+            <span>•</span>
+            <span>Last verified: {doc.last_verified}</span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="size-3.5 text-[#D4AF37]" aria-hidden="true" />
+              Reviewer: {reviewerDisplay}
+            </span>
+          </div>
+          <p className="leading-relaxed">
+            Disclaimer: Draft template provided for informational and reference purposes only. Have it reviewed by a qualified Company Secretary or legal counsel before execution or statutory filing.
+          </p>
+          <div className="pt-1">
+            <Link
+              href={`/feedback?context=${encodeURIComponent(doc.slug)}`}
+              className="font-bold text-[#0B132B] dark:text-[#D4AF37] hover:underline"
+            >
+              Report an error →
+            </Link>
+          </div>
+        </footer>
+      </div>
+    </div>
+  )
+}
