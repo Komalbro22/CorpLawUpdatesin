@@ -80,10 +80,10 @@ export async function POST(
               ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
               : 'application/pdf'),
           upsert: true,
+          cacheControl: '31536000',
         })
       if (!uploadErr && uploadData) {
-        const { data: urlData } = supabaseAdmin.storage.from('media').getPublicUrl(storagePath)
-        if (urlData?.publicUrl) publicUrl = urlData.publicUrl
+        publicUrl = `/api/storage-proxy/media/${storagePath}`
       }
     } catch {
       // Storage fallback

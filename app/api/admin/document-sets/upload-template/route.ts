@@ -95,11 +95,11 @@ export async function POST(req: NextRequest) {
         .upload(storagePath, fileBuffer, {
           contentType: file.type || (ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf'),
           upsert: true,
+          cacheControl: '31536000',
         })
 
       if (!uploadErr && uploadData) {
-        const { data: urlData } = supabaseAdmin.storage.from('media').getPublicUrl(storagePath)
-        if (urlData?.publicUrl) publicUrl = urlData.publicUrl
+        publicUrl = `/api/storage-proxy/media/${storagePath}`
       }
     } catch (e) {
       // Fallback to internal generator route

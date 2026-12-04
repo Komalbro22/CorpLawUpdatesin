@@ -45,12 +45,7 @@ export class SupabaseBannerStorage implements BannerStorage {
    * Retrieve the CDN/public URL for a stored banner asset
    */
   async getPublicUrl(path: string): Promise<string> {
-    const supabaseAdmin = await getAdminClient()
-    const { data } = supabaseAdmin.storage
-      .from(this.bucket)
-      .getPublicUrl(path)
-
-    return data.publicUrl
+    return `https://www.corplawupdates.in/api/storage-proxy/${this.bucket}/${path}`
   }
 }
 

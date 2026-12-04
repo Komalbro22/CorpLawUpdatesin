@@ -53,6 +53,15 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     notFound()
   }
 
+  if (
+    unifiedDoc &&
+    (unifiedDoc.status === 'archived' ||
+      unifiedDoc.status === 'draft' ||
+      unifiedDoc.status === 'superseded')
+  ) {
+    notFound()
+  }
+
   const guide = getDocumentSeoGuide(slug)
 
   const docRecord = unifiedDoc || {

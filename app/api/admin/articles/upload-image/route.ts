@@ -51,19 +51,17 @@ export async function POST(request: NextRequest) {
             .from('article-images')
             .upload(fileName, buffer, {
                 contentType: detected.mime,
-                upsert: true
+                upsert: true,
+                cacheControl: '31536000',
             })
 
         if (error) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
 
-        const { data: { publicUrl } } = supabaseAdmin
-            .storage
-            .from('article-images')
-            .getPublicUrl(fileName)
+        const proxiedUrl = `https://www.corplawupdates.in/api/storage-proxy/article-images/${fileName}`
 
-        return NextResponse.json({ url: publicUrl })
+        return NextResponse.json({ url: proxiedUrl })
     } catch (err) {
         return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 })
     }

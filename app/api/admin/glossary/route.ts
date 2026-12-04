@@ -22,9 +22,14 @@ export async function GET(request: NextRequest) {
     const limit = searchParams.has('limit') ? parseInt(searchParams.get('limit') || '50', 10) : undefined
     const offset = searchParams.has('offset') ? parseInt(searchParams.get('offset') || '0', 10) : undefined
 
+    const includeBody = searchParams.get('include_body') === 'true'
+    const selectCols = includeBody
+      ? 'id, term, slug, definition, category, keywords, synonyms, is_verified, related_terms, extended_note, faqs, created_at'
+      : 'id, term, slug, definition, category, keywords, synonyms, is_verified, related_terms, created_at'
+
     let query = supabaseAdmin
       .from('glossary')
-      .select('id, term, slug, definition, category, keywords, synonyms, is_verified, related_terms, extended_note, faqs, created_at', { count: 'exact' })
+      .select(selectCols, { count: 'exact' })
 
     if (search) {
       const safeSearch = sanitizePostgrestFilter(search)

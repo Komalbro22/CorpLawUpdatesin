@@ -6,7 +6,7 @@ import CalendarPageClient, { type ComplianceEntry } from '@/components/CalendarP
 import JsonLd from '@/components/JsonLd'
 import AdSlot from '@/components/AdSlot'
 
-export const revalidate = 60 // 1 minute fallback for fast propagation; instant on-demand via revalidateComplianceMutation
+export const revalidate = 3600 // 1 hour fallback; instant on-demand via revalidateComplianceMutation
 
 const CURRENT_YEAR = new Date().getFullYear()
 const NEXT_YEAR = CURRENT_YEAR + 1

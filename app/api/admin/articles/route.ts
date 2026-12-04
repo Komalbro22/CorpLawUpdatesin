@@ -49,10 +49,15 @@ export async function GET(request: NextRequest) {
       ? Math.max(0, parseInt(searchParams.get('offset') || '0'))
       : (page - 1) * limit
     const status = searchParams.get('status') || 'all'
+    const includeBody = searchParams.get('include_body') === 'true'
+
+    const selectCols = includeBody
+      ? '*'
+      : 'id, title, slug, summary, category, tags, image_url, source_url, source_name, published_at, created_at, updated_at, seo_title, seo_description, is_featured, views, author, read_time'
 
     let query = supabaseAdmin
       .from('updates')
-      .select('*', { count: 'exact' })
+      .select(selectCols, { count: 'exact' })
 
     if (category === 'Uncategorised') {
       query = query.is('category', null)

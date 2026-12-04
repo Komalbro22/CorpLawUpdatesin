@@ -93,8 +93,8 @@ describe('CDN Cache & 404 Prevention Suite', () => {
   })
 
   describe('Route segment revalidate configurations', () => {
-    it('app/updates/[slug]/page.tsx revalidate is set to 60s', () => {
-      expect(articleRevalidate).toBe(60)
+    it('app/updates/[slug]/page.tsx revalidate is set to 3600s', () => {
+      expect(articleRevalidate).toBe(3600)
     })
 
     it('app/sitemap.ts is force-dynamic with revalidate 0 for instant publish freshness', () => {

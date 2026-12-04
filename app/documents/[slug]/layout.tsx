@@ -23,7 +23,13 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     getUnifiedDocument(slug),
   ])
 
-  if (!template && !unifiedDoc) {
+  if (
+    (!template && !unifiedDoc) ||
+    (unifiedDoc &&
+      (unifiedDoc.status === 'archived' ||
+        unifiedDoc.status === 'draft' ||
+        unifiedDoc.status === 'superseded'))
+  ) {
     notFound()
   }
 
@@ -93,7 +99,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${template.name} Document Generator`,
+          alt: `${effectiveName} Document Generator`,
         },
       ],
     },
@@ -119,19 +125,30 @@ export default async function DocumentLayout({
     notFound()
   }
 
-  const template = await getCachedDocumentTemplate(slug)
+  const [template, unifiedDoc] = await Promise.all([
+    getCachedDocumentTemplate(slug),
+    getUnifiedDocument(slug),
+  ])
 
-  if (!template) {
+  if (
+    (!template && !unifiedDoc) ||
+    (unifiedDoc &&
+      (unifiedDoc.status === 'archived' ||
+        unifiedDoc.status === 'draft' ||
+        unifiedDoc.status === 'superseded'))
+  ) {
     notFound()
   }
 
+  const effectiveName = unifiedDoc?.title || template?.name || slug
   const guide = getDocumentSeoGuide(slug)
-  const docName = guide?.h1 || template.name
+  const docName = guide?.h1 || effectiveName
   const docUrl = `https://www.corplawupdates.in/documents/${slug}`
   const docDescription =
     guide?.metaDescription ||
+    unifiedDoc?.description ||
     template?.description ||
-    `Free ${template.name} format and generator for Indian legal compliance.`
+    `Free ${effectiveName} format and generator for Indian legal compliance.`
 
   const graph: Record<string, unknown>[] = [
     {
@@ -150,7 +167,7 @@ export default async function DocumentLayout({
       '@type': 'WebPage',
       '@id': `${docUrl}#webpage`,
       url: docUrl,
-      name: guide?.seoTitle || `${template.name} Format (Free Generator)`,
+      name: guide?.seoTitle || `${effectiveName} Format (Free Generator)`,
       description: docDescription,
       inLanguage: 'en-IN',
       isPartOf: { '@id': 'https://www.corplawupdates.in/#website' },
@@ -159,7 +176,7 @@ export default async function DocumentLayout({
     {
       '@type': 'SoftwareApplication',
       '@id': `${docUrl}#generator`,
-      name: `${template.name} Generator`,
+      name: `${effectiveName} Generator`,
       url: docUrl,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'All',
@@ -197,7 +214,7 @@ export default async function DocumentLayout({
         {
           '@type': 'ListItem',
           position: 3,
-          name: template.name,
+          name: effectiveName,
           item: docUrl,
         },
       ],

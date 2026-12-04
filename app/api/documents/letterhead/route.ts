@@ -54,7 +54,8 @@ export async function POST(request: Request) {
       .from('document-assets')
       .upload(fileName, buffer, {
         contentType: contentType,
-        upsert: true
+        upsert: true,
+        cacheControl: '31536000',
       })
 
     if (uploadError) {

@@ -10,7 +10,7 @@ import NewsletterWidget from '@/components/NewsletterWidget'
 import JsonLd from '@/components/JsonLd'
 import BreadcrumbJsonLd from '@/components/BreadcrumbJsonLd'
 
-export const revalidate = 300 // ISR cache 5 minutes
+export const revalidate = 3600 // ISR cache 1 hour
 
 interface PageProps {
   params: Promise<{ slug: string }>

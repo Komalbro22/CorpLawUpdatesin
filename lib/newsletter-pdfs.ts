@@ -109,7 +109,7 @@ export function enrichNewsletterUrls(record: NewsletterPdfRecord): NewsletterPdf
     .getPublicUrl(record.file_path)
 
   const timestamp = record.updated_at ? new Date(record.updated_at).getTime() : Date.now()
-  const directStorageUrl = `${data.publicUrl}?v=${timestamp}`
+  const directStorageUrl = `${SITE_BASE_URL}/api/storage-proxy/${STORAGE_BUCKET}/${record.file_path}?v=${timestamp}`
 
   return {
     ...record,

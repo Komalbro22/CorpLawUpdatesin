@@ -42,14 +42,15 @@ export async function POST(request: NextRequest) {
             .from('article-images')
             .upload(filename, buffer, {
                 contentType: detected.mime,
-                upsert: false
+                upsert: false,
+                cacheControl: '31536000',
             })
 
         if (error) {
             return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
         }
 
-        const publicUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/article-images/${filename}`
+        const publicUrl = `https://www.corplawupdates.in/api/storage-proxy/article-images/${filename}`
 
         return NextResponse.json({
             url: publicUrl,

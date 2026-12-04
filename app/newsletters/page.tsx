@@ -6,7 +6,7 @@ import { listNewsletterPdfs, formatFileSize, fetchBriefingHtml, extractBriefingS
 import { formatDate } from '@/lib/utils'
 import NewsletterCoverThumbnail from '@/components/NewsletterCoverThumbnail'
 
-export const revalidate = 300 // Revalidate every 5 minutes
+export const revalidate = 3600 // Revalidate every 1 hour
 
 export const metadata: Metadata = {
   title: 'Weekly Corporate Law Briefing Archive — PDF & Reading Editions | CorpLawUpdates.in',

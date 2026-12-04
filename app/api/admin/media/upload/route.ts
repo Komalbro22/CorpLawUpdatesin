@@ -77,6 +77,7 @@ export async function POST(request: NextRequest) {
       .upload(fileName, buffer, {
         contentType: detected.mime,
         upsert: true,
+        cacheControl: '31536000',
       })
 
     if (uploadError) {
@@ -86,12 +87,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { data: { publicUrl } } = supabaseAdmin.storage
-      .from('article-images')
-      .getPublicUrl(fileName)
+    const proxiedUrl = `https://www.corplawupdates.in/api/storage-proxy/article-images/${fileName}`
 
     const responsePayload = {
-      url: publicUrl,
+      url: proxiedUrl,
       path: fileName,
       width,
       height,

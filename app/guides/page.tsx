@@ -6,7 +6,7 @@ import Link from 'next/link'
 import JsonLd from '@/components/JsonLd'
 import { BookOpen, ChevronRight } from 'lucide-react'
 
-export const revalidate = 300 // 5 minutes fallback; instant on-demand via revalidateArticleMutation
+export const revalidate = 3600 // 1 hour fallback; instant on-demand via revalidateArticleMutation
 
 const PAGE_TITLE = 'Compliance Guides & Filing Kits'
 const PAGE_DESCRIPTION = 'Step-by-step corporate law filing and compliance guides for MCA, SEBI, IBC, and Taxation. Verified against official notifications, rules, and circulars.'

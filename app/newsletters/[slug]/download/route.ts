@@ -28,8 +28,12 @@ export async function GET(
     // Increment download/view count in the background (fire-and-forget)
     incrementNewsletterDownloadCount(record.id).catch(() => {})
 
-    // 302 Redirect directly to the storage asset URL.
-    return NextResponse.redirect(record.direct_storage_url, {
+    // 302 Redirect to the Cloudflare-cached storage proxy URL.
+    const proxyUrl = record.direct_storage_url.startsWith('http')
+      ? record.direct_storage_url
+      : new URL(record.direct_storage_url, request.url).toString()
+
+    return NextResponse.redirect(proxyUrl, {
       status: 302,
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',

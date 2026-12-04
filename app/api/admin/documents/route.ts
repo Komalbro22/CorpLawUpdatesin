@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get('status')
     const category = searchParams.get('category')
     const search = searchParams.get('search')
+    const includeBody = searchParams.get('include_body') === 'true'
     const needsRevParam = searchParams.get('needs_reverification')
     const needs_reverification =
       needsRevParam === 'true' ? true : needsRevParam === 'false' ? false : null
@@ -37,10 +38,14 @@ export async function GET(req: NextRequest) {
       search,
     })
 
+    const responseDocs = includeBody
+      ? documents
+      : documents.map(({ body: _body, ...rest }) => rest)
+
     return NextResponse.json({
-      documents,
-      templates: documents.filter((d) => d.doc_type === 'template'),
-      total: documents.length,
+      documents: responseDocs,
+      templates: responseDocs.filter((d) => d.doc_type === 'template'),
+      total: responseDocs.length,
     })
   } catch (error: any) {
     console.error('[Unified Documents GET Error]', error)
