@@ -124,6 +124,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
             heroTitle={guide?.h1}
             heroBadge={guide?.heroBadge}
             heroIntro={guide?.introSummary}
+            embeddedInShell={true}
           />
         )}
       </UnifiedDocumentShell>

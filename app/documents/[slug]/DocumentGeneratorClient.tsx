@@ -752,6 +752,7 @@ export interface DocumentGeneratorClientProps {
   heroTitle?: string
   heroBadge?: string
   heroIntro?: string
+  embeddedInShell?: boolean
 }
 
 export default function DocumentGeneratorClient({
@@ -761,6 +762,7 @@ export default function DocumentGeneratorClient({
   heroTitle,
   heroBadge,
   heroIntro,
+  embeddedInShell = false,
 }: DocumentGeneratorClientProps = {}) {
   const params = useParams()
   const routeSlug = typeof params?.slug === 'string' ? params.slug : ''
@@ -1765,7 +1767,8 @@ export default function DocumentGeneratorClient({
   }
 
   function handlePrint() {
-    if (!generatedContent || !template) return
+    const contentToPrint = generatedContent || template?.template_content || ''
+    if (!contentToPrint || !template) return
     const w = window.open('', '_blank', 'width=850,height=900')
     if (!w) {
       showToast('Please allow pop-ups to open print view', 'error')
@@ -1775,7 +1778,7 @@ export default function DocumentGeneratorClient({
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-    const safeHtml = sanitizeHtml(markdownToHtml(getCleanedContent(generatedContent)))
+    const safeHtml = sanitizeHtml(markdownToHtml(getCleanedContent(contentToPrint)))
     w.document.open()
     w.document.write(`<!doctype html>
 <html lang="en">
@@ -1808,78 +1811,157 @@ export default function DocumentGeneratorClient({
     focus:ring-amber-400 focus:border-transparent
     bg-white placeholder:text-slate-400 dark:placeholder:text-slate-500`
 
+  const activePreviewText = (() => {
+    if (generatedContent) return generatedContent
+    let raw = template?.template_content || ''
+    if (!raw) return ''
+    for (const [k, v] of Object.entries(formData)) {
+      if (v && v.trim()) {
+        raw = raw.replace(new RegExp(`\\{\\{${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\}\\}`, 'g'), v.trim())
+      }
+    }
+    return raw
+  })()
+
   return (
-    <div id="generator" className="min-h-dvh bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
-      {/* Page header */}
-      <div className="bg-navy py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <nav aria-label="Breadcrumb" className="text-xs text-slate-400 mb-3">
-            <a href="/documents" className="hover:text-amber-400 transition-colors">
-              Documents
-            </a>
-            {' → '}
-            <span className="text-slate-300">
-              {template.name}
-            </span>
-          </nav>
-          {heroBadge && (
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-3">
-              {heroBadge}
-            </div>
-          )}
-          <h1 className="text-2xl md:text-3xl font-bold text-white font-heading leading-tight">
-            {heroTitle || template.name}
-          </h1>
-          <p className="text-slate-300 text-sm md:text-base mt-2 max-w-4xl leading-relaxed">
-            {heroIntro || template.description}
-          </p>
-          <div className="flex gap-3 mt-4 flex-wrap">
-            <span className="text-xs bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full font-medium">
-              📚 {formatTemplateSource(template.slug, template.source, template.category)}
-            </span>
-            <span className="text-xs bg-green-500/20 text-green-300 px-3 py-1 rounded-full font-medium">
-              ⚖️ {template.regulation_reference}
-            </span>
-            {template.last_verified && (
-              <span className="text-xs bg-slate-500/20 text-slate-300 px-3 py-1 rounded-full">
-                ✓ Verified {new Date(template.last_verified)
-                  .toLocaleDateString('en-IN', {
-                    month: 'long', year: 'numeric'
-                  })}
+    <div id="generator" className={embeddedInShell ? 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden' : 'min-h-dvh bg-slate-50 dark:bg-slate-950 transition-colors duration-200'}>
+      {embeddedInShell ? (
+        <div className="bg-[#0B132B] px-4 py-4 sm:px-6 sm:py-5 text-white flex flex-wrap items-center justify-between gap-4 border-b border-slate-800">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-400 border border-amber-500/30">
+                Interactive Legal Generator
               </span>
-            )}
+              {template.regulation_reference && (
+                <span className="text-xs text-slate-400 hidden sm:inline">
+                  {template.regulation_reference}
+                </span>
+              )}
+            </div>
+            <h2 className="mt-1 text-lg sm:text-xl font-bold tracking-tight text-white">
+              Customise {template.name} Draft
+            </h2>
           </div>
-        </div>
-      </div>
 
-      {/* Main layout */}
-      <div className="max-w-7xl mx-auto px-4 pt-6">
-        <div className="prose prose-slate max-w-none mb-6">
-          <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-            Use our {template.name} generator to create an editable draft structured around <strong>{template.regulation_reference}</strong>. Suitability depends on your facts and applicable law; have the draft reviewed by a qualified professional before signing or filing.
-          </p>
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(getCleanedContent(activePreviewText))
+                showToast('Copied to clipboard!', 'success')
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition cursor-pointer"
+            >
+              📋 <span>Copy</span>
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              disabled={!activePreviewText}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition cursor-pointer"
+            >
+              🖨️ <span className="hidden sm:inline">Print</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!generatedContent && activePreviewText) setGeneratedContent(activePreviewText)
+                setGatewayFormat('docx')
+                setIsGatewayOpen(true)
+              }}
+              disabled={downloading}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-500 disabled:opacity-50 transition cursor-pointer"
+            >
+              ⬇️ <span>Word (.docx)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!generatedContent && activePreviewText) setGeneratedContent(activePreviewText)
+                setGatewayFormat('pdf')
+                setIsGatewayOpen(true)
+              }}
+              disabled={downloading}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-500 disabled:opacity-50 transition cursor-pointer"
+            >
+              ⬇️ <span>PDF</span>
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <>
+          {/* Page header */}
+          <div className="bg-navy py-8 px-4">
+            <div className="max-w-7xl mx-auto">
+              <nav aria-label="Breadcrumb" className="text-xs text-slate-400 mb-3">
+                <a href="/documents" className="hover:text-amber-400 transition-colors">
+                  Documents
+                </a>
+                {' → '}
+                <span className="text-slate-300">
+                  {template.name}
+                </span>
+              </nav>
+              {heroBadge && (
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-3">
+                  {heroBadge}
+                </div>
+              )}
+              <h1 className="text-2xl md:text-3xl font-bold text-white font-heading leading-tight">
+                {heroTitle || template.name}
+              </h1>
+              <p className="text-slate-300 text-sm md:text-base mt-2 max-w-4xl leading-relaxed">
+                {heroIntro || template.description}
+              </p>
+              <div className="flex gap-3 mt-4 flex-wrap">
+                <span className="text-xs bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full font-medium">
+                  📚 {formatTemplateSource(template.slug, template.source, template.category)}
+                </span>
+                <span className="text-xs bg-green-500/20 text-green-300 px-3 py-1 rounded-full font-medium">
+                  ⚖️ {template.regulation_reference}
+                </span>
+                {template.last_verified && (
+                  <span className="text-xs bg-slate-500/20 text-slate-300 px-3 py-1 rounded-full">
+                    ✓ Verified {new Date(template.last_verified)
+                      .toLocaleDateString('en-IN', {
+                        month: 'long', year: 'numeric'
+                      })}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
 
-      {/* Step Indicator */}
-      <div className="max-w-7xl mx-auto px-4 mb-6">
-        <div className="flex items-center justify-between md:justify-start md:gap-8 overflow-x-auto pb-2 scrollbar-hide">
-          <div className={`flex items-center gap-2 whitespace-nowrap ${!generatedContent ? 'text-amber-500 font-bold' : 'text-slate-400 font-medium'}`}>
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${!generatedContent ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500'}`}>1</span>
-            Fill Details
+          {/* Main layout */}
+          <div className="max-w-7xl mx-auto px-4 pt-6">
+            <div className="prose prose-slate max-w-none mb-6">
+              <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+                Use our {template.name} generator to create an editable draft structured around <strong>{template.regulation_reference}</strong>. Suitability depends on your facts and applicable law; have the draft reviewed by a qualified professional before signing or filing.
+              </p>
+            </div>
           </div>
-          <div className="h-px bg-slate-300 w-8 md:w-16 hidden md:block"></div>
-          <div className={`flex items-center gap-2 whitespace-nowrap ${generatedContent && !downloading ? 'text-amber-500 font-bold' : 'text-slate-400 font-medium'}`}>
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${generatedContent && !downloading ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500'}`}>2</span>
-            Review & Edit
+
+          {/* Step Indicator */}
+          <div className="max-w-7xl mx-auto px-4 mb-6">
+            <div className="flex items-center justify-between md:justify-start md:gap-8 overflow-x-auto pb-2 scrollbar-hide">
+              <div className={`flex items-center gap-2 whitespace-nowrap ${!generatedContent ? 'text-amber-500 font-bold' : 'text-slate-400 font-medium'}`}>
+                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${!generatedContent ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500'}`}>1</span>
+                Fill Details
+              </div>
+              <div className="h-px bg-slate-300 w-8 md:w-16 hidden md:block"></div>
+              <div className={`flex items-center gap-2 whitespace-nowrap ${generatedContent && !downloading ? 'text-amber-500 font-bold' : 'text-slate-400 font-medium'}`}>
+                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${generatedContent && !downloading ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500'}`}>2</span>
+                Review & Edit
+              </div>
+              <div className="h-px bg-slate-300 w-8 md:w-16 hidden md:block"></div>
+              <div className={`flex items-center gap-2 whitespace-nowrap ${downloading ? 'text-amber-500 font-bold' : 'text-slate-400 font-medium'}`}>
+                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${downloading ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500'}`}>3</span>
+                Download Word / PDF
+              </div>
+            </div>
           </div>
-          <div className="h-px bg-slate-300 w-8 md:w-16 hidden md:block"></div>
-          <div className={`flex items-center gap-2 whitespace-nowrap ${downloading ? 'text-amber-500 font-bold' : 'text-slate-400 font-medium'}`}>
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${downloading ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500'}`}>3</span>
-            Download Word / PDF
-          </div>
-        </div>
-      </div>
+        </>
+      )}
 
       {/* Mobile View Switcher (Form / Preview) */}
       <div className="lg:hidden max-w-7xl mx-auto px-4 mb-4">
@@ -2906,7 +2988,7 @@ export default function DocumentGeneratorClient({
         {/* RIGHT — Preview + AI Editor */}
         <div className={`min-w-0 space-y-6 ${activeMobileTab === 'form' ? 'hidden lg:block' : 'block'}`}>
           
-          {generatedContent ? (
+          {activePreviewText ? (
             <>
               {/* Document preview */}
               <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
@@ -3058,7 +3140,7 @@ export default function DocumentGeneratorClient({
                       }}
                       suppressHydrationWarning
                       dangerouslySetInnerHTML={{
-                        __html: sanitizeHtml(markdownToHtml(getCleanedContent(generatedContent)))
+                        __html: sanitizeHtml(markdownToHtml(getCleanedContent(activePreviewText)))
                       }}
                     />
                   </div>
