@@ -152,8 +152,8 @@ export default function AdminDocumentEditorModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-background border border-border rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
         <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-foreground">
@@ -177,7 +177,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -186,7 +186,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background font-mono"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
               />
             </div>
             <div>
@@ -195,7 +195,7 @@ export default function AdminDocumentEditorModal({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 disabled={docType === 'set'}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               >
                 {TOPIC_CATEGORIES.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -210,7 +210,7 @@ export default function AdminDocumentEditorModal({
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
-                  className="w-full p-2 rounded-lg border border-border bg-background"
+                  className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 >
                   <option value="template">Single Document</option>
                   <option value="set">Document Set (Parent)</option>
@@ -223,7 +223,7 @@ export default function AdminDocumentEditorModal({
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full p-2 rounded-lg border border-border bg-background"
+                  className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 >
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
@@ -242,7 +242,7 @@ export default function AdminDocumentEditorModal({
                 placeholder="director-appointment-set"
                 value={parentSetSlug}
                 onChange={(e) => setParentSetSlug(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background font-mono"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
               />
             </div>
             <div>
@@ -251,7 +251,7 @@ export default function AdminDocumentEditorModal({
                 type="number"
                 value={stepNumber}
                 onChange={(e) => setStepNumber(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -260,7 +260,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background font-mono"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
               />
             </div>
             <div>
@@ -268,7 +268,7 @@ export default function AdminDocumentEditorModal({
               <select
                 value={reviewerStatus}
                 onChange={(e) => setReviewerStatus(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               >
                 <option value="under_review">Under Review</option>
                 <option value="signed_off">Signed Off</option>
@@ -281,7 +281,7 @@ export default function AdminDocumentEditorModal({
                 placeholder="2026-12-05"
                 value={lawAsAt}
                 onChange={(e) => setLawAsAt(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background font-mono"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
               />
             </div>
             <div>
@@ -291,7 +291,7 @@ export default function AdminDocumentEditorModal({
                 placeholder="2026-12-05"
                 value={lastVerified}
                 onChange={(e) => setLastVerified(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background font-mono"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
               />
             </div>
             <div>
@@ -300,7 +300,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={whoSigns}
                 onChange={(e) => setWhoSigns(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -309,7 +309,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={whenFiled}
                 onChange={(e) => setWhenFiled(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
@@ -320,7 +320,7 @@ export default function AdminDocumentEditorModal({
               type="text"
               value={governingSection}
               onChange={(e) => setGoverningSection(e.target.value)}
-              className="w-full p-2 rounded-lg border border-border bg-background"
+              className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
             />
           </div>
 
@@ -352,7 +352,7 @@ export default function AdminDocumentEditorModal({
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Write the legal document template with {{PLACEHOLDER_TOKENS}}..."
-                className="w-full p-3 rounded-xl border border-border bg-background font-mono text-xs"
+                className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
               />
             )}
           </div>
@@ -387,7 +387,7 @@ export default function AdminDocumentEditorModal({
                 value={detailsMarkdown}
                 onChange={(e) => setDetailsMarkdown(e.target.value)}
                 placeholder="## How to File / Stamp Duty / Checklist..."
-                className="w-full p-3 rounded-xl border border-border bg-background font-mono text-xs"
+                className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
               />
             )}
           </div>
@@ -400,7 +400,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={seoTitle}
                 onChange={(e) => setSeoTitle(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -409,7 +409,7 @@ export default function AdminDocumentEditorModal({
                 type="text"
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div className="sm:col-span-2">
@@ -418,7 +418,7 @@ export default function AdminDocumentEditorModal({
                 rows={2}
                 value={seoDescription}
                 onChange={(e) => setSeoDescription(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div className="sm:col-span-2">
@@ -427,7 +427,7 @@ export default function AdminDocumentEditorModal({
                 rows={2}
                 value={quickAnswer}
                 onChange={(e) => setQuickAnswer(e.target.value)}
-                className="w-full p-2 rounded-lg border border-border bg-background"
+                className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
@@ -456,7 +456,7 @@ export default function AdminDocumentEditorModal({
                       next[idx] = { ...next[idx], question: e.target.value }
                       setFaqs(next)
                     }}
-                    className="flex-1 p-1.5 rounded border border-border bg-background"
+                    className="flex-1 p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   />
                   <button
                     type="button"
@@ -475,7 +475,7 @@ export default function AdminDocumentEditorModal({
                     next[idx] = { ...next[idx], answer: e.target.value }
                     setFaqs(next)
                   }}
-                  className="w-full p-1.5 rounded border border-border bg-background"
+                  className="w-full p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                 />
               </div>
             ))}
