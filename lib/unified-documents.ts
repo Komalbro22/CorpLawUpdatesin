@@ -419,11 +419,11 @@ export async function listUnifiedDocuments(filters?: {
       id: `standalone-${item.slug}`,
       slug: item.slug,
       title: meta.title || item.title,
-      doc_type: item.doc_type,
+      doc_type: (meta.doc_type as UnifiedDocType) || item.doc_type,
       status: (meta.status as UnifiedDocStatus) || 'published',
       category: meta.category || item.category,
-      set_slug: null,
-      step_number: null,
+      set_slug: meta.set_slug || null,
+      step_number: meta.step_number ?? null,
       quick_answer: meta.quick_answer || '',
       description: meta.description || item.description,
       body: meta.body || '',
@@ -573,6 +573,53 @@ export async function createUnifiedDocument(input: Record<string, any>): Promise
   return created
 }
 
+export const UPDATABLE_DOCUMENT_FIELDS = new Set<string>([
+  'title',
+  'name',
+  'slug',
+  'doc_type',
+  'status',
+  'category',
+  'set_slug',
+  'step_number',
+  'quick_answer',
+  'description',
+  'body',
+  'template_content',
+  'faqs',
+  'seo_title',
+  'seo_description',
+  'tags',
+  'governing_section',
+  'regulation_reference',
+  'source',
+  'version',
+  'law_as_at',
+  'last_verified',
+  'changelog',
+  'reviewer_name',
+  'reviewer_status',
+  'reviewer_date',
+  'who_signs',
+  'when_filed',
+  'common_mistakes',
+  'needs_reverification',
+  'reverification_notes',
+  'docx_url',
+  'pdf_url',
+  'superseded_files',
+  'fields',
+  'is_active',
+  'is_free',
+  'display_order',
+  'ai_system_prompt',
+])
+
+export function validateUpdatableDocumentPatch(patch: Record<string, any>): string[] {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return []
+  return Object.keys(patch).filter((k) => !UPDATABLE_DOCUMENT_FIELDS.has(k))
+}
+
 export async function updateUnifiedDocument(
   idOrSlug: string,
   patch: Record<string, any>
@@ -678,8 +725,11 @@ export async function updateUnifiedDocument(
   const metaPatch: Record<string, any> = {}
   const metaKeys = [
     'title',
+    'doc_type',
     'status',
     'category',
+    'set_slug',
+    'step_number',
     'quick_answer',
     'description',
     'faqs',

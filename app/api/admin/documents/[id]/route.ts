@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
-import { getUnifiedDocument, updateUnifiedDocument } from '@/lib/unified-documents'
+import {
+  getUnifiedDocument,
+  updateUnifiedDocument,
+  validateUpdatableDocumentPatch,
+} from '@/lib/unified-documents'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { revalidateDocumentMutation } from '@/lib/content-revalidation'
 
@@ -37,6 +41,14 @@ async function handleUpdate(
 
   try {
     const body = await req.json()
+    const invalidFields = validateUpdatableDocumentPatch(body)
+    if (invalidFields.length > 0) {
+      return NextResponse.json(
+        { error: `Field(s) cannot be updated or do not exist: ${invalidFields.join(', ')}` },
+        { status: 400 }
+      )
+    }
+
     const normalized = {
       ...body,
       ...(body.name !== undefined && body.title === undefined ? { title: body.name } : {}),

@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { supabaseDocuments } from '@/lib/supabase-documents'
+import { listUnifiedDocuments } from '@/lib/unified-documents'
 import DocumentIntentSearch from '@/components/documents/DocumentIntentSearch'
 import HubExploreLinks from '@/components/HubExploreLinks'
 import { formatTemplateSource } from '@/lib/document-clause-checker'
@@ -90,6 +91,14 @@ export default async function DocumentsPage() {
       .order('display_order')
     templates = data || []
   }
+
+  const allUnifiedDocs = await listUnifiedDocuments({ status: 'published' }).catch(() => [])
+  const dynamicSets = allUnifiedDocs
+    .filter((d) => d.doc_type === 'set' && d.slug !== 'director-appointment-set')
+    .map((s) => ({
+      ...s,
+      stepCount: allUnifiedDocs.filter((d) => d.set_slug === s.slug && d.slug !== s.slug).length,
+    }))
 
   // Group by category
   const grouped = (templates || []).reduce(
@@ -228,6 +237,35 @@ export default async function DocumentsPage() {
             </Link>
           </div>
         </section>
+
+        {dynamicSets.length > 0 && (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label="Additional Document Sets">
+            {dynamicSets.map((setDoc) => (
+              <div
+                key={setDoc.slug}
+                className="rounded-2xl border border-blue-500/25 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4 shadow-xs"
+              >
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+                    📦 DOCUMENT SET · {setDoc.stepCount > 0 ? `${setDoc.stepCount}-STEP PACK` : 'COMPLETE PACK'}
+                  </div>
+                  <h2 className="text-xl font-extrabold text-foreground">
+                    {setDoc.title}
+                  </h2>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                    {setDoc.description}
+                  </p>
+                </div>
+                <Link
+                  href={`/documents/${setDoc.slug}`}
+                  className="inline-flex w-max items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-xs transition-colors"
+                >
+                  Open {setDoc.title} →
+                </Link>
+              </div>
+            ))}
+          </section>
+        )}
 
         <section aria-labelledby="dividend-generator-heading" className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/20 sm:flex sm:items-center sm:justify-between sm:p-7">
           <div>

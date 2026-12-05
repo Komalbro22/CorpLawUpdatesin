@@ -124,4 +124,27 @@ describe('Unified Documents Write/Read Parity (Set & Standalone)', () => {
     expect(readBack?.version).toBe('v1.1')
     expect(readBack?.description).toContain('Updated set description')
   })
+
+  it('persists set_slug, step_number, and doc_type on update and rejects non-updatable fields', async () => {
+    const {
+      updateUnifiedDocument,
+      getUnifiedDocument,
+      validateUpdatableDocumentPatch,
+    } = await import('@/lib/unified-documents')
+
+    expect(validateUpdatableDocumentPatch({ set_slug: 'share-transfer-set', step_number: 3 })).toEqual([])
+    expect(validateUpdatableDocumentPatch({ id: 'x', bogus_field: 1 })).toEqual(['id', 'bogus_field'])
+
+    await updateUnifiedDocument('share-transfer-deed', {
+      set_slug: 'share-transfer-set',
+      step_number: 3,
+      doc_type: 'spoke',
+    })
+
+    const readBack = await getUnifiedDocument('share-transfer-deed')
+    expect(readBack?.set_slug).toBe('share-transfer-set')
+    expect(readBack?.step_number).toBe(3)
+    expect(readBack?.doc_type).toBe('spoke')
+    expect(readBack?.slug).toBe('share-transfer-deed')
+  })
 })

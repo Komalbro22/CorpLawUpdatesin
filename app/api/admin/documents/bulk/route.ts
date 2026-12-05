@@ -3,6 +3,7 @@ import { verifyAdminOrKey, logApiAudit, getClientIp } from '@/lib/api-key-auth'
 import {
   getUnifiedDocument,
   updateUnifiedDocument,
+  validateUpdatableDocumentPatch,
   flagAllAffectedDocumentsNeedsReverification,
 } from '@/lib/unified-documents'
 import { getLegalScheduleItem, updateLegalScheduleItemInDb } from '@/lib/legal-data-schedule'
@@ -202,6 +203,19 @@ async function handleBulk(req: NextRequest) {
             error: `Document '${target}' not found`,
           })
           continue
+        }
+
+        if (operation === 'update' && item.updates) {
+          const invalidFields = validateUpdatableDocumentPatch(item.updates)
+          if (invalidFields.length > 0) {
+            results.push({
+              target,
+              ok: false,
+              status: 400,
+              error: `Field(s) cannot be updated or do not exist: ${invalidFields.join(', ')}`,
+            })
+            continue
+          }
         }
 
         const { document, oldSlug, slugChanged } = await updateUnifiedDocument(

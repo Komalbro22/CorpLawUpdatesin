@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { supabaseDocuments } from '@/lib/supabase-documents'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { getCachedDocumentTemplate } from '@/lib/document-template-cache'
-import { getDocumentSlugRedirect, getUnifiedDocument } from '@/lib/unified-documents'
+import { getDocumentSlugRedirect, getUnifiedDocument, listUnifiedDocuments, type UnifiedDocumentRecord } from '@/lib/unified-documents'
 import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import DocumentSeoGuideSection from '@/components/DocumentSeoGuideSection'
 import UnifiedDocumentShell from '@/components/documents/UnifiedDocumentShell'
@@ -108,6 +108,14 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     updated_at: template.updated_at || new Date().toISOString(),
   }
 
+  let setSteps: UnifiedDocumentRecord[] = []
+  if (docRecord.doc_type === 'set') {
+    const allPublished = await listUnifiedDocuments({ status: 'published' })
+    setSteps = allPublished
+      .filter((d) => d.set_slug === docRecord.slug && d.slug !== docRecord.slug)
+      .sort((a, b) => (a.step_number ?? 999) - (b.step_number ?? 999))
+  }
+
   return (
     <main>
       <UnifiedDocumentShell
@@ -115,6 +123,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
         h1Override={guide?.h1}
         heroBadge={guide?.heroBadge}
         quickAnswerOverride={docRecord.quick_answer || guide?.introSummary}
+        setSteps={setSteps}
       >
         {template && Array.isArray(template.fields) && template.fields.length > 0 && (
           <DocumentGeneratorClient

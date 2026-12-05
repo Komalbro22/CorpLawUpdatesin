@@ -24,6 +24,7 @@ interface UnifiedDocumentShellProps {
   heroBadge?: string
   quickAnswerOverride?: string
   whatItIsHtml?: string
+  setSteps?: UnifiedDocumentRecord[]
   children?: React.ReactNode // Optional interactive fill-details generator
 }
 
@@ -33,6 +34,7 @@ export default function UnifiedDocumentShell({
   heroBadge,
   quickAnswerOverride,
   whatItIsHtml,
+  setSteps,
   children,
 }: UnifiedDocumentShellProps) {
   const heading = h1Override || doc.title
@@ -190,8 +192,60 @@ export default function UnifiedDocumentShell({
           )}
         </section>
 
-        {/* Full Format Shown Directly ON the Page in HTML (non-generator pages only) */}
-        {!children && rawBody && (
+        {/* Generic Document Set Step List (for API-created & DB sets) */}
+        {setSteps && setSteps.length > 0 && (
+          <section
+            id="set-steps"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-heading font-bold text-[#0B132B] dark:text-white">
+                Included Documents in This Set ({setSteps.length} Steps in Filing Order)
+              </h2>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                {setSteps.length}-Step Pack
+              </span>
+            </div>
+            <div className="space-y-3">
+              {setSteps.map((step, idx) => (
+                <div
+                  key={step.slug}
+                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#0B132B] text-[#D4AF37]">
+                        Step {step.step_number ?? idx + 1}
+                      </span>
+                      {step.governing_section && (
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                          {step.governing_section}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-heading font-bold text-base text-[#0B132B] dark:text-white">
+                      {step.title}
+                    </h3>
+                    {step.description && (
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                        {step.description}
+                      </p>
+                    )}
+                  </div>
+                  <Link
+                    href={`/documents/${step.slug}`}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-[#D4AF37] text-xs font-bold transition-colors"
+                  >
+                    Open Document →
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Full Format Shown Directly ON the Page in HTML (non-generator, non-set pages only) */}
+        {!children && doc.doc_type !== 'set' && rawBody && (
           <section
             id="direct-format"
             className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
