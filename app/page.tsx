@@ -157,7 +157,7 @@ export default async function HomePage() {
     .order('published_at', { ascending: false })
     .limit(9)
 
-  const [featuredRes, latestRes, popularRes, countsRes] = await Promise.all([
+  const [featuredRes, latestRes, popularRes, countsRes, repoRes] = await Promise.all([
     supabase
       .from('updates')
       .select(UPDATE_LIST_COLUMNS)
@@ -178,7 +178,13 @@ export default async function HomePage() {
       .order('views', { ascending: false })
       .limit(3),
     supabase.rpc('get_published_category_counts'),
+    supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'current_repo_rate')
+      .maybeSingle(),
   ])
+  const currentRepoRate = repoRes?.data?.value || '6.00%'
 
   const countsMap: Record<string, number> = {}
   if (Array.isArray(countsRes?.data)) {
@@ -495,7 +501,7 @@ export default async function HomePage() {
               {
                 href: '/rbi/repo-rate',
                 icon: '🏦',
-                title: 'RBI Repo Rate Tracker',
+                title: `RBI Repo Rate: ${currentRepoRate}`,
                 desc: 'Get the latest repo rate, change histories, next MPC schedule, and run home loan EMI impact calculations.',
                 badge: 'Live Data',
                 badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',

@@ -31,8 +31,10 @@ export const revalidate = 300 // 5 minutes fallback
 const RBI_PR_URL = 'https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx'
 const LATEST_PR_NUMBER = '2026-2027/1638'
 const EFFECTIVE_DATE_LABEL = '4 December 2026'
+const EFFECTIVE_SHORT_LABEL = '4 Dec 2026'
 const NEXT_MPC_DECISION_DATE = '2027-02-05'
 const NEXT_MPC_DECISION_LABEL = '5 February 2027'
+const NEXT_MPC_SHORT_LABEL = '5 Feb 2027'
 const MINUTES_RELEASE_LABEL = '18 December 2026'
 
 async function getRateSettings() {
@@ -89,10 +91,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const sdfRate = settings.sdf_rate || '5.75%'
   const msfRate = settings.msf_rate || '6.25%'
 
-  const description = `RBI repo rate is ${rate} from 4 Dec 2026 (SDF ${sdfRate}, MSF ${msfRate}). Next MPC decision ${NEXT_MPC_DECISION_LABEL}. Full rate history and EMI impact.`
+  const title = `RBI Repo Rate Today: ${rate} | Next MPC ${NEXT_MPC_SHORT_LABEL} — SDF, MSF, Bank Rate & EMI Impact`
+  const description = `RBI repo rate today is ${rate} (effective ${EFFECTIVE_SHORT_LABEL}). SDF ${sdfRate}, MSF & Bank Rate ${msfRate}. Next MPC decision: ${NEXT_MPC_SHORT_LABEL}. Check EMI impact on home loans + full rate history. आज का रेपो रेट ${rate} है।`
 
   return {
-    title: { absolute: `Current RBI Repo Rate: ${rate} (Dec 2026) | CorpLawUpdates.in` },
+    title: { absolute: title },
     description,
     keywords: [
       'current rbi repo rate',
@@ -109,14 +112,14 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     alternates: { canonical: 'https://www.corplawupdates.in/rbi/repo-rate' },
     openGraph: {
-      title: `Current RBI Repo Rate: ${rate} (Dec 2026) | CorpLawUpdates.in`,
+      title,
       description,
       url: 'https://www.corplawupdates.in/rbi/repo-rate',
       type: 'article',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `Current RBI Repo Rate: ${rate} (Dec 2026) | CorpLawUpdates.in`,
+      title,
       description,
     },
   }
@@ -147,7 +150,7 @@ export default async function RepoRatePage() {
   const prevStance = prevHistory?.stance || 'Calibrated Tightening'
 
   // Single cleaned FAQ source (used for both FAQPage JSON-LD schema and visible FAQ section — zero duplicates)
-  const faqs = [
+  const faqs: Array<{ q: string; a: string; lang?: string }> = [
     {
       q: 'What is the current RBI repo rate in India (December 2026)?',
       a: `The current RBI policy repo rate in India is ${repoRate} effective ${EFFECTIVE_DATE_LABEL} (RBI Press Release ${LATEST_PR_NUMBER}). At its 64th meeting (2–4 December 2026), the Monetary Policy Committee chaired by Governor Shri Sanjay Malhotra hiked the repo rate by +50 bps from ${prevRepoRate} to ${repoRate} by a 5–1 majority vote, with SDF at ${sdfRate}, MSF and Bank Rate at ${msfRate}, and the Calibrated Tightening stance retained.`,
@@ -179,6 +182,27 @@ export default async function RepoRatePage() {
     {
       q: 'RBI Repo Rate 2026: 6.00% रेपो रेट कब से लागू है और लोन EMI पर क्या असर पड़ेगा?',
       a: `RBI की 64वीं MPC बैठक (PR ${LATEST_PR_NUMBER}) में 4 दिसंबर 2026 को रेपो रेट 50 bps बढ़ाकर ${repoRate} कर दिया गया है, जबकि SDF ${sdfRate} और MSF/बैंक रेट ${msfRate} है। बैंकों के EBLR/RLLR आधारित होम लोन और MSME लोन पर यह बदलाव 4 दिसंबर 2026 के बाद अगली रीसेट तारीख से लागू होता है। 50 bps बढ़ोतरी से 20 साल के होम लोन पर प्रति ₹1 लाख लगभग ₹32/माह (₹50 लाख पर लगभग ₹1,600/माह) EMI बढ़ सकती है।`,
+      lang: 'hi',
+    },
+    {
+      q: 'वर्तमान में रेपो रेट कितना है?',
+      a: `वर्तमान में RBI का पॉलिसी रेपो रेट ${repoRate} है, जो ${EFFECTIVE_DATE_LABEL} (4 दिसंबर 2026, PR ${LATEST_PR_NUMBER}) से लागू है। 64वीं MPC बैठक में इसे 50 bps बढ़ाया गया, और इसी के साथ SDF ${sdfRate} तथा MSF व बैंक रेट ${msfRate} पर हैं।`,
+      lang: 'hi',
+    },
+    {
+      q: 'अगली MPC बैठक कब है?',
+      a: `RBI की अगली 65वीं MPC बैठक 3 से 5 फरवरी 2027 तक होगी और नीतिगत निर्णय ${NEXT_MPC_DECISION_LABEL} (5 फरवरी 2027) को सुबह 10:00 बजे घोषित किया जाएगा। इससे पहले 64वीं MPC बैठक के विस्तृत मिनट्स ${MINUTES_RELEASE_LABEL} (18 दिसंबर 2026) को जारी किए जाएंगे।`,
+      lang: 'hi',
+    },
+    {
+      q: 'रेपो रेट बढ़ने से होम लोन EMI पर क्या असर पड़ेगा?',
+      a: `EBLR/RLLR से जुड़े फ्लोटिंग होम लोन पर ${repoRate} रेपो रेट (+50 bps बढ़ोतरी) से ब्याज दरें लगभग 0.50% तक बढ़ सकती हैं। उदाहरण के लिए, ₹50 लाख के 20-वर्षीय होम लोन पर प्रति ₹1 लाख लगभग ₹32/माह यानी कुल लगभग ₹1,600/माह EMI बढ़ सकती है (जैसे 8.65% से 9.15% होने पर ₹43,870 से बढ़कर ₹45,470 या 9.25% पर ₹45,793)।`,
+      lang: 'hi',
+    },
+    {
+      q: 'SDF और MSF रेट क्या है?',
+      a: `वर्तमान में SDF (Standing Deposit Facility) रेट ${sdfRate} और MSF (Marginal Standing Facility) रेट ${msfRate} है (PR ${LATEST_PR_NUMBER}, ${EFFECTIVE_DATE_LABEL} से प्रभावी)। SDF वह फ्लोर दर है जिस पर बैंक बिना कोलैटरल के RBI के पास अतिरिक्त नकदी रखते हैं, जबकि MSF वह सीलिंग दर है जिस पर बैंक आपातकालीन ओवरनाइट उधारी लेते हैं — बैंक रेट भी ${msfRate} पर इसी के बराबर है।`,
+      lang: 'hi',
     },
     {
       q: 'What is the difference between Repo Rate, SDF Rate, and MSF Rate?',
@@ -344,6 +368,27 @@ export default async function RepoRatePage() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
+        {/* QUICK-ANSWER FACT STRIP (ABOVE THE FOLD) */}
+        <section
+          aria-label="Current RBI Policy Rates Quick Answer"
+          className="rounded-2xl bg-[#0B132B] text-white border border-[#D4AF37]/40 px-5 py-4 shadow-xs space-y-1.5"
+        >
+          <p className="text-xs sm:text-sm font-semibold leading-relaxed text-slate-100 tabular-nums">
+            <strong className="text-[#D4AF37]">Repo Rate: {repoRate}</strong>
+            {' · '}Effective: {EFFECTIVE_SHORT_LABEL}
+            {' · '}SDF: {sdfRate}
+            {' · '}MSF/Bank Rate: {msfRate}
+            {' · '}Reverse Repo: 3.35%
+            {' · '}CRR: 4.50%
+            {' · '}SLR: 18.00%
+            {' · '}Last change: {EFFECTIVE_SHORT_LABEL} (+50 bps)
+            {' · '}Next MPC: {NEXT_MPC_SHORT_LABEL}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Last updated: {EFFECTIVE_DATE_LABEL} · Source: RBI Press Release {LATEST_PR_NUMBER}
+          </p>
+        </section>
+
         {/* SELF-CONTAINED ANSWER-FIRST AI/GEO PASSAGE + HINDI SUMMARY */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-[#D4AF37]/50 dark:border-[#D4AF37]/35 shadow-xs p-6 sm:p-7 space-y-4">
           <div className="space-y-2">
@@ -834,6 +879,7 @@ export default async function RepoRatePage() {
             {faqs.map((faq) => (
               <div
                 key={faq.q}
+                lang={faq.lang}
                 className="border border-slate-200 dark:border-slate-800 rounded-xl p-5 bg-slate-50/40 dark:bg-slate-800/25"
               >
                 <p className="font-heading font-bold text-slate-900 dark:text-white text-sm mb-1.5">
