@@ -7,14 +7,16 @@ import { htmlToPlainFormatText } from '@/lib/doc-generator/unified-document-comp
 
 interface UnifiedDirectFormatBannerProps {
   slug: string
+  showFullFormat?: boolean
 }
 
 /**
- * Renders the unified direct-format HTML preview, direct Word (.docx) + PDF downloads,
- * Copy format button, and §2 governance footer for dedicated standalone/generator pages.
+ * Renders the slim direct-download bar (Word .docx, PDF, Copy format) and §2 governance footer
+ * for dedicated generator pages. Set showFullFormat={true} only when no interactive generator exists.
  */
 export default async function UnifiedDirectFormatBanner({
   slug,
+  showFullFormat = false,
 }: UnifiedDirectFormatBannerProps) {
   const doc = await getUnifiedDocument(slug)
   if (!doc) return null
@@ -69,8 +71,8 @@ export default async function UnifiedDirectFormatBanner({
         </div>
       </div>
 
-      {/* On-page Format Preview */}
-      {rawBody && (
+      {/* On-page Format Preview (only shown when explicitly requested on non-generator pages) */}
+      {showFullFormat && rawBody && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
           <div className="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <h2 className="text-sm sm:text-base font-heading font-bold text-[#0B132B] dark:text-white">

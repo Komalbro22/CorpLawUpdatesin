@@ -168,19 +168,21 @@ export default function SpokeDocumentShell({
         {/* Optional Embedded Interactive Tool (for Appointment Letter & Board Resolution) */}
         {children && <div className="mb-10">{children}</div>}
 
-        {/* Full Text Display in HTML */}
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold text-foreground">
-              Specimen Format (Complete Text)
-            </h2>
-            <span className="text-xs text-muted-foreground">Draft template for reference</span>
-          </div>
+        {/* Full Text Display in HTML (only when no embedded interactive generator is shown) */}
+        {!children && (
+          <section className="mb-12">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-bold text-foreground">
+                Specimen Format (Complete Text)
+              </h2>
+              <span className="text-xs text-muted-foreground">Draft template for reference</span>
+            </div>
 
-          <div className="p-6 sm:p-8 rounded-xl bg-card border border-border font-serif text-sm leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-wrap select-text shadow-sm">
-            {doc.template_text}
-          </div>
-        </section>
+            <div className="p-6 sm:p-8 rounded-xl bg-card border border-border font-serif text-sm leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-wrap select-text shadow-sm">
+              {doc.template_text}
+            </div>
+          </section>
+        )}
 
         {/* Common Mistakes */}
         {commonMistakes.length > 0 && (
