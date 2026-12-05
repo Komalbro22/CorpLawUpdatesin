@@ -90,7 +90,7 @@ export default function UnifiedDocumentShell({
 
       {/* Breadcrumb */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3">
           <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
             <Link href="/" className="hover:text-[#0B132B] dark:hover:text-white transition-colors">
               Home
@@ -107,7 +107,7 @@ export default function UnifiedDocumentShell({
 
       {/* Navy / Gold Header */}
       <header className="bg-[#0B132B] text-white border-b border-slate-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-2.5 py-1 rounded-md bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30 font-bold">
               {heroBadge || doc.governing_section || 'Indian Corporate Law'}
@@ -158,7 +158,14 @@ export default function UnifiedDocumentShell({
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+        {/* Primary Interactive Generator Workspace (shown first when available) */}
+        {children && (
+          <section id="customise-generator" className="scroll-mt-6">
+            {children}
+          </section>
+        )}
+
         {/* What it is / When needed / Governing section */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
           <h2 className="text-lg font-heading font-bold text-[#0B132B] dark:text-white flex items-center gap-2">
@@ -182,8 +189,8 @@ export default function UnifiedDocumentShell({
           )}
         </section>
 
-        {/* Full Format Shown Directly ON the Page in HTML */}
-        {rawBody && (
+        {/* Full Format Shown Directly ON the Page in HTML (non-generator pages only) */}
+        {!children && rawBody && (
           <section
             id="direct-format"
             className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
@@ -214,17 +221,6 @@ export default function UnifiedDocumentShell({
                 </pre>
               )}
             </div>
-          </section>
-        )}
-
-        {/* Optional Interactive Generator (Personalise Draft) */}
-        {children && (
-          <section id="customise-generator" className="scroll-mt-6">
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B132B] dark:text-[#D4AF37]">
-              <Sparkles className="size-4" aria-hidden="true" />
-              Optional: Fill Details to Personalise Draft
-            </div>
-            {children}
           </section>
         )}
 

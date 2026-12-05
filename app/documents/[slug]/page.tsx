@@ -116,7 +116,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
         heroBadge={guide?.heroBadge}
         quickAnswerOverride={docRecord.quick_answer || guide?.introSummary}
       >
-        {template && (
+        {template && Array.isArray(template.fields) && template.fields.length > 0 && (
           <DocumentGeneratorClient
             slugOverride={slug}
             initialTemplate={template}
