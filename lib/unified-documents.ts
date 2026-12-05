@@ -8,6 +8,13 @@ import {
   DIRECTOR_APPOINTMENT_SET_SEED,
   DOCUMENT_SET_DOCUMENTS_SEED,
 } from '@/data/director-appointment-seed'
+import {
+  isDocumentsV2Enabled,
+  listDocumentsV2,
+  getDocumentV2,
+  createDocumentV2,
+  updateDocumentV2,
+} from '@/lib/documents/v2-repository'
 
 export type UnifiedDocType = 'set' | 'spoke' | 'standalone' | 'generator' | 'template'
 export type UnifiedDocStatus = 'draft' | 'published' | 'under_review' | 'archived' | 'superseded'
@@ -296,6 +303,10 @@ export async function listUnifiedDocuments(filters?: {
   needs_reverification?: boolean | null
   search?: string | null
 }): Promise<UnifiedDocumentRecord[]> {
+  if (isDocumentsV2Enabled()) {
+    return listDocumentsV2(filters)
+  }
+
   const [sets, templatesRes, metaMap] = await Promise.all([
     listAllDocumentSets(),
     supabaseAdmin.from('document_templates').select('*').order('usage_count', { ascending: false }),
@@ -485,11 +496,19 @@ export async function listUnifiedDocuments(filters?: {
 }
 
 export async function getUnifiedDocument(idOrSlug: string): Promise<UnifiedDocumentRecord | null> {
+  if (isDocumentsV2Enabled()) {
+    return getDocumentV2(idOrSlug)
+  }
+
   const all = await listUnifiedDocuments()
   return all.find((d) => d.id === idOrSlug || d.slug === idOrSlug) || null
 }
 
 export async function createUnifiedDocument(input: Record<string, any>): Promise<UnifiedDocumentRecord> {
+  if (isDocumentsV2Enabled()) {
+    return createDocumentV2(input)
+  }
+
   const docType: UnifiedDocType = input.doc_type || 'template'
   const slug = String(input.slug || '')
     .trim()
@@ -613,6 +632,7 @@ export const UPDATABLE_DOCUMENT_FIELDS = new Set<string>([
   'is_free',
   'display_order',
   'ai_system_prompt',
+  'details_markdown',
 ])
 
 export function validateUpdatableDocumentPatch(patch: Record<string, any>): string[] {
@@ -624,6 +644,10 @@ export async function updateUnifiedDocument(
   idOrSlug: string,
   patch: Record<string, any>
 ): Promise<{ document: UnifiedDocumentRecord; oldSlug: string; slugChanged: boolean }> {
+  if (isDocumentsV2Enabled()) {
+    return updateDocumentV2(idOrSlug, patch)
+  }
+
   const existing = await getUnifiedDocument(idOrSlug)
   if (!existing) {
     throw new Error(`Document '${idOrSlug}' not found`)

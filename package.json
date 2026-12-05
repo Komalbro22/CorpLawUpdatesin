@@ -1,6 +1,6 @@
 {
   "name": "corplawupdates",
-  "version": "2.77.11",
+  "version": "2.78.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

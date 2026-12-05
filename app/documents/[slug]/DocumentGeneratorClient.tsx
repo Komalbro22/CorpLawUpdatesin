@@ -6,7 +6,7 @@ import DOMPurify from 'dompurify'
 import { useParams, useRouter, notFound } from 'next/navigation'
 import { useToast } from '@/components/Toast'
 import { checkMissingClauses, checkLeaseClauses, getImportanceIcon, getImportanceLabel, formatTemplateSource, type ClauseCheck } from '@/lib/document-clause-checker'
-import { markdownToHtml } from '@/lib/markdown'
+import { renderDocumentMarkdownToHtml } from '@/lib/documents/placeholder-renderer'
 import { sanitizeHtml } from '@/lib/sanitize'
 import ReaderFeedback from '@/components/ReaderFeedback'
 
@@ -1778,7 +1778,7 @@ export default function DocumentGeneratorClient({
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-    const safeHtml = sanitizeHtml(markdownToHtml(getCleanedContent(contentToPrint)))
+    const safeHtml = sanitizeHtml(renderDocumentMarkdownToHtml(getCleanedContent(contentToPrint), { highlightPlaceholders: false }))
     w.document.open()
     w.document.write(`<!doctype html>
 <html lang="en">
@@ -3140,7 +3140,7 @@ export default function DocumentGeneratorClient({
                       }}
                       suppressHydrationWarning
                       dangerouslySetInnerHTML={{
-                        __html: sanitizeHtml(markdownToHtml(getCleanedContent(activePreviewText)))
+                        __html: sanitizeHtml(renderDocumentMarkdownToHtml(getCleanedContent(activePreviewText), { highlightPlaceholders: false }))
                       }}
                     />
                   </div>

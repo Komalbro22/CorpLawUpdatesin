@@ -5,6 +5,7 @@ import {
   compileUnifiedDocumentPdf,
 } from '@/lib/doc-generator/unified-document-compiler'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { isDocumentsV2Enabled, recordDocumentEventV2 } from '@/lib/documents/v2-repository'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,9 +40,18 @@ export async function GET(
     const cleanVersion = (doc.version || 'v1.0').replace(/[^a-zA-Z0-9._-]/g, '')
     const filename = `${doc.slug}-${cleanVersion}.${format}`
 
-    // Non-blocking download usage tracking for Phase B/C analytics
+    // Non-blocking download usage tracking
     ;(async () => {
       try {
+        if (isDocumentsV2Enabled()) {
+          await recordDocumentEventV2({
+            documentId: doc.id,
+            slug: doc.slug,
+            eventType: format === 'pdf' ? 'download_pdf' : 'download_docx',
+            referrer: req.headers.get('referer'),
+          })
+          return
+        }
         await updateUnifiedDocument(doc.slug, {
           ...(format === 'docx'
             ? { downloads_word: (doc.downloads_word || 0) + 1 }

@@ -8,6 +8,7 @@ import {
   HeadingLevel,
 } from 'docx'
 import { jsPDF } from 'jspdf'
+import { renderDocumentToPlainText } from '@/lib/documents/placeholder-renderer'
 
 const FONT_FAMILY = 'Bookman Old Style'
 const SIZE_TITLE = 28 // 14pt
@@ -63,7 +64,7 @@ export async function compileUnifiedDocumentDocx(
   doc: PrintableUnifiedDoc
 ): Promise<Buffer> {
   const footerStamp = buildDocumentFooterStamp(doc.title, doc.version, doc.law_as_at)
-  const plainBody = htmlToPlainFormatText(doc.body || '')
+  const plainBody = renderDocumentToPlainText(doc.body || '')
   const children: Paragraph[] = []
 
   children.push(
@@ -166,7 +167,7 @@ export async function compileUnifiedDocumentPdf(
   doc: PrintableUnifiedDoc
 ): Promise<Buffer> {
   const footerStamp = buildDocumentFooterStamp(doc.title, doc.version, doc.law_as_at)
-  const plainBody = htmlToPlainFormatText(doc.body || '')
+  const plainBody = renderDocumentToPlainText(doc.body || '')
   const pdf = new jsPDF({ unit: 'pt', format: 'a4' })
 
   const pageWidth = pdf.internal.pageSize.getWidth()

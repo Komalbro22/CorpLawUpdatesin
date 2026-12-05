@@ -15,7 +15,11 @@ import {
 import JsonLd from '@/components/JsonLd'
 import AdSlot from '@/components/AdSlot'
 import CopyFormatButton from '@/components/documents/CopyFormatButton'
-import { htmlToPlainFormatText } from '@/lib/doc-generator/unified-document-compiler'
+import DocumentActionExtras from '@/components/documents/DocumentActionExtras'
+import {
+  renderDocumentMarkdownToHtml,
+  renderDocumentToPlainText,
+} from '@/lib/documents/placeholder-renderer'
 import type { UnifiedDocumentRecord } from '@/lib/unified-documents'
 
 interface UnifiedDocumentShellProps {
@@ -45,8 +49,11 @@ export default function UnifiedDocumentShell({
     `${doc.title} prepared in accordance with ${doc.governing_section || 'applicable Indian corporate law'}.`
 
   const rawBody = doc.body || ''
-  const plainFormatText = htmlToPlainFormatText(rawBody) || doc.description
+  const plainFormatText = renderDocumentToPlainText(rawBody) || doc.description
   const isHtmlBody = /<[a-z][\s\S]*>/i.test(rawBody)
+  const renderedMarkdownHtml = !isHtmlBody && rawBody
+    ? renderDocumentMarkdownToHtml(rawBody, { highlightPlaceholders: true })
+    : ''
 
   const downloadDocxUrl =
     doc.docx_url || `/api/documents/${doc.slug}/download?format=docx`
@@ -117,8 +124,18 @@ export default function UnifiedDocumentShell({
             </span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-300 font-medium">{doc.version || 'v1.0'}</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-slate-300">Law as at {doc.law_as_at}</span>
+            {doc.law_as_at && (
+              <>
+                <span className="text-slate-300">•</span>
+                <span className="text-slate-300">Law as at {doc.law_as_at}</span>
+              </>
+            )}
+            {doc.last_verified && doc.reviewer_status === 'signed_off' && (
+              <>
+                <span className="text-slate-300">•</span>
+                <span className="text-emerald-300 font-medium">Last verified {doc.last_verified}</span>
+              </>
+            )}
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-heading font-extrabold tracking-tight text-white leading-tight">
@@ -147,6 +164,13 @@ export default function UnifiedDocumentShell({
               Download PDF
             </a>
             <CopyFormatButton text={plainFormatText} />
+            <DocumentActionExtras
+              slug={doc.slug}
+              title={doc.title}
+              plainText={plainFormatText}
+              version={doc.version}
+              lawAsAt={doc.law_as_at}
+            />
             {children && (
               <a
                 href="#customise-generator"
@@ -271,9 +295,10 @@ export default function UnifiedDocumentShell({
                   dangerouslySetInnerHTML={{ __html: rawBody }}
                 />
               ) : (
-                <pre className="whitespace-pre-wrap font-serif text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-200">
-                  {rawBody}
-                </pre>
+                <div
+                  className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
+                  dangerouslySetInnerHTML={{ __html: renderedMarkdownHtml }}
+                />
               )}
             </div>
           </section>

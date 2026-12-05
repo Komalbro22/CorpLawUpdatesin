@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import { supabaseDocuments } from '@/lib/supabase-documents'
 import { listUnifiedDocuments } from '@/lib/unified-documents'
+import { isDocumentsV2Enabled } from '@/lib/documents/v2-repository'
 import DocumentIntentSearch from '@/components/documents/DocumentIntentSearch'
 import HubExploreLinks from '@/components/HubExploreLinks'
 import { formatTemplateSource } from '@/lib/document-clause-checker'
@@ -79,11 +80,33 @@ const categoryConfig = {
     color: 'bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-950/30 dark:border-orange-900/50 dark:text-orange-300',
     description: 'Mortgage Deeds, Lease Agreements, and Property Transfers'
   },
+  director_compliance: {
+    label: 'Director Compliance',
+    icon: '👤',
+    color: 'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-950/30 dark:border-sky-900/50 dark:text-sky-300',
+    description: 'DIR-2, DIR-8, MBP-1 & statutory director disclosures'
+  },
 }
 
 export default async function DocumentsPage() {
   let templates: any[] = []
-  if (supabaseDocuments) {
+  if (isDocumentsV2Enabled()) {
+    const v2Docs = await listUnifiedDocuments({ status: 'published' }).catch(() => [])
+    templates = v2Docs
+      .filter((d) => d.doc_type !== 'set')
+      .map((d) => ({
+        id: d.id,
+        name: d.title,
+        slug: d.slug,
+        description: d.description,
+        category: d.category,
+        source: d.source,
+        last_verified: d.reviewer_status === 'signed_off' ? d.last_verified : null,
+        is_free: d.is_free,
+        usage_count: d.usage_count,
+        tags: d.tags,
+      }))
+  } else if (supabaseDocuments) {
     const { data } = await supabaseDocuments
       .from('document_templates')
       .select('id, name, slug, description, category, source, last_verified, is_free, usage_count, tags')

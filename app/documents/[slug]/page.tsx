@@ -4,6 +4,7 @@ import { supabaseDocuments } from '@/lib/supabase-documents'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { getCachedDocumentTemplate } from '@/lib/document-template-cache'
 import { getDocumentSlugRedirect, getUnifiedDocument, listUnifiedDocuments, type UnifiedDocumentRecord } from '@/lib/unified-documents'
+import { getDocumentSetV2, isDocumentsV2Enabled } from '@/lib/documents/v2-repository'
 import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import DocumentSeoGuideSection from '@/components/DocumentSeoGuideSection'
 import UnifiedDocumentShell from '@/components/documents/UnifiedDocumentShell'
@@ -110,10 +111,15 @@ export default async function DocumentSlugPage({ params }: PageProps) {
 
   let setSteps: UnifiedDocumentRecord[] = []
   if (docRecord.doc_type === 'set') {
-    const allPublished = await listUnifiedDocuments({ status: 'published' })
-    setSteps = allPublished
-      .filter((d) => d.set_slug === docRecord.slug && d.slug !== docRecord.slug)
-      .sort((a, b) => (a.step_number ?? 999) - (b.step_number ?? 999))
+    if (isDocumentsV2Enabled()) {
+      const setV2 = await getDocumentSetV2(docRecord.slug)
+      setSteps = (setV2?.items || []).map((item) => item.document)
+    } else {
+      const allPublished = await listUnifiedDocuments({ status: 'published' })
+      setSteps = allPublished
+        .filter((d) => d.set_slug === docRecord.slug && d.slug !== docRecord.slug)
+        .sort((a, b) => (a.step_number ?? 999) - (b.step_number ?? 999))
+    }
   }
 
   return (
