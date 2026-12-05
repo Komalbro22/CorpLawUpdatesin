@@ -323,6 +323,7 @@ export default function LLPFeePage() {
       {/* Main Interactive Form Workspace */}
       <div className="max-w-4xl mx-auto px-4 -mt-6 relative z-10 mb-16">
         <LLPFeeCalc />
+        <AdSlot variant="display" className="my-8" />
         <div className="mt-8">
           <ReaderFeedback
             contextType="calculator"
@@ -330,7 +331,6 @@ export default function LLPFeePage() {
             contextUrl="https://www.corplawupdates.in/tools/fee-calculator/llp"
           />
         </div>
-        <AdSlot variant="display" className="mt-8 mb-0" />
       </div>
 
       {/* SEO & FAQ Knowledge Modules */}

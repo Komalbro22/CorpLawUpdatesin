@@ -36,31 +36,35 @@ export default function AdSlot({
   const pathname = usePathname()
   const insRef = useRef<HTMLModElement>(null)
   const resolvedSlot = slot || DEFAULT_SLOTS[variant]
-  const [isUnfilled, setIsUnfilled] = useState(false)
+  const [unfilledPath, setUnfilledPath] = useState<string | null>(null)
+  const isUnfilled = unfilledPath === pathname
 
   useEffect(() => {
-    setIsUnfilled(false)
     if (!pathname || pathname.startsWith('/admin')) return
     const el = insRef.current
     if (!el) return
 
     const observer = new MutationObserver(() => {
       if (el.getAttribute('data-ad-status') === 'unfilled') {
-        setIsUnfilled(true)
+        setUnfilledPath(pathname)
       }
     })
     observer.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] })
 
-    // Prevent duplicate push on the same <ins> element (React StrictMode / re-renders)
-    if (!el.getAttribute('data-adsbygoogle-status')) {
-      try {
-        ;(window.adsbygoogle = window.adsbygoogle || []).push({})
-      } catch {
-        // Ignore ad-blocker or pre-script-load errors silently
+    const rafId = requestAnimationFrame(() => {
+      if (el.offsetWidth > 0 && !el.getAttribute('data-adsbygoogle-status')) {
+        try {
+          ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+        } catch {
+          // Ignore ad-blocker or pre-script-load errors silently
+        }
       }
-    }
+    })
 
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(rafId)
+      observer.disconnect()
+    }
   }, [pathname, resolvedSlot])
 
   if (!pathname || pathname.startsWith('/admin') || isUnfilled) {
@@ -72,15 +76,15 @@ export default function AdSlot({
   return (
     <aside
       aria-label="Advertisement"
-      className={`print:hidden my-8 rounded-2xl border border-slate-200/75 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/50 px-3.5 py-3 sm:px-5 sm:py-4 ${className}`}
+      className={`print:hidden my-8 rounded-xl border border-border/50 bg-muted/20 p-3 ${isUnfilled ? 'hidden' : ''} ${className}`}
     >
-      <div className="mb-2 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 select-none">
-        <span>Advertisement</span>
+      <div className="text-[11px] uppercase tracking-wider text-muted-foreground text-center mb-1 select-none">
+        Advertisement
       </div>
       <div
         style={{ colorScheme: 'light' }}
         className={`w-full overflow-hidden rounded-xl dark:bg-white/95 dark:p-2 ${
-          isInArticle ? 'min-h-[120px]' : 'min-h-[100px]'
+          isInArticle ? 'min-h-[200px]' : 'min-h-[250px]'
         }`}
       >
         <ins

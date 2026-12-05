@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic'
 import NewsletterWidget from '@/components/NewsletterWidget'
 import JsonLd from '@/components/JsonLd'
 import EmptyState from '@/components/EmptyState'
+import AdSlot from '@/components/AdSlot'
 
 import { ComplianceEntry } from './calendar/types'
 import ComplianceCalendarView from './calendar/ComplianceCalendarView'
@@ -629,6 +630,8 @@ export default function CalendarPageClient({ entries }: CalendarPageClientProps)
             </span>
           </div>
         </div>
+
+        <AdSlot variant="display" className="my-8" />
 
         {/* ========================================================
             MAIN COMPLIANCE DISPLAY: LIST VIEW OR CALENDAR VIEW

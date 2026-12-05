@@ -1062,6 +1062,9 @@ export default async function FormSpecificPage({ params }: { params: Promise<{ s
         {/* 4C - Calculator */}
         <FormSpecificCalc form={form} />
 
+        {/* Minimalist AdSense Display Unit */}
+        <AdSlot variant="display" className="my-8" />
+
         {/* Reader Feedback */}
         <div className="mt-8">
           <ReaderFeedback
@@ -1070,9 +1073,6 @@ export default async function FormSpecificPage({ params }: { params: Promise<{ s
             contextUrl={`https://www.corplawupdates.in/tools/fee-calculator/companies/${form.slug}`}
           />
         </div>
-
-        {/* Minimalist AdSense Display Unit */}
-        <AdSlot variant="display" className="mt-8 mb-0" />
       </div>
 
       <div className="max-w-5xl mx-auto px-4 mb-20">

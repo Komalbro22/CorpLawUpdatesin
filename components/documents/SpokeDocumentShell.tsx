@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { DocumentSetDocument, DocumentSetStep, DocumentSet } from '@/lib/document-sets-data'
 import CopyFormatButton from '@/components/documents/CopyFormatButton'
+import AdSlot from '@/components/AdSlot'
 
 interface SpokeShellProps {
   document: DocumentSetDocument
@@ -185,6 +186,7 @@ export default function SpokeDocumentShell({
         )}
 
         {/* Common Mistakes */}
+        <AdSlot variant="display" className="my-8" />
         {commonMistakes.length > 0 && (
           <section className="mb-12">
             <h2 className="text-lg font-bold text-foreground mb-4">

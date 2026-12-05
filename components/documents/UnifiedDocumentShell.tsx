@@ -13,6 +13,7 @@ import {
   ArrowDown,
 } from 'lucide-react'
 import JsonLd from '@/components/JsonLd'
+import AdSlot from '@/components/AdSlot'
 import CopyFormatButton from '@/components/documents/CopyFormatButton'
 import { htmlToPlainFormatText } from '@/lib/doc-generator/unified-document-compiler'
 import type { UnifiedDocumentRecord } from '@/lib/unified-documents'
@@ -225,6 +226,7 @@ export default function UnifiedDocumentShell({
         )}
 
         {/* Who signs / When filed */}
+        <AdSlot variant="display" className="my-8" />
         {(doc.who_signs || doc.when_filed) && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {doc.who_signs && (

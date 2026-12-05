@@ -1055,10 +1055,8 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                             </div>
                         )}
                         
-                        {!relatedForm &&
-                            !update.is_sponsored &&
+                        {!update.is_sponsored &&
                             !(update.slug?.includes('ibbi-reg-47b') || update.slug?.includes('liquidation-forms-fee') || update.slug?.includes('delayed-liquidation')) &&
-                            readTime >= 3 &&
                             contentPart2 && (
                             <AdSlot variant="in-article" />
                         )}

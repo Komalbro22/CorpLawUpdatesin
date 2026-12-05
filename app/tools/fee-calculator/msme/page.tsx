@@ -507,19 +507,19 @@ export default async function MSMEFeePage() {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 -mt-6 relative z-10">
-        <div className="bg-white dark:bg-slate-900 shadow-xl rounded-2xl border border-slate-200 dark:border-slate-800 p-4 md:p-8 mb-16">
+        <div className="bg-white dark:bg-slate-900 shadow-xl rounded-2xl border border-slate-200 dark:border-slate-800 p-4 md:p-8 mb-8">
           <MSMEFeeCalc initialBankRate={bankRateStr} />
           <p className="mt-6 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
             Interest is computed with calendar monthly rests under Section 16 of the MSMED Act, 2006. Multi-period calculations apply verified historical RBI Bank Rates from 5 April 2016 onward.
           </p>
         </div>
+        <AdSlot variant="display" className="my-8" />
         <div className="mb-16">
           <ReaderFeedback
             contextType="calculator"
             contextTitle="MSME Delayed Payment Interest Calculator"
             contextUrl="https://www.corplawupdates.in/tools/fee-calculator/msme"
           />
-          <AdSlot variant="display" className="mt-8 mb-0" />
         </div>
       </div>
 

@@ -4,7 +4,6 @@ import { supabase } from '@/lib/supabase'
 import { COMPLIANCE_ENTRY_COLUMNS } from '@/lib/supabase-queries'
 import CalendarPageClient, { type ComplianceEntry } from '@/components/CalendarPageClient'
 import JsonLd from '@/components/JsonLd'
-import AdSlot from '@/components/AdSlot'
 
 export const revalidate = 3600 // 1 hour fallback; instant on-demand via revalidateComplianceMutation
 
@@ -151,10 +150,6 @@ export default async function CalendarPage() {
       }>
         <CalendarPageClient entries={rawEntries} />
       </Suspense>
-
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-2 pb-2">
-        <AdSlot variant="display" className="my-4" />
-      </div>
 
       {/* ========================================================
           VISIBLE STATUTORY FAQS SECTION (GEO / AI SEO / Search)

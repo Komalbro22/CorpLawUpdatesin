@@ -192,6 +192,8 @@ export default function IBBICalculatorPage() {
         {/* The Interactive Calculator Component */}
         <IBBIFeeCalc />
 
+        <AdSlot variant="display" className="my-8" />
+
         {/* Comprehensive Editorial & Compliance Guide */}
         <article className="prose prose-slate dark:prose-invert max-w-none mb-16">
           <h2 className="text-2xl md:text-3xl font-bold text-navy dark:text-white font-heading mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -340,7 +342,6 @@ export default function IBBICalculatorPage() {
           contextTitle="IBBI Delayed Filing Fee & Liquidation Calculator"
           contextUrl="https://www.corplawupdates.in/tools/fee-calculator/ibbi"
         />
-        <AdSlot variant="display" className="mt-8 mb-0" />
       </main>
     </div>
   );
