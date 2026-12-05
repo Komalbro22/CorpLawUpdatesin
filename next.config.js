@@ -582,7 +582,13 @@ const nextConfig = {
       },
       {
         source: '/search',
-        destination: '/tools/cin-decoder',
+        has: [{ type: 'query', key: 'q', value: '(?<q>.*)' }],
+        destination: '/updates?search=:q',
+        permanent: true,
+      },
+      {
+        source: '/search',
+        destination: '/updates',
         permanent: true,
       },
       {

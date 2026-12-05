@@ -131,7 +131,7 @@ export default function AOC4Workspace({ form }: AOC4WorkspaceProps) {
       } else {
         const baseAgm = new Date(actualAgmDate)
         const computedDue = new Date(baseAgm)
-        computedDue.setDate(computedDue.getDate() + 29)
+        computedDue.setDate(computedDue.getDate() + 30)
         filingDateToUse = new Date(computedDue)
         filingDateToUse.setDate(filingDateToUse.getDate() + Math.max(0, directDelayDays))
       }
@@ -493,7 +493,7 @@ export default function AOC4Workspace({ form }: AOC4WorkspaceProps) {
                             onChange={setActualAgmDate}
                           />
                           <p className="text-[11px] text-slate-400 mt-1">
-                            AOC-4 due within 30 days of the AGM per Sec 137(1) — MCA reckons the last date as AGM + 29 days (30 September AGM → 29 October).
+                            AOC-4 due within 30 days of the AGM per Sec 137(1) — last date is AGM + 30 days (30 September AGM → 30 October).
                           </p>
                         </div>
                       )}

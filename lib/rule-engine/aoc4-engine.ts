@@ -681,18 +681,18 @@ export function computeAoc4StatutoryDueDate(input: Aoc4DateInput): Aoc4DueDateOu
       return {
         standardAgmLastDate,
         effectiveAgmTargetDate: standardAgmLastDate,
-        statutoryDueDate: addCalendarDays(standardAgmLastDate, 29),
+        statutoryDueDate: addCalendarDays(standardAgmLastDate, 30),
         basisExplanation: 'Missing actual AGM date',
         isOpcFiling: false,
         validationError: 'Actual AGM date is required when AGM status is "Held".'
       };
     }
-    const dueDate = addCalendarDays(input.actualAgmDate, 29);
+    const dueDate = addCalendarDays(input.actualAgmDate, 30);
     return {
       standardAgmLastDate,
       effectiveAgmTargetDate: input.actualAgmDate,
       statutoryDueDate: dueDate,
-      basisExplanation: `Within 30 days of actual ${input.agmType === 'first' ? 'First ' : ''}AGM date (${formatDateISO(input.actualAgmDate)}) per Section 137(1) — MCA reckons AGM + 29 days`,
+      basisExplanation: `Within 30 days of actual ${input.agmType === 'first' ? 'First ' : ''}AGM date (${formatDateISO(input.actualAgmDate)}) per Section 137(1) — AGM + 30 days`,
       isOpcFiling: false
     };
   }
@@ -703,18 +703,18 @@ export function computeAoc4StatutoryDueDate(input: Aoc4DateInput): Aoc4DueDateOu
       return {
         standardAgmLastDate,
         effectiveAgmTargetDate: standardAgmLastDate,
-        statutoryDueDate: addCalendarDays(standardAgmLastDate, 29),
+        statutoryDueDate: addCalendarDays(standardAgmLastDate, 30),
         basisExplanation: 'Missing actual AGM date for extended meeting',
         isOpcFiling: false,
         validationError: 'Actual AGM date is required when AGM status is "Extended & Held".'
       };
     }
-    const dueDate = addCalendarDays(input.actualAgmDate, 29);
+    const dueDate = addCalendarDays(input.actualAgmDate, 30);
     return {
       standardAgmLastDate,
       effectiveAgmTargetDate: input.actualAgmDate,
       statutoryDueDate: dueDate,
-      basisExplanation: `Within 30 days of actual extended AGM date (${formatDateISO(input.actualAgmDate)}) pursuant to ROC extension under Section 96(1) — MCA reckons AGM + 29 days`,
+      basisExplanation: `Within 30 days of actual extended AGM date (${formatDateISO(input.actualAgmDate)}) pursuant to ROC extension under Section 96(1) — AGM + 30 days`,
       isOpcFiling: false
     };
   }
@@ -725,12 +725,12 @@ export function computeAoc4StatutoryDueDate(input: Aoc4DateInput): Aoc4DueDateOu
     ? input.rocApprovedExtendedLastDate
     : standardAgmLastDate;
 
-  const dueDate = addCalendarDays(effectiveAgmTargetDate, 29);
+  const dueDate = addCalendarDays(effectiveAgmTargetDate, 30);
   return {
     standardAgmLastDate,
     effectiveAgmTargetDate,
     statutoryDueDate: dueDate,
-    basisExplanation: `Within 30 days of statutory deadline on which ${input.agmType === 'first' ? 'First ' : ''}AGM ought to have been held (${formatDateISO(effectiveAgmTargetDate)}) per Section 137(2) — MCA reckons target date + 29 days`,
+    basisExplanation: `Within 30 days of statutory deadline on which ${input.agmType === 'first' ? 'First ' : ''}AGM ought to have been held (${formatDateISO(effectiveAgmTargetDate)}) per Section 137(2) — target date + 30 days`,
     isOpcFiling: false
   };
 }
