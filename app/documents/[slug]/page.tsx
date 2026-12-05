@@ -8,7 +8,6 @@ import { getDocumentSetV2, isDocumentsV2Enabled } from '@/lib/documents/v2-repos
 import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import DocumentSeoGuideSection from '@/components/DocumentSeoGuideSection'
 import UnifiedDocumentShell from '@/components/documents/UnifiedDocumentShell'
-import DocumentGeneratorClient from './DocumentGeneratorClient'
 
 export const revalidate = false // Fully static; instant on-demand via revalidateDocumentMutation
 export const dynamicParams = true
@@ -130,19 +129,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
         heroBadge={guide?.heroBadge}
         quickAnswerOverride={docRecord.quick_answer || guide?.introSummary}
         setSteps={setSteps}
-      >
-        {template && Array.isArray(template.fields) && template.fields.length > 0 && (
-          <DocumentGeneratorClient
-            slugOverride={slug}
-            initialTemplate={template}
-            hasSeoGuide={Boolean(guide)}
-            heroTitle={guide?.h1}
-            heroBadge={guide?.heroBadge}
-            heroIntro={guide?.introSummary}
-            embeddedInShell={true}
-          />
-        )}
-      </UnifiedDocumentShell>
+      />
       {guide && (
         <DocumentSeoGuideSection
           guide={guide}

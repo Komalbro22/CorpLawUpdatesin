@@ -277,19 +277,19 @@ export default function UnifiedDocumentShell({
           </section>
         )}
 
-        {/* Full Format Shown Directly ON the Page in HTML (non-generator, non-set pages only) */}
+        {/* Full Format Shown Directly ON the Page in Clean A4 Paper Preview */}
         {!children && doc.doc_type !== 'set' && rawBody && (
           <section
             id="direct-format"
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+            className="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
           >
-            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="px-6 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-base sm:text-lg font-heading font-bold text-[#0B132B] dark:text-white">
-                  Direct Document Format (Ready to Copy or Download)
+                  Document Preview (Ready to Download, Copy or Share)
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Bookman Old Style 12pt in Word (.docx) — no sign-up or form required.
+                  Formatted in Bookman Old Style 12pt for Word (.docx) &amp; A4 PDF — no sign-up required.
                 </p>
               </div>
               <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#0B132B] text-[#D4AF37] self-start sm:self-auto">
@@ -297,18 +297,20 @@ export default function UnifiedDocumentShell({
               </span>
             </div>
 
-            <div className="p-6 sm:p-8 overflow-x-auto">
-              {isHtmlBody ? (
-                <div
-                  className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
-                  dangerouslySetInnerHTML={{ __html: rawBody }}
-                />
-              ) : (
-                <div
-                  className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
-                  dangerouslySetInnerHTML={{ __html: renderedMarkdownHtml }}
-                />
-              )}
+            <div className="p-4 sm:p-8">
+              <div className="max-w-4xl mx-auto bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-md border-t-4 border-t-[#D4AF37] p-6 sm:p-12 overflow-x-auto">
+                {isHtmlBody ? (
+                  <div
+                    className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
+                    dangerouslySetInnerHTML={{ __html: rawBody }}
+                  />
+                ) : (
+                  <div
+                    className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
+                    dangerouslySetInnerHTML={{ __html: renderedMarkdownHtml }}
+                  />
+                )}
+              </div>
             </div>
           </section>
         )}
