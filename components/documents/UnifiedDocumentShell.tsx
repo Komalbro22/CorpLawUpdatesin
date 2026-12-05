@@ -171,6 +171,15 @@ export default function UnifiedDocumentShell({
               version={doc.version}
               lawAsAt={doc.law_as_at}
             />
+            {doc.has_generator && doc.generator_url && !children && (
+              <Link
+                href={doc.generator_url}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-[#D4AF37] border border-[#D4AF37]/30 text-xs font-bold transition-colors min-h-[44px]"
+              >
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Customise / Fill Form
+              </Link>
+            )}
             {children && (
               <a
                 href="#customise-generator"
@@ -301,6 +310,23 @@ export default function UnifiedDocumentShell({
                 />
               )}
             </div>
+          </section>
+        )}
+
+        {/* Document Details & How to File (Markdown) */}
+        {doc.details_markdown && doc.details_markdown.trim().length > 0 && (
+          <section
+            id="document-details"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs"
+          >
+            <div
+              className="prose prose-sm sm:prose-base dark:prose-invert max-w-none prose-headings:font-heading prose-headings:text-[#0B132B] dark:prose-headings:text-white prose-table:border prose-th:bg-slate-50 dark:prose-th:bg-slate-800 prose-th:p-2.5 prose-td:p-2.5"
+              dangerouslySetInnerHTML={{
+                __html: renderDocumentMarkdownToHtml(doc.details_markdown, {
+                  highlightPlaceholders: false,
+                }),
+              }}
+            />
           </section>
         )}
 

@@ -31,6 +31,9 @@ export interface UnifiedDocumentRecord {
   quick_answer: string
   description: string
   body: string
+  details_markdown?: string
+  has_generator?: boolean
+  generator_url?: string | null
   faqs: Array<{ question: string; answer: string }>
   seo_title: string | null
   seo_description: string | null

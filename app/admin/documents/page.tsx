@@ -36,6 +36,7 @@ import {
   ArrowUpDown
 } from 'lucide-react'
 import { useToast } from '@/components/Toast'
+import AdminDocumentEditorModal from '@/components/admin/AdminDocumentEditorModal'
 
 // Tabs definition
 type TabType =
@@ -78,6 +79,7 @@ export default function AdminDocumentsDashboard() {
   // Tab 4: Generator Templates State (Existing 34 templates)
   const [templates, setTemplates] = useState<any[]>([])
   const [templateSearch, setTemplateSearch] = useState('')
+  const [editingUnifiedDoc, setEditingUnifiedDoc] = useState<any | null | undefined>(undefined)
 
   // Tab 5: Sets Usage & Generator Token Stats State
   const [usageData, setUsageData] = useState<any | null>(null)
@@ -140,9 +142,9 @@ export default function AdminDocumentsDashboard() {
 
   const fetchTemplates = async () => {
     try {
-      const res = await fetch('/api/admin/documents')
+      const res = await fetch('/api/admin/documents?include_body=true')
       const json = await res.json()
-      if (json.templates) setTemplates(json.templates)
+      if (json.documents || json.templates) setTemplates(json.documents || json.templates)
     } catch (e) {}
   }
 
@@ -779,27 +781,40 @@ export default function AdminDocumentsDashboard() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-foreground">34 Individual Generator Templates</h2>
+                <h2 className="text-lg font-bold text-foreground">All Documents &amp; Templates ({templates.length})</h2>
                 <p className="text-xs text-muted-foreground">
-                  Interactive AI Studio drafting templates maintained in the system.
+                  Create, edit draft/published Markdown, filing details, FAQs, and SEO (mirrors Muse API).
                 </p>
               </div>
 
-              <div className="relative w-full sm:w-64">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-muted-foreground" />
-                <input
-                  type="text"
-                  placeholder="Search templates..."
-                  value={templateSearch}
-                  onChange={e => setTemplateSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border bg-background text-xs"
-                />
+              <div className="flex items-center gap-2">
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-muted-foreground" />
+                  <input
+                    type="text"
+                    placeholder="Search title or slug..."
+                    value={templateSearch}
+                    onChange={e => setTemplateSearch(e.target.value)}
+                    className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border bg-background text-xs"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingUnifiedDoc(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B132B] text-[#D4AF37] text-xs font-bold shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" /> New Document
+                </button>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {templates
-                .filter(t => !templateSearch || t.name.toLowerCase().includes(templateSearch.toLowerCase()))
+                .filter(t =>
+                  !templateSearch ||
+                  (t.title || t.name || '').toLowerCase().includes(templateSearch.toLowerCase()) ||
+                  (t.slug || '').toLowerCase().includes(templateSearch.toLowerCase())
+                )
                 .map(t => (
                   <div key={t.id || t.slug} className="p-4 rounded-xl border border-border bg-card hover:border-slate-400 transition-colors flex flex-col justify-between">
                     <div>
@@ -807,22 +822,28 @@ export default function AdminDocumentsDashboard() {
                         <span className="font-semibold text-blue-600 dark:text-blue-400 uppercase text-[10px]">
                           {t.category}
                         </span>
-                        <span>Uses: {t.usage_count || 0}</span>
+                        <span className="text-[10px] uppercase font-semibold">{t.status || 'published'}</span>
                       </div>
-                      <h3 className="font-bold text-sm text-foreground">{t.name}</h3>
+                      <h3 className="font-bold text-sm text-foreground">{t.title || t.name}</h3>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{t.description}</p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+                    <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
                       <Link
                         href={`/documents/${t.slug}`}
                         target="_blank"
                         className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
                       >
-                        Open Generator
+                        View Live
                         <ExternalLink className="w-3 h-3" />
                       </Link>
-                      <span className="text-[10px] text-muted-foreground">Order: {t.display_order}</span>
+                      <button
+                        type="button"
+                        onClick={() => setEditingUnifiedDoc(t)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border hover:bg-muted text-xs font-semibold"
+                      >
+                        <Edit2 className="w-3 h-3" /> Edit
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -1354,6 +1375,14 @@ export default function AdminDocumentsDashboard() {
             </form>
           </div>
         </div>
+      )}
+
+      {editingUnifiedDoc !== undefined && (
+        <AdminDocumentEditorModal
+          initialDoc={editingUnifiedDoc}
+          onClose={() => setEditingUnifiedDoc(undefined)}
+          onSaved={fetchTemplates}
+        />
       )}
 
       {/* Attach Changelog Modal for Error Reports */}

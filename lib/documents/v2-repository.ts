@@ -107,6 +107,9 @@ function mapRowToUnified(
     quick_answer: row.ai_summary || '',
     description: row.meta_description || row.ai_summary || '',
     body: row.body_markdown || '',
+    details_markdown: row.details_markdown || '',
+    has_generator: Boolean(row.has_generator),
+    generator_url: row.generator_url || null,
     faqs: Array.isArray(row.faq) ? row.faq : [],
     seo_title: row.seo_title || null,
     seo_description: row.meta_description || null,
@@ -502,4 +505,12 @@ export async function updateDocumentV2(
   }
 
   return { document: updated, oldSlug, slugChanged }
+}
+
+export async function softDeleteDraftV2(id: string): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from('documents')
+    .update({ deleted_at: new Date().toISOString(), status: 'archived' })
+    .eq('id', id)
+  if (error) throw new Error(`softDeleteDraftV2 failed: ${error.message}`)
 }

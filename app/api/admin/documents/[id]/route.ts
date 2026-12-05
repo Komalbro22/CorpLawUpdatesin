@@ -6,6 +6,7 @@ import {
   validateUpdatableDocumentPatch,
 } from '@/lib/unified-documents'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { isDocumentsV2Enabled, softDeleteDraftV2 } from '@/lib/documents/v2-repository'
 import { revalidateDocumentMutation } from '@/lib/content-revalidation'
 
 export const dynamic = 'force-dynamic'
@@ -140,7 +141,9 @@ export async function DELETE(
       )
     }
 
-    if (
+    if (isDocumentsV2Enabled()) {
+      await softDeleteDraftV2(existing.id)
+    } else if (
       existing.doc_type !== 'set' &&
       existing.doc_type !== 'spoke' &&
       !existing.id.startsWith('standalone-')
