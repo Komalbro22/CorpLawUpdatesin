@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, FileText, Loader2 } from 'lucide-react'
 
 interface Field {
@@ -45,6 +45,7 @@ export default function DocumentFillWorkspace({ slug, title, bodyHtml, fields }:
   const [values, setValues] = useState<Record<string, string>>({ CERTIFIER_DESIGNATION: 'Company Secretary' })
   const [pending, setPending] = useState<'docx' | 'pdf' | null>(null)
   const [error, setError] = useState('')
+  const previewRef = useRef<HTMLElement>(null)
   const effectiveValues = useMemo(() => getDocumentValues(slug, values), [slug, values])
 
   const visibleFields = useMemo(
@@ -52,11 +53,11 @@ export default function DocumentFillWorkspace({ slug, title, bodyHtml, fields }:
     [fields, slug]
   )
 
-  useEffect(() => {
-    const preview = document.getElementById(`document-fill-preview-${slug}`)
+  useLayoutEffect(() => {
+    const preview = previewRef.current
     if (!preview) return
     preview.querySelectorAll<HTMLElement>('[data-placeholder]').forEach(token => {
-      const key = token.dataset.placeholder?.replace(/\*/g, '_') || ''
+      const key = token.dataset.placeholder?.trim().replace(/\*/g, '_').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase() || ''
       const value = effectiveValues[key]?.trim()
       token.textContent = value || `[${key.replace(/_/g, ' ')}]`
       token.classList.toggle('document-field-filled', Boolean(value))
@@ -118,9 +119,15 @@ export default function DocumentFillWorkspace({ slug, title, bodyHtml, fields }:
         <p>Fields marked required must be completed. Your entries stay in this browser session and are sent only to generate the Word or PDF file.</p>
       </div>
 
-      <div className="document-fill-form" role="group" aria-label={`${title} details`}>
-        {visibleFields.map(field => (
-          <label key={field.id} className={`document-fill-field ${field.type === 'textarea' ? 'document-fill-field-wide' : ''}`} htmlFor={`field-${field.id}`}>
+      <div className="document-fill-workspace-grid">
+        <div className="document-fill-editor-panel">
+          <div className="document-fill-panel-heading">
+            <h3>Document details</h3>
+            <span>{visibleFields.filter(field => values[field.id]?.trim()).length} of {visibleFields.length} filled</span>
+          </div>
+          <div className="document-fill-form" role="group" aria-label={`${title} details`}>
+            {visibleFields.map(field => (
+              <label key={field.id} className={`document-fill-field ${field.type === 'textarea' ? 'document-fill-field-wide' : ''}`} htmlFor={`field-${field.id}`}>
             <span>{field.label}{field.required && <span aria-hidden="true" className="document-fill-required"> *</span>}</span>
             {field.type === 'textarea' ? (
               <textarea
@@ -153,26 +160,35 @@ export default function DocumentFillWorkspace({ slug, title, bodyHtml, fields }:
               />
             )}
             {field.help_text && <small>{field.help_text}</small>}
-          </label>
-        ))}
-      </div>
-
-      <div className="document-fill-actions">
-        <span>{missingRequired.length ? `${missingRequired.length} required ${missingRequired.length === 1 ? 'field' : 'fields'} left` : 'Required details complete'}</span>
-        <div>
-          <button type="button" onClick={() => download('docx')} disabled={Boolean(pending)}>
-            {pending === 'docx' ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />} Download Word
-          </button>
-          <button type="button" onClick={() => download('pdf')} disabled={Boolean(pending)}>
-            {pending === 'pdf' ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download PDF
-          </button>
+              </label>
+            ))}
+          </div>
+          <div className="document-fill-actions">
+            <span>{missingRequired.length ? `${missingRequired.length} required ${missingRequired.length === 1 ? 'field' : 'fields'} left` : 'Required details complete'}</span>
+            <div>
+              <button type="button" onClick={() => download('docx')} disabled={Boolean(pending)}>
+                {pending === 'docx' ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />} Download Word
+              </button>
+              <button type="button" onClick={() => download('pdf')} disabled={Boolean(pending)}>
+                {pending === 'pdf' ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download PDF
+              </button>
+            </div>
+          </div>
+          {error && <p className="document-fill-error" role="alert">{error}</p>}
+          <p className="document-fill-privacy">Your entries stay in this browser session. They are sent only when you download the document.</p>
         </div>
-      </div>
-      {error && <p className="document-fill-error" role="alert">{error}</p>}
 
-      <div className="document-fill-preview-wrap">
-        <div className="document-fill-preview-head"><h3>Live document preview</h3><span>A4 · Updates as you type</span></div>
-        <article id={`document-fill-preview-${slug}`} className="document-preview-paper document-fill-preview" aria-label={`${title} live A4 document preview`} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+        <div className="document-fill-preview-wrap">
+          <div className="document-fill-preview-head">
+            <div><span className="document-fill-preview-kicker">LIVE PREVIEW</span><h3>Legal document format</h3></div>
+            <span className="document-fill-page-badge">A4 · PORTRAIT</span>
+          </div>
+          <div className="document-fill-preview-viewport">
+            <article ref={previewRef} className="document-preview-paper document-fill-preview" aria-label={`${title} live A4 document preview`}>
+              <div className="document-preview-content prose prose-sm max-w-none font-serif" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+            </article>
+          </div>
+        </div>
       </div>
     </section>
   )
