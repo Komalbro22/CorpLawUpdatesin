@@ -149,38 +149,42 @@ export default function UnifiedDocumentShell({
             <strong className="text-[#D4AF37]">Quick Answer:</strong> {quickAnswer}
           </div>
 
-          {/* Direct Download + Copy + Generator Jump Strip (above fold / mobile-friendly) */}
+          {/* Direct downloads are shown only for unfillable documents; templates must be completed first. */}
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <a
-              href={downloadDocxUrl}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#0B132B] text-xs sm:text-sm font-bold transition-colors shadow-xs min-h-[44px]"
-            >
-              <FileText className="size-4" aria-hidden="true" />
-              Download Word (.docx)
-            </a>
-            <a
-              href={downloadPdfUrl}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-colors min-h-[44px]"
-            >
-              <Download className="size-4" aria-hidden="true" />
-              Download PDF
-            </a>
-            <CopyFormatButton text={plainFormatText} />
-            <DocumentActionExtras
-              slug={doc.slug}
-              title={doc.title}
-              plainText={plainFormatText}
-              version={doc.version}
-              lawAsAt={doc.law_as_at}
-            />
             {customizer && (
               <a
                 href="#personalise-draft"
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-[#D4AF37] border border-[#D4AF37]/30 text-xs font-bold transition-colors min-h-[44px]"
               >
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                Customize with AI
+                <FileText className="size-3.5" aria-hidden="true" />
+                Fill details &amp; preview
               </a>
+            )}
+            {!customizer && (
+              <>
+                <a
+                  href={downloadDocxUrl}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-amber-400 text-[#0B132B] text-xs sm:text-sm font-bold transition-colors shadow-xs min-h-[44px]"
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  Download Word (.docx)
+                </a>
+                <a
+                  href={downloadPdfUrl}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-colors min-h-[44px]"
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Download PDF
+                </a>
+                <CopyFormatButton text={plainFormatText} />
+                <DocumentActionExtras
+                  slug={doc.slug}
+                  title={doc.title}
+                  plainText={plainFormatText}
+                  version={doc.version}
+                  lawAsAt={doc.law_as_at}
+                />
+              </>
             )}
             {doc.has_generator && doc.generator_url && !children && !customizer && (
               <Link
@@ -206,6 +210,7 @@ export default function UnifiedDocumentShell({
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+        {customizer}
         {/* Primary Interactive Generator Workspace (shown first when available) */}
         {children && (
           <section id="customise-generator" className="scroll-mt-6">
@@ -289,7 +294,7 @@ export default function UnifiedDocumentShell({
         )}
 
         {/* Full Format Shown Directly ON the Page in Clean A4 Paper Preview */}
-        {!children && doc.doc_type !== 'set' && rawBody && (
+        {!children && !customizer && doc.doc_type !== 'set' && rawBody && (
           <section
             id="direct-format"
             className="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
@@ -326,8 +331,6 @@ export default function UnifiedDocumentShell({
             </div>
           </section>
         )}
-
-        {customizer}
 
         {/* Document Details & How to File (Markdown) */}
         {doc.details_markdown && doc.details_markdown.trim().length > 0 && (

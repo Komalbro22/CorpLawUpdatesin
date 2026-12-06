@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { Bookmark, FileText, FolderArchive, Sparkles } from 'lucide-react'
+import { Bookmark, FileCheck2, FileText, FolderArchive } from 'lucide-react'
 
 const studioLinks = [
   { href: '/documents', label: 'Document hub', Icon: FileText },
@@ -23,9 +23,9 @@ export default function DocumentsLayout({ children }: { children: ReactNode }) {
               <span>{label}</span>
             </Link>
           ))}
-          <Link href="/documents#ai-studio" className="document-studio-nav-cta">
-            <Sparkles size={15} aria-hidden="true" />
-            <span>Draft a document</span>
+          <Link href="/documents#document-template-directory" className="document-studio-nav-cta">
+            <FileCheck2 size={15} aria-hidden="true" />
+            <span>Browse formats</span>
           </Link>
         </nav>
       </div>

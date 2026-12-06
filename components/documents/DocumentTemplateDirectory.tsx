@@ -62,7 +62,7 @@ export default function DocumentTemplateDirectory({ templates }: { templates: Do
   const visibleTemplates = featured ? filtered.slice(0, 12) : filtered
 
   return (
-    <section className="document-template-directory" aria-labelledby="document-directory-heading">
+    <section id="document-template-directory" className="document-template-directory scroll-mt-24" aria-labelledby="document-directory-heading">
       <div className="document-directory-heading">
         <div>
           <p className="document-kicker">STATUTORY TEMPLATE DIRECTORY</p>

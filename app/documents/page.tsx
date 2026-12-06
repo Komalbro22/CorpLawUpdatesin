@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, FileCheck2, FolderArchive, Sparkles } from 'lucide-react'
+import { ArrowRight, FileCheck2, FolderArchive } from 'lucide-react'
 import { supabaseDocuments } from '@/lib/supabase-documents'
 import { listUnifiedDocuments } from '@/lib/unified-documents'
 import { isDocumentsV2Enabled } from '@/lib/documents/v2-repository'
-import { MVP_DOCUMENTS_META } from '@/lib/doc-generator/ai-engine'
 import DocumentIntentSearch from '@/components/documents/DocumentIntentSearch'
 import DocumentTemplateDirectory from '@/components/documents/DocumentTemplateDirectory'
 import HubExploreLinks from '@/components/HubExploreLinks'
@@ -58,14 +57,14 @@ export default async function DocumentsPage() {
       <section className="document-hub-hero bg-navy px-4 py-12 md:py-16">
         <div className="mx-auto max-w-6xl">
           <div className="document-hub-hero-copy">
-            <span className="document-hub-eyebrow"><Sparkles size={14} /> AI POWERED · FREE · MCA &amp; ICSI SS-1 COMPLIANT</span>
+            <span className="document-hub-eyebrow"><FileCheck2 size={14} /> FILLABLE TEMPLATES · FREE · GOVERNING PROVISIONS SHOWN</span>
             <h1>Legal Document Generator</h1>
             <p>Generate structured corporate resolutions, statutory forms, and commercial deeds aligned with the Companies Act, 2013 and Secretarial Standards.</p>
             <div className="document-hub-stats" aria-label="Document studio facts">
               <div><strong>{templates.length + 3}+</strong><span>Document types</span></div>
               <div><strong>ICSI SS-1</strong><span>Standard format</span></div>
               <div><strong>Free</strong><span>Always</span></div>
-              <div><strong>AI Studio</strong><span>Multi-turn DOCX</span></div>
+              <div><strong>Live preview</strong><span>Word &amp; PDF</span></div>
             </div>
           </div>
           <div className="document-hub-finder">
@@ -108,27 +107,6 @@ export default async function DocumentsPage() {
                 <h3>{set.title}</h3>
                 <p>{set.description}</p>
                 <div className="document-set-card-bottom"><span>{set.governing_section || 'Companies Act, 2013'}</span><Link href={`/documents/${set.slug}`}>Open set <ArrowRight size={15} /></Link></div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="ai-studio" className="document-ai-feature" aria-labelledby="ai-studio-heading">
-          <div className="document-ai-feature-heading">
-            <div>
-              <p className="document-kicker">GUIDED DRAFTING</p>
-              <h2 id="ai-studio-heading">AI Document Studio</h2>
-              <p>Multi-turn drafting with dynamic details, statutory references, a live document preview, and Word export.</p>
-            </div>
-            <span className="document-ai-ready"><FileCheck2 size={15} /> DOCX export ready</span>
-          </div>
-          <div className="document-ai-grid">
-            {MVP_DOCUMENTS_META.map((document) => (
-              <article className="document-ai-card" key={document.id}>
-                <div className="document-ai-card-meta"><span>{document.category}</span><span>~{document.estimatedMinutes} min</span></div>
-                <h3>{document.title}</h3>
-                <p>{document.shortDescription}</p>
-                <div className="document-ai-card-bottom"><span>{document.actReference}</span><Link href={`/documents/generator/${document.id}`}>Launch AI <ArrowRight size={15} /></Link></div>
               </article>
             ))}
           </div>

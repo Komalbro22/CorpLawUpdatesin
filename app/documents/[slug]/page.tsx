@@ -8,7 +8,9 @@ import { getDocumentSetV2, isDocumentsV2Enabled } from '@/lib/documents/v2-repos
 import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import DocumentSeoGuideSection from '@/components/DocumentSeoGuideSection'
 import UnifiedDocumentShell from '@/components/documents/UnifiedDocumentShell'
-import DocumentGeneratorLauncher from '@/components/documents/DocumentGeneratorLauncher'
+import DocumentFillWorkspace from '@/components/documents/DocumentFillWorkspace'
+import { renderDocumentMarkdownToHtml } from '@/lib/documents/placeholder-renderer'
+import { getFillableTemplateFields, prepareSignerRoleTemplate } from '@/lib/documents/fillable-template'
 
 export const revalidate = 60 // ISR 60s + on-demand revalidation so API edits go live automatically
 export const dynamicParams = true
@@ -68,6 +70,9 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     getCachedDocumentTemplate(slug),
     getUnifiedDocument(slug),
   ])
+  const fillableTemplate = template || (slug === 'board-resolution-for-dividend-declaration'
+    ? await getCachedDocumentTemplate('board-resolution-dividend')
+    : null)
 
   if (!template && !unifiedDoc) {
     const redirectedSlug = await getDocumentSlugRedirect(slug)
@@ -138,27 +143,29 @@ export default async function DocumentSlugPage({ params }: PageProps) {
       .map(match => match[1].trim().replace(/\*/g, '_').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase())
       .filter(Boolean)
   ))
-  const generatorTemplate = template && docRecord.doc_type !== 'set'
+  const generatorTemplate = fillableTemplate && docRecord.doc_type !== 'set'
     ? {
-        id: template.id,
+        id: fillableTemplate.id,
         name: docRecord.title,
         slug: docRecord.slug,
-        description: docRecord.description || template.description,
-        category: docRecord.category || template.category,
-        template_content: docRecord.body || template.template_content,
-        fields: docRecord.fields?.length
+        description: docRecord.description || fillableTemplate.description,
+        category: docRecord.category || fillableTemplate.category,
+        template_content: prepareSignerRoleTemplate(docRecord.body || fillableTemplate.template_content),
+        fields: getFillableTemplateFields(
+          docRecord.body || fillableTemplate.template_content,
+          docRecord.fields?.length
           ? docRecord.fields
-          : detectedFieldIds.map(id => ({
+          : fillableTemplate.fields?.length ? fillableTemplate.fields : detectedFieldIds.map(id => ({
               id,
               label: id.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
               type: 'text' as const,
               required: false,
               help_text: 'Optional — enter a value to replace this highlighted field in the draft.',
-            })),
-        regulation_reference: docRecord.governing_section || template.regulation_reference,
-        source: template.source,
-        last_verified: docRecord.last_verified || template.last_verified,
-        ai_system_prompt: template.ai_system_prompt || '',
+            }))
+        ),
+        regulation_reference: docRecord.governing_section || fillableTemplate.regulation_reference,
+        source: fillableTemplate.source,
+        last_verified: docRecord.last_verified || fillableTemplate.last_verified,
       }
     : null
 
@@ -183,7 +190,14 @@ export default async function DocumentSlugPage({ params }: PageProps) {
         heroBadge={docRecord.governing_section || guide?.heroBadge}
         quickAnswerOverride={docRecord.quick_answer || guide?.introSummary}
         setSteps={setSteps}
-        customizer={generatorTemplate ? <DocumentGeneratorLauncher template={generatorTemplate} /> : undefined}
+        customizer={generatorTemplate ? (
+          <DocumentFillWorkspace
+            slug={generatorTemplate.slug}
+            title={generatorTemplate.name}
+            bodyHtml={renderDocumentMarkdownToHtml(generatorTemplate.template_content, { highlightPlaceholders: true })}
+            fields={generatorTemplate.fields}
+          />
+        ) : undefined}
       />
       {!docRecord.details_markdown && guide && (
         <DocumentSeoGuideSection
