@@ -9,11 +9,34 @@ import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import DocumentSeoGuideSection from '@/components/DocumentSeoGuideSection'
 import UnifiedDocumentShell from '@/components/documents/UnifiedDocumentShell'
 
-export const revalidate = false // Fully static; instant on-demand via revalidateDocumentMutation
+export const revalidate = 60 // ISR 60s + on-demand revalidation so API edits go live automatically
 export const dynamicParams = true
 
 interface PageProps {
   params: Promise<{ slug: string }>
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params
+  const doc = await getUnifiedDocument(slug).catch(() => null)
+  const guide = getDocumentSeoGuide(slug)
+  const title = doc?.seo_title || doc?.title || guide?.seoTitle || 'Legal Document Format | CorpLawUpdates.in'
+  const description =
+    doc?.seo_description || doc?.description || guide?.metaDescription || ''
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `https://www.corplawupdates.in/documents/${slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'article',
+      url: `https://www.corplawupdates.in/documents/${slug}`,
+    },
+  }
 }
 
 export async function generateStaticParams() {
@@ -64,7 +87,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
 
   const guide = getDocumentSeoGuide(slug)
 
-  const docRecord = unifiedDoc || {
+  const docRecord: UnifiedDocumentRecord = unifiedDoc || {
     id: template.id,
     slug,
     title: template.name,
@@ -76,6 +99,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     quick_answer: guide?.introSummary || template.description || '',
     description: template.description || '',
     body: template.template_content || '',
+    details_markdown: '',
     faqs: guide?.faqs?.map((f) => ({ question: f.question, answer: f.answer })) || [],
     seo_title: guide?.seoTitle || null,
     seo_description: guide?.metaDescription || null,
@@ -125,12 +149,12 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     <main>
       <UnifiedDocumentShell
         doc={docRecord}
-        h1Override={guide?.h1}
-        heroBadge={guide?.heroBadge}
+        h1Override={docRecord.title || guide?.h1}
+        heroBadge={docRecord.governing_section || guide?.heroBadge}
         quickAnswerOverride={docRecord.quick_answer || guide?.introSummary}
         setSteps={setSteps}
       />
-      {guide && (
+      {!docRecord.details_markdown && guide && (
         <DocumentSeoGuideSection
           guide={guide}
           templateName={docRecord.title}

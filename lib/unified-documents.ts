@@ -260,12 +260,13 @@ function mapTemplateRowToUnified(row: any, meta: Record<string, any> = {}): Unif
     title: meta.title || row.name || slug,
     doc_type: (meta.doc_type as UnifiedDocType) || 'template',
     status: (meta.status as UnifiedDocStatus) || (row.is_active === false ? 'archived' : 'published'),
-    category: row.category || meta.category || 'company_drafts',
+    category: meta.category || row.category || 'company_drafts',
     set_slug: meta.set_slug || null,
     step_number: meta.step_number ?? null,
     quick_answer: meta.quick_answer || '',
     description: row.description || meta.description || '',
-    body: row.template_content || meta.body || '',
+    body: meta.body || row.template_content || '',
+    details_markdown: meta.details_markdown || '',
     faqs: Array.isArray(meta.faqs) ? meta.faqs : [],
     seo_title: meta.seo_title || null,
     seo_description: meta.seo_description || null,
@@ -336,6 +337,7 @@ export async function listUnifiedDocuments(filters?: {
       quick_answer: setMeta.quick_answer ?? set.quick_answer,
       description: setMeta.description ?? set.description,
       body: setMeta.body ?? setMeta.description ?? set.description,
+      details_markdown: setMeta.details_markdown || '',
       faqs: Array.isArray(setMeta.faqs) ? setMeta.faqs : (set.faqs || []),
       seo_title: setMeta.seo_title ?? set.seo_title,
       seo_description: setMeta.seo_description ?? set.seo_description,
@@ -383,6 +385,7 @@ export async function listUnifiedDocuments(filters?: {
         quick_answer: spMeta.quick_answer || '',
         description: spMeta.description || `${spoke.title} (${spoke.governing_section})`,
         body: spMeta.body || spoke.template_text,
+        details_markdown: spMeta.details_markdown || '',
         faqs: spMeta.faqs || spoke.faqs || [],
         seo_title: spMeta.seo_title || spoke.seo_title,
         seo_description: spMeta.seo_description || spoke.seo_description,
@@ -730,6 +733,12 @@ export async function updateUnifiedDocument(
         .update({ ...spokePatch, updated_at: new Date().toISOString() })
         .eq('spoke_slug', existing.slug)
     }
+    if (bodyText !== undefined) {
+      await supabaseAdmin
+        .from('document_templates')
+        .update({ template_content: bodyText, updated_at: new Date().toISOString() })
+        .eq('slug', existing.slug)
+    }
   } else if (!existing.id.startsWith('standalone-')) {
     const dbPatch: Record<string, any> = { updated_at: new Date().toISOString() }
     if (patch.title !== undefined) dbPatch.name = patch.title
@@ -759,6 +768,7 @@ export async function updateUnifiedDocument(
     'step_number',
     'quick_answer',
     'description',
+    'details_markdown',
     'faqs',
     'seo_title',
     'seo_description',
