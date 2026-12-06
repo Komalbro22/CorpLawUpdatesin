@@ -33,7 +33,7 @@ export function buildDocumentFooterStamp(
 ): string {
   const cleanTitle = (title || 'Document').trim()
   const cleanVersion = (version || 'v1.0').trim()
-  const cleanLawDate = (lawAsAt || '4 December 2026').trim()
+  const cleanLawDate = (lawAsAt || 'date not specified').trim()
   return `CorpLawUpdates.in | ${cleanTitle} ${cleanVersion} | Law as at ${cleanLawDate} | Draft template for reference — get it reviewed by your company secretary before use or filing.`
 }
 

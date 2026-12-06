@@ -16,6 +16,7 @@ export async function POST(request: Request) {
       intent_id,
       variables,
       force_ai,
+      share_for_improvement,
     } = await request.json();
 
     if (!current_content || !edit_instruction) {
@@ -238,6 +239,7 @@ Apply this change and return the complete updated document text only.`;
         .eq('id', document_id);
     }
 
+    if (share_for_improvement === true) {
     // === AI GENERALIZATION PIPE (background, non-blocking) ===
     (async () => {
       try {
@@ -314,6 +316,7 @@ Rules:
       }
     })();
     // === END GENERALIZATION PIPE ===
+    }
 
     return NextResponse.json({
       success: true,

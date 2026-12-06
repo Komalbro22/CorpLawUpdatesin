@@ -44,6 +44,7 @@ export interface AdditionalParamsInput {
   isRegularizationContemplated?: boolean;
   agendaTopics?: string[]; // For Notice of Board Meeting
   customInstructions?: string;
+  includeCompanyParticulars?: boolean;
 }
 
 export interface DocumentGenerationPayload {
@@ -95,4 +96,5 @@ export interface AIDocumentModel {
   statutoryCitations: string[];
   complianceNotes: string[];
   generatedAt: string;
+  includeCompanyParticulars?: boolean;
 }

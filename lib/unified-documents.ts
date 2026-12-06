@@ -726,7 +726,12 @@ export async function updateUnifiedDocument(
     ]) {
       if (patch[k] !== undefined) spokePatch[k] = patch[k]
     }
-    if (bodyText !== undefined) spokePatch.template_text = bodyText
+    if (bodyText !== undefined) {
+      spokePatch.template_text = bodyText
+      // Edited Markdown becomes the authoritative source; old uploaded binaries may be stale.
+      spokePatch.docx_url = null
+      spokePatch.pdf_url = null
+    }
     if (Object.keys(spokePatch).length > 0) {
       await supabaseAdmin
         .from('document_set_documents')
@@ -754,6 +759,11 @@ export async function updateUnifiedDocument(
     if (patch.last_verified !== undefined) dbPatch.last_verified = patch.last_verified
     if (patch.tags !== undefined) dbPatch.tags = patch.tags
     if (patch.status !== undefined) dbPatch.is_active = patch.status === 'published'
+    if (bodyText !== undefined) {
+      // Public downloads are compiled from this body after an editorial change.
+      dbPatch.docx_url = null
+      dbPatch.pdf_url = null
+    }
 
     await supabaseAdmin.from('document_templates').update(dbPatch).eq('id', existing.id)
   }
@@ -796,7 +806,11 @@ export async function updateUnifiedDocument(
   for (const k of metaKeys) {
     if (patch[k] !== undefined) metaPatch[k] = patch[k]
   }
-  if (bodyText !== undefined) metaPatch.body = bodyText
+  if (bodyText !== undefined) {
+    metaPatch.body = bodyText
+    metaPatch.docx_url = null
+    metaPatch.pdf_url = null
+  }
   if (slugChanged) metaPatch.slug_redirect_from = oldSlug
 
   if (Object.keys(metaPatch).length > 0) {

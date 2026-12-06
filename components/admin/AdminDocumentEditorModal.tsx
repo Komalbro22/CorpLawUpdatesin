@@ -5,6 +5,17 @@ import { X, Loader2, Eye, Plus, Trash2 } from 'lucide-react'
 import { useToast } from '@/components/Toast'
 import { renderDocumentMarkdownToHtml } from '@/lib/documents/placeholder-renderer'
 
+interface TemplateField {
+  id: string
+  label: string
+  type: 'text' | 'textarea' | 'date' | 'select'
+  placeholder?: string
+  required: boolean
+  help_text?: string
+  options?: string[]
+  pattern?: string
+}
+
 const TOPIC_CATEGORIES = [
   { slug: 'board_resolution', label: 'Board Resolutions' },
   { slug: 'shareholders_meeting', label: 'Shareholder Meetings & Resolutions' },
@@ -52,6 +63,9 @@ export default function AdminDocumentEditorModal({
   )
 
   const [body, setBody] = useState(initialDoc?.body || '')
+  const [fields, setFields] = useState<TemplateField[]>(
+    Array.isArray(initialDoc?.fields) ? initialDoc.fields.map((field: TemplateField) => ({ ...field })) : []
+  )
   const [detailsMarkdown, setDetailsMarkdown] = useState(initialDoc?.details_markdown || '')
   const [showBodyPreview, setShowBodyPreview] = useState(false)
   const [showDetailsPreview, setShowDetailsPreview] = useState(false)
@@ -75,6 +89,10 @@ export default function AdminDocumentEditorModal({
       showToast('Title and Slug are required', 'error')
       return
     }
+    if (invalidFieldIds.length > 0 || duplicateFieldIds.length > 0) {
+      showToast('Fix invalid or duplicate generator field IDs before saving', 'error')
+      return
+    }
     setSaving(true)
     try {
       const nextStatus = targetStatus || status
@@ -94,6 +112,7 @@ export default function AdminDocumentEditorModal({
         last_verified: lastVerified.trim() || null,
         reviewer_status: reviewerStatus,
         body,
+        fields,
         details_markdown: detailsMarkdown,
         seo_title: seoTitle.trim() || null,
         seo_description: seoDescription.trim() || null,
@@ -130,6 +149,24 @@ export default function AdminDocumentEditorModal({
       setSaving(false)
     }
   }
+
+  const addField = () => setFields(current => [...current, {
+    id: '', label: '', type: 'text', required: false, placeholder: '', help_text: '', options: [], pattern: '',
+  }])
+
+  const updateField = (index: number, patch: Partial<TemplateField>) => {
+    setFields(current => current.map((field, i) => i === index ? { ...field, ...patch } : field))
+  }
+
+  const removeField = (index: number) => setFields(current => current.filter((_, i) => i !== index))
+
+  const invalidFieldIds = fields.filter(field => !/^[A-Za-z0-9_]+$/.test(field.id.trim()))
+  const duplicateFieldIds = fields.filter((field, index) =>
+    field.id.trim() && fields.findIndex(other => other.id.trim().toLowerCase() === field.id.trim().toLowerCase()) !== index
+  )
+  const missingBodyTokens = fields.filter(field =>
+    field.id.trim() && !new RegExp(`{{\\s*${field.id.trim()}\\s*}}`, 'i').test(body)
+  )
 
   const handleDelete = async () => {
     if (isNew) return
@@ -323,6 +360,40 @@ export default function AdminDocumentEditorModal({
               className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
             />
           </div>
+
+          {/* Generator field definitions */}
+          <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-900 dark:bg-blue-950/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="font-bold text-sm text-foreground">Generator fields ({fields.length})</h4>
+                <p className="text-[11px] text-muted-foreground">These fields power the public form. Use the same ID in the draft as <code>{'{{FIELD_ID}}'}</code>.</p>
+              </div>
+              <button type="button" onClick={addField} className="inline-flex items-center gap-1 rounded-lg bg-[#0B132B] px-3 py-2 text-xs font-bold text-[#D4AF37]"><Plus className="size-3.5" /> Add field</button>
+            </div>
+            {invalidFieldIds.length > 0 && <p role="alert" className="text-xs font-semibold text-red-700">Every field needs an ID containing only letters, numbers, and underscores.</p>}
+            {duplicateFieldIds.length > 0 && <p role="alert" className="text-xs font-semibold text-red-700">Field IDs must be unique; duplicate: {duplicateFieldIds.map(field => field.id).join(', ')}.</p>}
+            {missingBodyTokens.length > 0 && <p className="text-xs text-amber-800 dark:text-amber-300">Draft body does not contain a matching placeholder for: {missingBodyTokens.map(field => field.id || '(unnamed)').join(', ')}. Add the token or remove the unused field.</p>}
+            {fields.length === 0 && <p className="rounded-lg border border-dashed border-blue-300 p-4 text-center text-xs text-muted-foreground">No fill-in fields configured. Add fields to enable the interactive public generator.</p>}
+            <div className="space-y-3">
+              {fields.map((field, index) => (
+                <div key={`${field.id}-${index}`} className="rounded-xl border border-border bg-background p-3 space-y-3">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.2fr_140px_auto] sm:items-end">
+                    <div><label className="mb-1 block font-semibold">Field ID</label><input value={field.id} onChange={e => updateField(index, { id: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '_') })} placeholder="COMPANY_NAME" className="w-full rounded-lg border border-border bg-background p-2 font-mono text-xs" /></div>
+                    <div><label className="mb-1 block font-semibold">Label</label><input value={field.label} onChange={e => updateField(index, { label: e.target.value })} placeholder="Company name" className="w-full rounded-lg border border-border bg-background p-2 text-xs" /></div>
+                    <div><label className="mb-1 block font-semibold">Input type</label><select value={field.type} onChange={e => updateField(index, { type: e.target.value as TemplateField['type'] })} className="w-full rounded-lg border border-border bg-background p-2 text-xs"><option value="text">Text</option><option value="textarea">Long text</option><option value="date">Date</option><option value="select">Options</option></select></div>
+                    <button type="button" onClick={() => removeField(index)} aria-label={`Remove ${field.label || 'unnamed'} field`} className="inline-flex items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"><Trash2 className="size-4" /></button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div><label className="mb-1 block font-semibold">Placeholder text</label><input value={field.placeholder || ''} onChange={e => updateField(index, { placeholder: e.target.value })} className="w-full rounded-lg border border-border bg-background p-2 text-xs" /></div>
+                    <div><label className="mb-1 block font-semibold">Help text</label><input value={field.help_text || ''} onChange={e => updateField(index, { help_text: e.target.value })} className="w-full rounded-lg border border-border bg-background p-2 text-xs" /></div>
+                    {field.type === 'select' && <div className="sm:col-span-2"><label className="mb-1 block font-semibold">Options (one per line)</label><textarea rows={3} value={(field.options || []).join('\n')} onChange={e => updateField(index, { options: e.target.value.split('\n').map(option => option.trim()).filter(Boolean) })} className="w-full rounded-lg border border-border bg-background p-2 text-xs" /></div>}
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={Boolean(field.required)} onChange={e => updateField(index, { required: e.target.checked })} /> Required to generate</label>
+                    <div><label className="mb-1 block font-semibold">Validation pattern (optional)</label><input value={field.pattern || ''} onChange={e => updateField(index, { pattern: e.target.value })} placeholder="^[A-Z0-9]{21}$" className="w-full rounded-lg border border-border bg-background p-2 font-mono text-xs" /></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
 
           {/* 1. Document Draft Body Markdown */}
           <div className="space-y-2">

@@ -8,6 +8,7 @@ import { getDocumentSetV2, isDocumentsV2Enabled } from '@/lib/documents/v2-repos
 import { getDocumentSeoGuide } from '@/lib/documents-seo-guides'
 import DocumentSeoGuideSection from '@/components/DocumentSeoGuideSection'
 import UnifiedDocumentShell from '@/components/documents/UnifiedDocumentShell'
+import DocumentGeneratorLauncher from '@/components/documents/DocumentGeneratorLauncher'
 
 export const revalidate = 60 // ISR 60s + on-demand revalidation so API edits go live automatically
 export const dynamicParams = true
@@ -108,8 +109,8 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     regulation_reference: template.regulation_reference || null,
     source: template.source || null,
     version: 'v1.0',
-    law_as_at: template.last_verified || '2026-12-04',
-    last_verified: template.last_verified || '2026-12-04',
+    law_as_at: template.last_verified || '',
+    last_verified: template.last_verified || '',
     changelog: [],
     reviewer_name: null,
     reviewer_status: 'under_review' as const,
@@ -132,6 +133,35 @@ export default async function DocumentSlugPage({ params }: PageProps) {
     updated_at: template.updated_at || new Date().toISOString(),
   }
 
+  const detectedFieldIds = Array.from(new Set(
+    [...(docRecord.body || '').matchAll(/{{\s*([A-Za-z0-9_* -]+)\s*}}/g)]
+      .map(match => match[1].trim().replace(/\*/g, '_').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase())
+      .filter(Boolean)
+  ))
+  const generatorTemplate = template && docRecord.doc_type !== 'set'
+    ? {
+        id: template.id,
+        name: docRecord.title,
+        slug: docRecord.slug,
+        description: docRecord.description || template.description,
+        category: docRecord.category || template.category,
+        template_content: docRecord.body || template.template_content,
+        fields: docRecord.fields?.length
+          ? docRecord.fields
+          : detectedFieldIds.map(id => ({
+              id,
+              label: id.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+              type: 'text' as const,
+              required: false,
+              help_text: 'Optional — enter a value to replace this highlighted field in the draft.',
+            })),
+        regulation_reference: docRecord.governing_section || template.regulation_reference,
+        source: template.source,
+        last_verified: docRecord.last_verified || template.last_verified,
+        ai_system_prompt: template.ai_system_prompt || '',
+      }
+    : null
+
   let setSteps: UnifiedDocumentRecord[] = []
   if (docRecord.doc_type === 'set') {
     if (isDocumentsV2Enabled()) {
@@ -153,6 +183,7 @@ export default async function DocumentSlugPage({ params }: PageProps) {
         heroBadge={docRecord.governing_section || guide?.heroBadge}
         quickAnswerOverride={docRecord.quick_answer || guide?.introSummary}
         setSteps={setSteps}
+        customizer={generatorTemplate ? <DocumentGeneratorLauncher template={generatorTemplate} /> : undefined}
       />
       {!docRecord.details_markdown && guide && (
         <DocumentSeoGuideSection

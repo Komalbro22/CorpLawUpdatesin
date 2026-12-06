@@ -32,7 +32,7 @@ export async function GET(
       slug: doc.slug,
       title: doc.title,
       version: doc.version || 'v1.0',
-      law_as_at: doc.law_as_at || '2026-12-04',
+      law_as_at: doc.law_as_at || '',
       governing_section: doc.governing_section,
       body: bodyText,
     }
@@ -74,7 +74,7 @@ export async function GET(
         headers: {
           'Content-Type': 'application/pdf',
           'Content-Disposition': `attachment; filename="${filename}"`,
-          'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+          'Cache-Control': 'private, no-store',
         },
       })
     }
@@ -85,7 +85,7 @@ export async function GET(
         'Content-Type':
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'Content-Disposition': `attachment; filename="${filename}"`,
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+          'Cache-Control': 'private, no-store',
       },
     })
   } catch (error: any) {

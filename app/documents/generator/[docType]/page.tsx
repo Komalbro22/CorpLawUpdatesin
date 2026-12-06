@@ -26,6 +26,60 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
+import { saveDocumentLocally } from '@/lib/saved-documents';
+
+function LiveDraftPreview({
+  title,
+  reference,
+  companyName,
+  cin,
+  registeredOffice,
+  directorName,
+  din,
+  meetingDate,
+  includeCompanyParticulars,
+}: {
+  title: string;
+  reference: string;
+  companyName: string;
+  cin: string;
+  registeredOffice: string;
+  directorName: string;
+  din: string;
+  meetingDate: string;
+  includeCompanyParticulars: boolean;
+}) {
+  const formattedDate = meetingDate ? new Date(`${meetingDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '[Meeting date]';
+
+  return (
+    <aside className="document-live-preview" aria-label="Live document preview">
+      <div className="document-live-preview-bar">
+        <div><span className="document-live-dot" /> LIVE DOCUMENT PREVIEW</div>
+        <span>A4 · {includeCompanyParticulars ? 'COMPANY PARTICULARS' : 'CUSTOM LETTERHEAD'}</span>
+      </div>
+      <article className="document-live-paper">
+        {includeCompanyParticulars ? (
+          <header className="document-live-letterhead">
+            <strong>{companyName || '[Company legal name]'}</strong>
+            <span>CIN: {cin || '[CIN]'}</span>
+            <span>Registered office: {registeredOffice || '[Registered office address]'}</span>
+          </header>
+        ) : (
+          <div className="document-live-custom-letterhead">Space reserved for your letterhead</div>
+        )}
+        <p className="document-live-reference">{reference}</p>
+        <h2>{title}</h2>
+        <p className="document-live-subtitle">Draft format · prepared for professional review</p>
+        <div className="document-live-meta"><span>Date <strong>{formattedDate}</strong></span><span>Company <strong>{companyName || '[Company name]'}</strong></span></div>
+        <p className="document-live-prose">The Board of Directors of <strong>{companyName || '[Company name]'}</strong> considers the matters set out in this draft in accordance with the applicable provisions of the Companies Act, 2013, the company’s Articles of Association, and the stated secretarial standards.</p>
+        {directorName && <p className="document-live-prose">Proposed director: <strong>{directorName}</strong>{din ? ` (DIN: ${din})` : ''}.</p>}
+        <div className="document-live-placeholder-lines" aria-hidden="true"><i /><i /><i /><i /></div>
+        <p className="document-live-watermark">Preview updates as you edit</p>
+      </article>
+      <p className="document-live-note">This working preview updates from the details entered. AI generated clauses appear after you draft.</p>
+    </aside>
+  );
+}
 
 export default function DocumentGeneratorWizardPage() {
   const params = useParams();
@@ -42,6 +96,8 @@ export default function DocumentGeneratorWizardPage() {
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [includeCompanyParticulars, setIncludeCompanyParticulars] = useState(true);
+  const [savedMessage, setSavedMessage] = useState('');
 
   // Payload Form State
   const [companyName, setCompanyName] = useState('ABC PRIVATE LIMITED');
@@ -119,6 +175,7 @@ export default function DocumentGeneratorWizardPage() {
         isRegularizationContemplated,
         agendaTopics,
         customInstructions,
+        includeCompanyParticulars,
       },
     };
 
@@ -134,7 +191,7 @@ export default function DocumentGeneratorWizardPage() {
         throw new Error(data.error || 'Failed to generate document with AI.');
       }
 
-      setGeneratedModel(data.model);
+      setGeneratedModel({ ...data.model, includeCompanyParticulars });
       setCurrentStep(3); // Move to Preview Step
     } catch (err: any) {
       console.error('Generation error:', err);
@@ -142,6 +199,20 @@ export default function DocumentGeneratorWizardPage() {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleSaveDraft = () => {
+    const content = generatedModel
+      ? `${generatedModel.documentTitle}\n\n${generatedModel.sections.flatMap(section => [section.heading, ...section.clauses]).filter(Boolean).join('\n\n')}`
+      : `${docMeta.title}\n\nCompany: ${companyName}\nCIN: ${cin}\nRegistered office: ${registeredOffice}\nDirector: ${directorName}\nDIN: ${din}\nMeeting date: ${meetingDate}\nMeeting time: ${meetingTime}\nVenue: ${meetingVenue}\n\nDraft setup saved before AI generation.`;
+    const safeContent = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    saveDocumentLocally({
+      title: generatedModel?.documentTitle || docMeta.title,
+      slug: `/documents/generator/${docType}`,
+      content: `<pre>${safeContent}</pre>`,
+    });
+    setSavedMessage('Draft saved on this device');
+    window.setTimeout(() => setSavedMessage(''), 2400);
   };
 
   // Export DOCX File
@@ -209,7 +280,7 @@ export default function DocumentGeneratorWizardPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="document-ai-generator min-h-dvh bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Navigation Topbar */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -221,7 +292,9 @@ export default function DocumentGeneratorWizardPage() {
             <span>Back to Documents Hub</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <button onClick={handleSaveDraft} className="document-save-draft">Save draft</button>
+            {savedMessage && <span role="status" className="document-save-message">{savedMessage}</span>}
             <span suppressHydrationWarning className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-950 text-blue-400 border border-blue-800/50">
               {docMeta.category}
             </span>
@@ -304,7 +377,8 @@ export default function DocumentGeneratorWizardPage() {
 
         {/* STEP 1: COMPANY DETAILS */}
         {currentStep === 1 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 max-w-3xl">
+          <div className="document-ai-workspace">
+          <div className="document-ai-form-panel bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
               <Building2 className="w-6 h-6 text-blue-400" />
               <div>
@@ -356,6 +430,11 @@ export default function DocumentGeneratorWizardPage() {
               </div>
             </div>
 
+            <label className="document-letterhead-toggle">
+              <input type="checkbox" checked={includeCompanyParticulars} onChange={e => setIncludeCompanyParticulars(e.target.checked)} />
+              <span><strong>Include company particulars</strong><small>Show the company name, CIN and registered office as the document letterhead.</small></span>
+            </label>
+
             <div className="pt-4 flex justify-end">
               <button
                 onClick={() => setCurrentStep(2)}
@@ -367,11 +446,14 @@ export default function DocumentGeneratorWizardPage() {
               </button>
             </div>
           </div>
+          <LiveDraftPreview title={docMeta.title} reference={docMeta.actReference} companyName={companyName} cin={cin} registeredOffice={registeredOffice} directorName={directorName} din={din} meetingDate={meetingDate} includeCompanyParticulars={includeCompanyParticulars} />
+          </div>
         )}
 
         {/* STEP 2: SPECIFIC DOCUMENT PARAMETERS */}
         {currentStep === 2 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 max-w-3xl">
+          <div className="document-ai-workspace">
+          <div className="document-ai-form-panel bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
               <UserCheck className="w-6 h-6 text-blue-400" />
               <div>
@@ -603,6 +685,8 @@ export default function DocumentGeneratorWizardPage() {
                 )}
               </button>
             </div>
+          </div>
+          <LiveDraftPreview title={docMeta.title} reference={docMeta.actReference} companyName={companyName} cin={cin} registeredOffice={registeredOffice} directorName={directorName} din={din} meetingDate={meetingDate} includeCompanyParticulars={includeCompanyParticulars} />
           </div>
         )}
 

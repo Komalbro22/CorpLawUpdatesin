@@ -30,6 +30,7 @@ interface UnifiedDocumentShellProps {
   whatItIsHtml?: string
   setSteps?: UnifiedDocumentRecord[]
   children?: React.ReactNode // Optional interactive fill-details generator
+  customizer?: React.ReactNode
 }
 
 export default function UnifiedDocumentShell({
@@ -40,6 +41,7 @@ export default function UnifiedDocumentShell({
   whatItIsHtml,
   setSteps,
   children,
+  customizer,
 }: UnifiedDocumentShellProps) {
   const heading = h1Override || doc.title
   const quickAnswer =
@@ -94,7 +96,7 @@ export default function UnifiedDocumentShell({
       : null
 
   return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16">
+    <div className="document-detail-page min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16">
       <JsonLd id={`doc-breadcrumb-${doc.slug}`} data={breadcrumbSchema} />
       {faqSchema && <JsonLd id={`doc-faq-${doc.slug}`} data={faqSchema} />}
 
@@ -116,7 +118,7 @@ export default function UnifiedDocumentShell({
       </div>
 
       {/* Navy / Gold Header */}
-      <header className="bg-[#0B132B] text-white border-b border-slate-800">
+      <header className="document-detail-hero bg-[#0B132B] text-white border-b border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-2.5 py-1 rounded-md bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30 font-bold">
@@ -138,12 +140,12 @@ export default function UnifiedDocumentShell({
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-heading font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#00236f] leading-tight">
             {heading}
           </h1>
 
           {/* 40-60 word self-contained Quick Answer */}
-          <div className="p-4 rounded-xl bg-white/5 border-l-4 border-[#D4AF37] text-sm text-slate-200 leading-relaxed">
+          <div className="document-detail-quick-answer p-4 rounded-xl bg-white/5 border-l-4 border-[#D4AF37] text-sm text-slate-800 leading-relaxed">
             <strong className="text-[#D4AF37]">Quick Answer:</strong> {quickAnswer}
           </div>
 
@@ -171,7 +173,16 @@ export default function UnifiedDocumentShell({
               version={doc.version}
               lawAsAt={doc.law_as_at}
             />
-            {doc.has_generator && doc.generator_url && !children && (
+            {customizer && (
+              <a
+                href="#personalise-draft"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-[#D4AF37] border border-[#D4AF37]/30 text-xs font-bold transition-colors min-h-[44px]"
+              >
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Customize with AI
+              </a>
+            )}
+            {doc.has_generator && doc.generator_url && !children && !customizer && (
               <Link
                 href={doc.generator_url}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-[#D4AF37] border border-[#D4AF37]/30 text-xs font-bold transition-colors min-h-[44px]"
@@ -286,34 +297,37 @@ export default function UnifiedDocumentShell({
             <div className="px-6 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-base sm:text-lg font-heading font-bold text-[#0B132B] dark:text-white">
-                  Document Preview (Ready to Download, Copy or Share)
+                  Document preview
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Formatted in Bookman Old Style 12pt for Word (.docx) &amp; A4 PDF — no sign-up required.
+                  A4 page preview · Word and PDF downloads use the same document text.
                 </p>
               </div>
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#0B132B] text-[#D4AF37] self-start sm:self-auto">
-                {doc.version || 'v1.0'}
-              </span>
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <span className="document-preview-format">A4 · PORTRAIT</span>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#0B132B] text-[#D4AF37]">{doc.version || 'v1.0'}</span>
+              </div>
             </div>
 
-            <div className="p-4 sm:p-8">
-              <div className="max-w-4xl mx-auto bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-md border-t-4 border-t-[#D4AF37] p-6 sm:p-12 overflow-x-auto">
+            <div className="document-preview-viewport">
+              <article className="document-preview-paper" aria-label={`${doc.title} A4 document preview`}>
                 {isHtmlBody ? (
                   <div
-                    className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
+                    className="document-preview-content prose prose-sm max-w-none font-serif"
                     dangerouslySetInnerHTML={{ __html: rawBody }}
                   />
                 ) : (
                   <div
-                    className="prose prose-sm sm:prose-base dark:prose-invert max-w-none font-serif leading-relaxed text-slate-800 dark:text-slate-200"
+                    className="document-preview-content prose prose-sm max-w-none font-serif"
                     dangerouslySetInnerHTML={{ __html: renderedMarkdownHtml }}
                   />
                 )}
-              </div>
+              </article>
             </div>
           </section>
         )}
+
+        {customizer}
 
         {/* Document Details & How to File (Markdown) */}
         {doc.details_markdown && doc.details_markdown.trim().length > 0 && (

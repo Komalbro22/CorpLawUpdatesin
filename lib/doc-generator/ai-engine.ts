@@ -68,6 +68,7 @@ User Provided Parameters:
 ${director ? `- Director Name: ${director.directorName}\n- DIN: ${director.din}\n- Address: ${director.address || 'N/A'}\n- Designation: ${director.designationCategory || 'Additional Director'}` : ''}
 ${meeting ? `- Meeting Date: ${meeting.meetingDate || 'N/A'}\n- Meeting Time: ${meeting.meetingTime || 'N/A'}\n- Venue: ${meeting.meetingVenue || 'N/A'}\n- Meeting Serial No.: ${meeting.serialNumber || 'N/A'}` : ''}
 ${additional ? `- Effective Date: ${additional.effectiveDate || 'N/A'}\n- Authorized Signatory: ${additional.authorizedSignatoryName || 'Director'} (${additional.authorizedSignatoryDesignation || 'Director'})\n- Regularization Contemplated: ${additional.isRegularizationContemplated ? 'Yes' : 'No'}\n- Custom Instructions: ${additional.customInstructions || 'None'}\n- Agenda Topics List: ${additional.agendaTopics?.join(', ') || 'Standard agendas'}` : ''}
+- Include company name, CIN, and registered address in the document heading: ${additional?.includeCompanyParticulars === false ? 'No; leave space for the user’s own letterhead' : 'Yes'}.
 
 MASTER ICSI SS-1 (REVISED 2024) COMPLIANCE RULES:
 

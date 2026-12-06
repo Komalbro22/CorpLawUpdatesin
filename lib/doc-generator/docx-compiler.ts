@@ -46,7 +46,7 @@ export async function compileDocxFromModel(model: AIDocumentModel): Promise<Buff
   const children: any[] = [];
 
   // 1. Company Letterhead Header Block
-  if (model.companyDetails) {
+  if (model.companyDetails && model.includeCompanyParticulars !== false) {
     children.push(
       new Paragraph({
         alignment: AlignmentType.CENTER,
