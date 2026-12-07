@@ -26,7 +26,7 @@ declare global {
 /**
  * Minimalist, zero-CLS Google AdSense container for public editorial & tool pages.
  * Automatically excluded from print views and /admin routes, enforces light color-scheme
- * for ad readability in dark mode, and collapses if AdSense returns unfilled.
+ * and collapses if AdSense returns unfilled.
  */
 export default function AdSlot({
   variant = 'display',
@@ -83,7 +83,7 @@ export default function AdSlot({
       </div>
       <div
         style={{ colorScheme: 'light' }}
-        className={`w-full overflow-hidden rounded-xl dark:bg-white/95 dark:p-2 ${
+        className={`w-full overflow-hidden rounded-xl ${
           isInArticle ? 'min-h-[200px]' : 'min-h-[250px]'
         }`}
       >
