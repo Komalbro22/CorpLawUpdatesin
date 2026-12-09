@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'MSME Interest Calculator — Sec 16 | CorpLawUpdates.in',
   },
-  description: 'Calculate statutory compound interest with monthly rests on delayed payments to Micro and Small Enterprises under Section 16 of the MSMED Act.',
+  description: 'Calculate statutory MSME delayed payment compound interest under Section 16 of the MSMED Act — 17.25% for FY 2025-26 (5.75% Bank Rate) and 18.75% from 4 December 2026 (6.25% Bank Rate).',
   keywords: [
     'MSME interest calculator',
     'MSME delayed payment calculator',
@@ -83,6 +83,22 @@ const msmeJsonLd = {
       '@type': 'FAQPage',
       '@id': 'https://www.corplawupdates.in/tools/fee-calculator/msme#faq',
       'mainEntity': [
+        {
+          '@type': 'Question',
+          'name': 'What is the MSME interest rate for delayed payment for FY 2025-26?',
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': 'For FY 2025-26, the MSME delayed payment interest rate is 17.25% per annum — three times the RBI Bank Rate of 5.75% — charged as compound interest with monthly rests under Section 16 of the MSMED Act, 2006. From 4 December 2026, with the Bank Rate at 6.25%, the rate is 18.75% per annum.'
+          }
+        },
+        {
+          '@type': 'Question',
+          'name': 'What is the RBI rate of interest for delayed payment to MSME?',
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': 'Section 16 of the MSMED Act, 2006 fixes delayed payment interest at three times the Bank Rate notified by the RBI, compounded monthly. With the Bank Rate at 6.25% from 4 December 2026, the current MSME delayed payment rate is 18.75% per annum; it was 17.25% per annum when the Bank Rate was 5.75%.'
+          }
+        },
         {
           '@type': 'Question',
           'name': 'How is MSME delayed payment interest calculated under Section 16 of the MSMED Act?',
@@ -503,6 +519,13 @@ export default async function MSMEFeePage() {
           <p className="text-slate-500 text-sm">
             Current RBI Bank Rate: <strong className="text-amber-400">{bankRateStr}%</strong> → Statutory MSME Rate: <strong className="text-amber-400">{msmeRateNum.toFixed(2)}%</strong> p.a. (Next MPC: {nextMpcDate})
           </p>
+          <div className="mt-5 rounded-xl bg-white/10 border border-amber-400/30 p-4 text-sm text-slate-200 leading-relaxed">
+            <strong className="text-amber-400">Quick answer:</strong> MSME delayed payment interest rate: 17.25% p.a. for FY 2025-26 (3× RBI Bank Rate of 5.75%, compound interest with monthly rests under Section 16, MSMED Act, 2006). From 4 December 2026 the rate is 18.75% p.a. (3× Bank Rate of 6.25%). See the{' '}
+            <Link href="/rbi/repo-rate" className="text-amber-300 underline hover:text-amber-200 font-semibold">
+              current RBI repo rate and Bank Rate
+            </Link>
+            .
+          </div>
         </div>
       </div>
 

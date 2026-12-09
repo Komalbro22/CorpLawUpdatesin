@@ -51,18 +51,45 @@ export default function AdSlot({
     })
     observer.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] })
 
-    const rafId = requestAnimationFrame(() => {
+    let pushed = false
+    let resizeObserver: ResizeObserver | null = null
+    let retryTimer: ReturnType<typeof setTimeout> | null = null
+
+    const tryPush = () => {
+      if (pushed) return true
       if (el.offsetWidth > 0 && !el.getAttribute('data-adsbygoogle-status')) {
+        pushed = true
+        if (retryTimer) {
+          clearTimeout(retryTimer)
+          retryTimer = null
+        }
+        resizeObserver?.disconnect()
         try {
           ;(window.adsbygoogle = window.adsbygoogle || []).push({})
         } catch {
           // Ignore ad-blocker or pre-script-load errors silently
         }
+        return true
+      }
+      return false
+    }
+
+    const rafId = requestAnimationFrame(() => {
+      if (!tryPush()) {
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(() => {
+            tryPush()
+          })
+          resizeObserver.observe(el)
+        }
+        retryTimer = setTimeout(() => tryPush(), 350)
       }
     })
 
     return () => {
       cancelAnimationFrame(rafId)
+      if (retryTimer) clearTimeout(retryTimer)
+      resizeObserver?.disconnect()
       observer.disconnect()
     }
   }, [pathname, resolvedSlot])

@@ -7,6 +7,14 @@ export default function MSMEFAQ() {
 
   const faqs = [
     {
+      q: 'What is the MSME interest rate for delayed payment for FY 2025-26?',
+      a: 'For FY 2025-26, the MSME delayed payment interest rate is 17.25% per annum — three times the RBI Bank Rate of 5.75% — charged as compound interest with monthly rests under Section 16 of the MSMED Act, 2006. From 4 December 2026, with the Bank Rate at 6.25%, the rate is 18.75% per annum.'
+    },
+    {
+      q: 'What is the RBI rate of interest for delayed payment to MSME?',
+      a: 'Section 16 of the MSMED Act, 2006 fixes delayed payment interest at three times the Bank Rate notified by the RBI, compounded monthly. With the Bank Rate at 6.25% from 4 December 2026, the current MSME delayed payment rate is 18.75% per annum; it was 17.25% per annum when the Bank Rate was 5.75%.'
+    },
+    {
       q: 'What is the MSME Samadhaan Scheme?',
       a: 'MSME Samadhaan is a statutory portal established under the MSMED Act, 2006. It empowers registered Micro and Small entrepreneurs across India to directly register delayed payment cases against buyers before the State Micro and Small Enterprises Facilitation Council (MSEFC).'
     },

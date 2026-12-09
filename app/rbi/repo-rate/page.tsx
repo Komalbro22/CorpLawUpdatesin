@@ -8,6 +8,7 @@ import RepoRateHistorySection, { type RepoHistoryRow } from '@/components/rbi/Re
 import RepoRateAlertSignup from '@/components/rbi/RepoRateAlertSignup'
 import RepoShareCard from '@/components/rbi/RepoShareCard'
 import JsonLd from '@/components/JsonLd'
+import AdSlot from '@/components/AdSlot'
 import {
   Landmark,
   TrendingDown,
@@ -205,6 +206,16 @@ export default async function RepoRatePage() {
       lang: 'hi',
     },
     {
+      q: 'Bhartiya Reserve Bank ne October 2026 mein repo rate badhakar kitni kar di?',
+      a: 'RBI ne October 2026 ki MPC mein repo rate 25 bps badhakar 5.50% kar di thi. Uske baad 4 December 2026 ko repo rate aur 50 bps badhkar 6.00% ho gaya hai, jo abhi current rate hai.',
+      lang: 'hi',
+    },
+    {
+      q: 'December 2026 mein RBI ne repo rate kitna kiya?',
+      a: '4 December 2026 ko RBI ne repo rate 50 bps badhakar 6.00% kar diya. SDF 5.75% aur MSF/Bank Rate 6.25% hai. Agli MPC meeting 3–5 February 2027 ko hai.',
+      lang: 'hi',
+    },
+    {
       q: 'What is the difference between Repo Rate, SDF Rate, and MSF Rate?',
       a: `The Policy Repo Rate (${repoRate}) is the benchmark rate at which RBI injects short-term liquidity to banks against government securities. The Standing Deposit Facility (SDF, ${sdfRate}) is the uncollateralized floor rate at which banks park surplus cash with RBI. The Marginal Standing Facility (MSF, ${msfRate}) is the penal ceiling rate for emergency overnight borrowing. Together, SDF and MSF form a 50 bps corridor around the ${repoRate} repo rate.`,
     },
@@ -243,7 +254,7 @@ export default async function RepoRatePage() {
     url: 'https://www.corplawupdates.in/rbi/repo-rate',
     inLanguage: 'en-IN',
     datePublished: '2025-02-07T10:00:00+05:30',
-    dateModified: `${latestMeetingIso}T10:00:00+05:30`,
+    dateModified: '2026-12-09T08:00:00+05:30',
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
@@ -343,7 +354,7 @@ export default async function RepoRatePage() {
           </div>
 
           <p className="text-[11px] text-slate-400 pt-1">
-            Last updated: {EFFECTIVE_DATE_LABEL}
+            Last updated: 9 December 2026
           </p>
 
           {/* QUICK NAVIGATION */}
@@ -385,7 +396,7 @@ export default async function RepoRatePage() {
             {' · '}Next MPC: {NEXT_MPC_SHORT_LABEL}
           </p>
           <p className="text-[11px] text-slate-400">
-            Last updated: {EFFECTIVE_DATE_LABEL} · Source: RBI Press Release {LATEST_PR_NUMBER}
+            Last updated: 9 December 2026 · Source: RBI Press Release {LATEST_PR_NUMBER}
           </p>
         </section>
 
@@ -862,6 +873,8 @@ export default async function RepoRatePage() {
             Introduced in April 2022, the Standing Deposit Facility (<strong>{sdfRate}</strong>, 25 bps below the {repoRate} repo rate) allows banks to park excess liquidity with the RBI without collateral, replacing the legacy Fixed Reverse Repo Rate (<strong>3.35%</strong>) as the effective LAF floor.
           </p>
         </section>
+
+        <AdSlot variant="display" />
 
         {/* SINGLE CLEANED FAQ SECTION */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 sm:p-8 space-y-5">

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import JsonLd from '@/components/JsonLd'
 import HubSearch from './HubSearch'
 import HubExploreLinks from '@/components/HubExploreLinks'
+import AdSlot from '@/components/AdSlot'
 import { mcaForms } from '@/data/mca-forms'
 import { formatDate } from '@/lib/utils'
 
@@ -345,6 +346,7 @@ export default function FeeCalculatorHub() {
         <HubGuides />
         <HubSEO />
         <HubFAQ />
+        <AdSlot variant="display" />
         <HubExploreLinks
           title="Explore More Tools"
           links={[

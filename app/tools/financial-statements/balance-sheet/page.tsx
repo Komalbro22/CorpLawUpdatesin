@@ -84,6 +84,60 @@ const pageJsonLd = {
         price: '0',
         priceCurrency: 'INR'
       }
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What is the balance sheet format as per Schedule 3 of Companies Act 2013?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: "Schedule III to the Companies Act, 2013 prescribes a vertical balance sheet format: Equity and Liabilities (shareholders' funds, share application money pending allotment, non-current liabilities, current liabilities) followed by Assets (non-current assets and current assets), with note numbers and current-year and previous-year columns. Division I applies to companies under the Accounting Standards (AS) framework, Division II to Ind AS companies, and Division III to NBFCs under Ind AS."
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Is the Schedule III balance sheet format horizontal or vertical?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Vertical. Schedule III requires the vertical format; the old horizontal (T-shaped) balance sheet is not permitted under the Companies Act, 2013.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Can an LLP use this Schedule III Balance Sheet format?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. Limited Liability Partnerships are governed by the LLP Act, 2008 and file Form 8 (Statement of Account & Solvency). Schedule III is enacted under Section 129 of the Companies Act, 2013 and applies exclusively to incorporated companies.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Is a balanced balance sheet automatically legally compliant?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. A balance sheet where total assets equal total liabilities is arithmetically balanced, but legal compliance requires correct current/non-current categorization, proper Accounting Standard treatments, mandatory note disclosures (promoters, MSME ageing, ratios), and statutory audit verification.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Where are current maturities of long-term borrowings shown?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Following the March 2021 MCA amendments, current maturities of long-term borrowings must be disclosed separately under Short-term borrowings under Current Liabilities. Prior practice of grouping them under Other Current Liabilities was discontinued.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Are my company financial figures uploaded to your servers?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. The Financial Statements Builder runs 100% client-side in your local browser. All trial balance parsing, formula recalculations, and PDF/XLSX/Word export compilations happen in JavaScript on your device. No financial data is sent to our servers.'
+          }
+        }
+      ]
     }
   ]
 }
@@ -136,6 +190,221 @@ export default function BalanceSheetPage() {
 
       {/* Comprehensive Server-Rendered Legal & Accounting Reference */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-16 space-y-12 text-slate-800 dark:text-slate-200 leading-relaxed text-sm">
+        {/* Static Schedule III Division I Vertical Format Table */}
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <FileSpreadsheet className="w-5 h-5 text-blue-600" />
+            Balance Sheet Format as per Schedule III of Companies Act 2013
+          </h2>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold">
+                  <th className="py-3 px-4">Particulars</th>
+                  <th className="py-3 px-4 w-24 text-center">Note No.</th>
+                  <th className="py-3 px-4 w-36 text-right">Current Year (₹)</th>
+                  <th className="py-3 px-4 w-36 text-right">Previous Year (₹)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr className="bg-slate-50 dark:bg-slate-800/40 font-bold text-slate-900 dark:text-white">
+                  <td className="py-2.5 px-4" colSpan={4}>I. EQUITY AND LIABILITIES</td>
+                </tr>
+                <tr className="font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2 px-4 pl-6">1. Shareholders&apos; funds</td>
+                  <td className="py-2 px-4 text-center">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(a) Share capital</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(b) Reserves and surplus</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(c) Money received against share warrants</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr className="font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2 px-4 pl-6">2. Share application money pending allotment</td>
+                  <td className="py-2 px-4 text-center">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                </tr>
+                <tr className="font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2 px-4 pl-6">3. Non-current liabilities</td>
+                  <td className="py-2 px-4 text-center">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(a) Long-term borrowings</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(b) Deferred tax liabilities (net)</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(c) Other long-term liabilities</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(d) Long-term provisions</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr className="font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2 px-4 pl-6">4. Current liabilities</td>
+                  <td className="py-2 px-4 text-center">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(a) Short-term borrowings</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(b) Trade payables</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(c) Other current liabilities</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(d) Short-term provisions</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr className="bg-slate-50 dark:bg-slate-800/40 font-bold text-slate-900 dark:text-white">
+                  <td className="py-2.5 px-4">TOTAL</td>
+                  <td className="py-2.5 px-4 text-center">—</td>
+                  <td className="py-2.5 px-4 text-right">—</td>
+                  <td className="py-2.5 px-4 text-right">—</td>
+                </tr>
+                <tr className="bg-slate-50 dark:bg-slate-800/40 font-bold text-slate-900 dark:text-white">
+                  <td className="py-2.5 px-4" colSpan={4}>II. ASSETS</td>
+                </tr>
+                <tr className="font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2 px-4 pl-6">1. Non-current assets</td>
+                  <td className="py-2 px-4 text-center">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(a) Fixed assets — (i) Tangible assets (ii) Intangible assets (iii) Capital work-in-progress (iv) Intangible assets under development</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(b) Non-current investments</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(c) Deferred tax assets (net)</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(d) Long-term loans and advances</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(e) Other non-current assets</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr className="font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="py-2 px-4 pl-6">2. Current assets</td>
+                  <td className="py-2 px-4 text-center">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                  <td className="py-2 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(a) Current investments</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(b) Inventories</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(c) Trade receivables</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(d) Cash and cash equivalents</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(e) Short-term loans and advances</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 pl-10">(f) Other current assets</td>
+                  <td className="py-1.5 px-4 text-center">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                  <td className="py-1.5 px-4 text-right">—</td>
+                </tr>
+                <tr className="bg-slate-50 dark:bg-slate-800/40 font-bold text-slate-900 dark:text-white">
+                  <td className="py-2.5 px-4">TOTAL</td>
+                  <td className="py-2.5 px-4 text-center">—</td>
+                  <td className="py-2.5 px-4 text-right">—</td>
+                  <td className="py-2.5 px-4 text-right">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            Division I format for companies under the Companies (Accounting Standards) Rules, 2006. Use the builder above to fill this format and export PDF/XLSX/Word. Also see the{' '}
+            <Link href="/tools/financial-statements/profit-and-loss" className="text-blue-600 dark:text-blue-400 underline font-semibold hover:text-blue-800">
+              Schedule III profit and loss format
+            </Link>
+            .
+          </p>
+        </section>
+
         {/* Section 1: Statutory Framework */}
         <section className="space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
@@ -286,6 +555,24 @@ export default function BalanceSheetPage() {
             5. Frequently Asked Questions (FAQs)
           </h2>
           <div className="space-y-3">
+            <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                What is the balance sheet format as per Schedule 3 of Companies Act 2013?
+              </h3>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Schedule III to the Companies Act, 2013 prescribes a vertical balance sheet format: Equity and Liabilities (shareholders&apos; funds, share application money pending allotment, non-current liabilities, current liabilities) followed by Assets (non-current assets and current assets), with note numbers and current-year and previous-year columns. Division I applies to companies under the Accounting Standards (AS) framework, Division II to Ind AS companies, and Division III to NBFCs under Ind AS.
+              </p>
+            </div>
+
+            <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                Is the Schedule III balance sheet format horizontal or vertical?
+              </h3>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Vertical. Schedule III requires the vertical format; the old horizontal (T-shaped) balance sheet is not permitted under the Companies Act, 2013.
+              </p>
+            </div>
+
             <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
               <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                 Can an LLP use this Schedule III Balance Sheet format?

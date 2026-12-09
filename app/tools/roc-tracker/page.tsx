@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import JsonLd from '@/components/JsonLd'
+import AdSlot from '@/components/AdSlot'
 import {
   calculateDeadlinesFromDB,
   getPenaltySummary,
@@ -1955,6 +1956,7 @@ export default function ROCTrackerPage() {
             </p>
           </div>
         )}
+        <AdSlot variant="display" className="my-8" />
       </div>
 
       {/* Email Reminder Modal */}

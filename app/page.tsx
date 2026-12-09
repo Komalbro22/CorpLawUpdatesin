@@ -24,7 +24,7 @@ import {
   Receipt,
 } from 'lucide-react'
 
-export const revalidate = 3600 // 1 hour fallback; instant on-demand via revalidateArticleMutation
+export const dynamic = 'force-dynamic' // Dynamic SSR so Amplify never freezes / on stale ISR; Cloudflare s-maxage=120 caches at the edge
 
 const currentYear = new Date().getFullYear()
 
