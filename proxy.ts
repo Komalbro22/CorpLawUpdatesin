@@ -62,7 +62,10 @@ export async function proxy(request: NextRequest) {
         pathname.startsWith('/admin') ||
         pathname.startsWith('/api/admin') ||
         pathname === '/api/notifications/send'
-    const isLoginPage = pathname === '/admin/login' || pathname === '/api/admin/login'
+    const isLoginPage =
+        pathname === '/admin/login' ||
+        pathname === '/api/admin/login' ||
+        pathname === '/api/admin/login/verify-totp'
     const isApi = pathname.startsWith('/api/')
     const authHeader = request.headers.get('authorization')
     const xApiKey = request.headers.get('x-api-key')
