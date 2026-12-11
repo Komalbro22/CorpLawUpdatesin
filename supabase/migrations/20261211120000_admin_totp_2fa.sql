@@ -34,6 +34,11 @@ ALTER TABLE public.admin_totp_credentials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_totp_backup_codes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_2fa_used_tokens ENABLE ROW LEVEL SECURITY;
 
+-- Ensure service_role has full CRUD privileges while anon/authenticated have none
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.admin_totp_credentials TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.admin_totp_backup_codes TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.admin_2fa_used_tokens TO service_role;
+
 -- Ensure initial rows exist with enabled = false (no lockout before manual enrolment)
 INSERT INTO public.admin_totp_credentials (role, enabled, session_version)
 VALUES ('admin', false, 1), ('editor', false, 1)
