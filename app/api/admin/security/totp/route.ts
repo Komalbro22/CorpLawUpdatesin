@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
     const qrDataUrl = await QRCode.toDataURL(otpauthUri, { width: 220, margin: 2 })
     const encryptedPending = encryptSecret(secret)
 
-    await supabaseAdmin
+    const { error: upsertErr } = await supabaseAdmin
       .from('admin_totp_credentials')
       .upsert(
         {
@@ -132,6 +132,14 @@ export async function POST(request: NextRequest) {
         },
         { onConflict: 'role' }
       )
+
+    if (upsertErr) {
+      console.error('[2FA start_enrol] Failed to store pending secret:', upsertErr)
+      return NextResponse.json(
+        { error: `Failed to initialize 2FA setup: ${upsertErr.message}` },
+        { status: 500 }
+      )
+    }
 
     return NextResponse.json({
       qrDataUrl,
@@ -161,7 +169,7 @@ export async function POST(request: NextRequest) {
     const nextVersion = (cred.session_version ?? 1) + 1
     const { plainCodes, hashedCodes } = generateBackupCodes(10)
 
-    await supabaseAdmin
+    const { error: updErr } = await supabaseAdmin
       .from('admin_totp_credentials')
       .update({
         enabled: true,
@@ -175,13 +183,21 @@ export async function POST(request: NextRequest) {
       })
       .eq('role', session.role)
 
+    if (updErr) {
+      return NextResponse.json({ error: `Failed to enable 2FA: ${updErr.message}` }, { status: 500 })
+    }
+
     await supabaseAdmin.from('admin_totp_backup_codes').delete().eq('role', session.role)
-    await supabaseAdmin.from('admin_totp_backup_codes').insert(
+    const { error: backupErr } = await supabaseAdmin.from('admin_totp_backup_codes').insert(
       hashedCodes.map(codeHash => ({
         role: session.role,
         code_hash: codeHash,
       }))
     )
+
+    if (backupErr) {
+      return NextResponse.json({ error: `2FA enabled, but failed to store backup codes: ${backupErr.message}` }, { status: 500 })
+    }
 
     await logApiAudit({
       keyName: `Admin Panel (${session.role})`,
