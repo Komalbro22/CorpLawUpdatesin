@@ -478,6 +478,10 @@ export type Database = {
           is_sponsored: boolean
           sponsor_name: string | null
           contributor_name: string | null
+          contributor_role: string | null
+          contributor_url: string | null
+          contributor_bio: string | null
+          contributor_linkedin_url: string | null
           hold_external_links: boolean
           hide_from_listings: boolean
           noindex: boolean
@@ -509,6 +513,10 @@ export type Database = {
           is_sponsored?: boolean
           sponsor_name?: string | null
           contributor_name?: string | null
+          contributor_role?: string | null
+          contributor_url?: string | null
+          contributor_bio?: string | null
+          contributor_linkedin_url?: string | null
           hold_external_links?: boolean
           hide_from_listings?: boolean
           noindex?: boolean
@@ -540,6 +548,10 @@ export type Database = {
           is_sponsored?: boolean
           sponsor_name?: string | null
           contributor_name?: string | null
+          contributor_role?: string | null
+          contributor_url?: string | null
+          contributor_bio?: string | null
+          contributor_linkedin_url?: string | null
           hold_external_links?: boolean
           hide_from_listings?: boolean
           noindex?: boolean

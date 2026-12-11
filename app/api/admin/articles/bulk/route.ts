@@ -22,7 +22,8 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.corplawupdates
 
 const ALLOWED_ARTICLE_FIELDS = new Set([
   'title', 'slug', 'summary', 'content', 'category', 'is_sponsored', 'sponsor_name',
-  'contributor_name', 'hold_external_links', 'hide_from_listings', 'noindex',
+  'contributor_name', 'contributor_role', 'contributor_url', 'contributor_bio', 'contributor_linkedin_url',
+  'hold_external_links', 'hide_from_listings', 'noindex',
   'published_at', 'is_featured', 'effective_date', 'featured_image_url', 'impact_level',
   'source_name', 'source_url', 'sources', 'key_change', 'key_changes', 'tags',
   'views', 'seo_title', 'seo_description', 'quick_answer', 'regulation_ref',
@@ -249,7 +250,11 @@ export async function POST(request: NextRequest) {
         is_featured: articleData.is_featured || false,
         is_sponsored: articleData.is_sponsored || false,
         sponsor_name: articleData.is_sponsored ? articleData.sponsor_name?.trim() || null : null,
-        contributor_name: articleData.is_sponsored ? articleData.contributor_name?.trim() || null : null,
+        contributor_name: articleData.contributor_name?.trim() || null,
+        contributor_role: articleData.contributor_role?.trim() || null,
+        contributor_url: articleData.contributor_url?.trim() || null,
+        contributor_bio: articleData.contributor_bio?.trim() || null,
+        contributor_linkedin_url: articleData.contributor_linkedin_url?.trim() || null,
         hold_external_links: articleData.is_sponsored ? articleData.hold_external_links || false : false,
         hide_from_listings: articleData.hide_from_listings || false,
         noindex: quality.noindex,

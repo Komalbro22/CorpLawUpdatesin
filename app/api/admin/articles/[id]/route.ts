@@ -17,7 +17,8 @@ export const dynamic = 'force-dynamic'
 
 const ALLOWED_ARTICLE_FIELDS = new Set([
   'title', 'slug', 'summary', 'content', 'category', 'is_sponsored', 'sponsor_name',
-  'contributor_name', 'hold_external_links', 'hide_from_listings', 'noindex',
+  'contributor_name', 'contributor_role', 'contributor_url', 'contributor_bio', 'contributor_linkedin_url',
+  'hold_external_links', 'hide_from_listings', 'noindex',
   'published_at', 'is_featured', 'effective_date', 'featured_image_url', 'impact_level',
   'source_name', 'source_url', 'sources', 'key_change', 'key_changes', 'tags',
   'views', 'seo_title', 'seo_description', 'quick_answer', 'regulation_ref',
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params
     const { data: article, error } = await supabaseAdmin
       .from('updates')
-      .select('id, title, slug, summary, content, category, published_at, updated_at, is_featured, effective_date, featured_image_url, impact_level, source_name, source_url, sources, key_change, key_changes, tags, views, seo_title, seo_description, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, is_sponsored, sponsor_name, contributor_name, hold_external_links, hide_from_listings, noindex')
+      .select('id, title, slug, summary, content, category, published_at, updated_at, is_featured, effective_date, featured_image_url, impact_level, source_name, source_url, sources, key_change, key_changes, tags, views, seo_title, seo_description, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, is_sponsored, sponsor_name, contributor_name, contributor_role, contributor_url, contributor_bio, contributor_linkedin_url, hold_external_links, hide_from_listings, noindex')
       .eq('id', id)
       .single()
 
@@ -109,7 +110,7 @@ async function handleArticleUpdate(request: NextRequest, params: Promise<{ id: s
 
     const { data: oldArticle, error: fetchError } = await supabaseAdmin
       .from('updates')
-      .select('id, title, slug, summary, content, category, published_at, updated_at, is_featured, effective_date, featured_image_url, impact_level, source_name, source_url, sources, key_change, key_changes, tags, views, seo_title, seo_description, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, is_sponsored, sponsor_name, contributor_name, hold_external_links, hide_from_listings, noindex')
+      .select('id, title, slug, summary, content, category, published_at, updated_at, is_featured, effective_date, featured_image_url, impact_level, source_name, source_url, sources, key_change, key_changes, tags, views, seo_title, seo_description, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, is_sponsored, sponsor_name, contributor_name, contributor_role, contributor_url, contributor_bio, contributor_linkedin_url, hold_external_links, hide_from_listings, noindex')
       .eq('id', id)
       .single()
 
@@ -171,7 +172,6 @@ async function handleArticleUpdate(request: NextRequest, params: Promise<{ id: s
     }
     if (body.is_sponsored === false) {
       updateData.sponsor_name = null
-      updateData.contributor_name = null
       updateData.hold_external_links = false
     } else {
       if (body.sponsor_name !== undefined) updateData.sponsor_name = body.sponsor_name?.trim() || null
@@ -179,6 +179,11 @@ async function handleArticleUpdate(request: NextRequest, params: Promise<{ id: s
         updateData.hold_external_links = body.hold_external_links
       }
     }
+    if (body.contributor_name !== undefined) updateData.contributor_name = body.contributor_name?.trim() || null
+    if (body.contributor_role !== undefined) updateData.contributor_role = body.contributor_role?.trim() || null
+    if (body.contributor_url !== undefined) updateData.contributor_url = body.contributor_url?.trim() || null
+    if (body.contributor_bio !== undefined) updateData.contributor_bio = body.contributor_bio?.trim() || null
+    if (body.contributor_linkedin_url !== undefined) updateData.contributor_linkedin_url = body.contributor_linkedin_url?.trim() || null
     if (body.content !== undefined) {
       updateData.reading_time = calculateReadingTime(body.content || '')
       if (!body.featured_image_url && !oldArticle.featured_image_url) {

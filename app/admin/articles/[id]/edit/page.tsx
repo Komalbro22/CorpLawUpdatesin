@@ -16,6 +16,7 @@ import SeoScorePanel from '@/components/admin/SeoScorePanel'
 import { optimizeImageClientSide } from '@/lib/image-optimizer'
 import LinkChecker from '@/components/admin/LinkChecker'
 import SponsoredSettings from '@/components/admin/SponsoredSettings'
+import ContributorSettings from '@/components/admin/ContributorSettings'
 import EditorialFormatSelector from '@/components/admin/EditorialFormatSelector'
 import BannerEditorTab from '@/components/admin/BannerEditorTab'
 
@@ -51,6 +52,10 @@ export default function EditArticle() {
     const [isSponsored, setIsSponsored] = useState(false)
     const [sponsorName, setSponsorName] = useState('')
     const [contributorName, setContributorName] = useState('')
+    const [contributorRole, setContributorRole] = useState('')
+    const [contributorUrl, setContributorUrl] = useState('')
+    const [contributorBio, setContributorBio] = useState('')
+    const [contributorLinkedinUrl, setContributorLinkedinUrl] = useState('')
     const [holdExternalLinks, setHoldExternalLinks] = useState(false)
     const [hideFromListings, setHideFromListings] = useState(false)
     const [noindex, setNoindex] = useState(false)
@@ -122,6 +127,10 @@ export default function EditArticle() {
                 setIsSponsored(data.is_sponsored || false)
                 setSponsorName(data.sponsor_name || '')
                 setContributorName(data.contributor_name || '')
+                setContributorRole(data.contributor_role || '')
+                setContributorUrl(data.contributor_url || '')
+                setContributorBio(data.contributor_bio || '')
+                setContributorLinkedinUrl(data.contributor_linkedin_url || '')
                 setHoldExternalLinks(data.hold_external_links || false)
                 setHideFromListings(data.hide_from_listings || false)
                 setNoindex(data.noindex || false)
@@ -392,7 +401,11 @@ export default function EditArticle() {
                     is_featured: isFeatured,
                     is_sponsored: isSponsored,
                     sponsor_name: isSponsored ? sponsorName.trim() || null : null,
-                    contributor_name: isSponsored ? contributorName.trim() || null : null,
+                    contributor_name: contributorName.trim() || null,
+                    contributor_role: contributorRole.trim() || null,
+                    contributor_url: contributorUrl.trim() || null,
+                    contributor_bio: contributorBio.trim() || null,
+                    contributor_linkedin_url: contributorLinkedinUrl.trim() || null,
                     hold_external_links: isSponsored && holdExternalLinks,
                     hide_from_listings: hideFromListings,
                     noindex,
@@ -581,6 +594,18 @@ export default function EditArticle() {
                                 onHoldExternalLinksChange={setHoldExternalLinks}
                                 onHideFromListingsChange={setHideFromListings}
                                 onNoindexChange={setNoindex}
+                            />
+                            <ContributorSettings
+                                contributorName={contributorName}
+                                contributorRole={contributorRole}
+                                contributorUrl={contributorUrl}
+                                contributorBio={contributorBio}
+                                contributorLinkedinUrl={contributorLinkedinUrl}
+                                onContributorNameChange={setContributorName}
+                                onContributorRoleChange={setContributorRole}
+                                onContributorUrlChange={setContributorUrl}
+                                onContributorBioChange={setContributorBio}
+                                onContributorLinkedinUrlChange={setContributorLinkedinUrl}
                             />
                     </div>
 

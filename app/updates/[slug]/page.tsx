@@ -86,7 +86,7 @@ export async function generateMetadata(
   
   const { data: update } = await supabase
     .from('updates')
-    .select('title, summary, category, published_at, updated_at, tags, slug, seo_title, seo_description, content, featured_image_url, noindex, is_sponsored, contributor_name, active_banner_id')
+    .select('title, summary, category, published_at, updated_at, tags, slug, seo_title, seo_description, content, featured_image_url, noindex, is_sponsored, contributor_name, contributor_role, contributor_url, contributor_bio, contributor_linkedin_url, active_banner_id')
     .ilike('slug', decodedSlug)
     .not('published_at', 'is', null)
     .lte('published_at', new Date().toISOString())
@@ -625,28 +625,91 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                 {/* 3. Editorial byline (only for non-sponsored articles) */}
                 {!update.is_sponsored && (() => {
                     const desk = getEditorialDesk(update.category);
+                    const contributorName = (update as any).contributor_name?.trim();
+                    const contributorRole = (update as any).contributor_role?.trim();
+                    const contributorUrl = (update as any).contributor_url?.trim();
+                    const contributorBio = (update as any).contributor_bio?.trim();
+                    const contributorLinkedinUrl = (update as any).contributor_linkedin_url?.trim();
                     return (
-                        <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 text-xs">
-                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <span className="flex size-8 items-center justify-center rounded-full bg-navy dark:bg-slate-800 text-white font-bold text-xs shrink-0 border border-slate-700">KS</span>
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                        <Link href="/author/komalpreet-singh" className="font-bold text-slate-800 dark:text-slate-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
-                                            {EDITORIAL_LEAD.name}
-                                        </Link>
-                                        <span className="text-slate-400 dark:text-slate-600">·</span>
-                                        <Link href="/editorial-policy" className="font-medium text-slate-600 dark:text-slate-400 hover:text-amber-700 dark:hover:text-amber-400 transition-colors truncate">
-                                            {desk.name}
-                                        </Link>
+                        <div className="mb-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 text-xs space-y-2.5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <span className="flex size-8 items-center justify-center rounded-full bg-navy dark:bg-slate-800 text-white font-bold text-xs shrink-0 border border-slate-700">KS</span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                            <Link href="/author/komalpreet-singh" className="font-bold text-slate-800 dark:text-slate-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
+                                                {EDITORIAL_LEAD.name}
+                                            </Link>
+                                            <span className="text-slate-400 dark:text-slate-600">·</span>
+                                            <Link href="/editorial-policy" className="font-medium text-slate-600 dark:text-slate-400 hover:text-amber-700 dark:hover:text-amber-400 transition-colors truncate">
+                                                {desk.name}
+                                            </Link>
+                                        </div>
+                                        <span className="block text-[11px] text-slate-500 truncate" title={desk.tagline}>{desk.tagline}</span>
                                     </div>
-                                    <span className="block text-[11px] text-slate-500 truncate" title={desk.tagline}>{desk.tagline}</span>
                                 </div>
+                                {geoData?.last_verified && (
+                                    <div className="flex flex-col sm:items-end border-t sm:border-t-0 border-slate-200/60 dark:border-slate-800/60 pt-2 sm:pt-0 shrink-0 whitespace-nowrap">
+                                        <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap" suppressHydrationWarning>
+                                            Last updated: <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-300">{formatDate(geoData.last_verified)}</span>
+                                        </span>
+                                    </div>
+                                )}
                             </div>
-                            {geoData?.last_verified && (
-                                <div className="flex flex-col sm:items-end border-t sm:border-t-0 border-slate-200/60 dark:border-slate-800/60 pt-2 sm:pt-0 shrink-0 whitespace-nowrap">
-                                    <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap" suppressHydrationWarning>
-                                        Last updated: <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-300">{formatDate(geoData.last_verified)}</span>
-                                    </span>
+                            {contributorName && (
+                                <div className="border-t border-slate-200/70 dark:border-slate-800 pt-2.5 text-xs space-y-1 min-w-0">
+                                    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-relaxed">
+                                        <span className="font-semibold text-slate-700 dark:text-slate-300">Expert contributor:</span>
+                                        {contributorUrl ? (
+                                            <a
+                                                href={contributorUrl}
+                                                target="_blank"
+                                                rel="noopener"
+                                                className="font-bold text-slate-900 dark:text-slate-100 underline decoration-slate-300 dark:decoration-slate-600 hover:text-amber-700 dark:hover:text-amber-400 transition-colors break-words"
+                                            >
+                                                {contributorName}
+                                            </a>
+                                        ) : (
+                                            <span className="font-bold text-slate-900 dark:text-slate-100 break-words">
+                                                {contributorName}
+                                            </span>
+                                        )}
+                                        {contributorRole && (
+                                            <>
+                                                <span className="text-slate-400 dark:text-slate-600">·</span>
+                                                <span className="text-slate-600 dark:text-slate-400 break-words">{contributorRole}</span>
+                                            </>
+                                        )}
+                                    </div>
+                                    {contributorBio && (
+                                        <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-words">
+                                            {contributorBio}
+                                        </p>
+                                    )}
+                                    {(contributorUrl || contributorLinkedinUrl) && (
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] font-medium">
+                                            {contributorUrl && (
+                                                <a
+                                                    href={contributorUrl}
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    className="text-amber-700 dark:text-amber-400 hover:underline"
+                                                >
+                                                    Website
+                                                </a>
+                                            )}
+                                            {contributorLinkedinUrl && (
+                                                <a
+                                                    href={contributorLinkedinUrl}
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    className="text-amber-700 dark:text-amber-400 hover:underline"
+                                                >
+                                                    LinkedIn
+                                                </a>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -1235,6 +1298,15 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                     ? { '@type': 'Person', name: update.contributor_name }
                     : { '@type': 'Organization', name: 'CorpLawUpdates.in' })
                 : getArticleAuthorSchema(update.category),
+              ...(!update.is_sponsored && (update as any).contributor_name?.trim() ? {
+                contributor: {
+                  '@type': 'Person',
+                  name: (update as any).contributor_name.trim(),
+                  ...((update as any).contributor_role?.trim() ? { jobTitle: (update as any).contributor_role.trim() } : {}),
+                  ...((update as any).contributor_url?.trim() ? { url: (update as any).contributor_url.trim() } : {}),
+                  ...((update as any).contributor_linkedin_url?.trim() ? { sameAs: [(update as any).contributor_linkedin_url.trim()] } : {}),
+                },
+              } : {}),
               publisher: {
                 '@type': 'Organization',
                 '@id': 'https://www.corplawupdates.in/#organization',

@@ -22,7 +22,8 @@ export const dynamic = 'force-dynamic'
 
 const ALLOWED_ARTICLE_FIELDS = new Set([
   'title', 'slug', 'summary', 'content', 'category', 'is_sponsored', 'sponsor_name',
-  'contributor_name', 'hold_external_links', 'hide_from_listings', 'noindex',
+  'contributor_name', 'contributor_role', 'contributor_url', 'contributor_bio', 'contributor_linkedin_url',
+  'hold_external_links', 'hide_from_listings', 'noindex',
   'published_at', 'is_featured', 'effective_date', 'featured_image_url', 'impact_level',
   'source_name', 'source_url', 'sources', 'key_change', 'key_changes', 'tags',
   'views', 'seo_title', 'seo_description', 'quick_answer', 'regulation_ref',
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
 
     const selectCols = includeBody
       ? '*'
-      : 'id, title, slug, summary, category, tags, source_url, source_name, published_at, is_featured, created_at, updated_at, views, key_change, effective_date, impact_level, seo_title, seo_description, key_changes, sources, featured_image_url, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, reading_time, is_sponsored, sponsor_name, contributor_name, hold_external_links, hide_from_listings, noindex, active_banner_id'
+      : 'id, title, slug, summary, category, tags, source_url, source_name, published_at, is_featured, created_at, updated_at, views, key_change, effective_date, impact_level, seo_title, seo_description, key_changes, sources, featured_image_url, quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json, reading_time, is_sponsored, sponsor_name, contributor_name, contributor_role, contributor_url, contributor_bio, contributor_linkedin_url, hold_external_links, hide_from_listings, noindex, active_banner_id'
 
     let query = supabaseAdmin
       .from('updates')
@@ -186,7 +187,7 @@ export async function POST(request: NextRequest) {
       published_at, is_featured,
       key_change, key_changes, effective_date, impact_level,
       quick_answer, regulation_ref, last_verified, last_amended, key_takeaways, has_steps, steps_json,
-      is_sponsored, sponsor_name, contributor_name, hold_external_links, hide_from_listings, noindex
+      is_sponsored, sponsor_name, contributor_name, contributor_role, contributor_url, contributor_bio, contributor_linkedin_url, hold_external_links, hide_from_listings, noindex
     } = body
 
     if (!title || !summary) {
@@ -310,7 +311,11 @@ export async function POST(request: NextRequest) {
         is_featured: is_featured || false,
         is_sponsored: is_sponsored || false,
         sponsor_name: is_sponsored ? sponsor_name?.trim() || null : null,
-        contributor_name: is_sponsored ? contributor_name?.trim() || null : null,
+        contributor_name: contributor_name?.trim() || null,
+        contributor_role: contributor_role?.trim() || null,
+        contributor_url: contributor_url?.trim() || null,
+        contributor_bio: contributor_bio?.trim() || null,
+        contributor_linkedin_url: contributor_linkedin_url?.trim() || null,
         hold_external_links: is_sponsored ? hold_external_links || false : false,
         hide_from_listings: hide_from_listings || false,
         noindex: finalNoindex,
