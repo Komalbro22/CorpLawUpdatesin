@@ -388,6 +388,25 @@ export default function SettingsPage() {
         </Link>
       </div>
 
+      {/* Two-Factor Authentication (2FA) Card */}
+      <div className="admin-card p-5 border-emerald-200 bg-emerald-50/40 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-lg bg-emerald-100 text-emerald-700">
+            <Shield className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-emerald-950 text-sm">Two-Factor Authentication (TOTP 2FA)</h3>
+            <p className="text-xs text-emerald-800">Protect the human admin login with Google Authenticator / Authy and one-time backup codes.</p>
+          </div>
+        </div>
+        <Link
+          href="/admin/settings/security"
+          className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 transition"
+        >
+          Configure 2FA →
+        </Link>
+      </div>
+
       {settingGroups.map((group) => {
         const GroupIcon = group.Icon
         return (

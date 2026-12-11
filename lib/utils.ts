@@ -47,7 +47,7 @@ export function generateUnsubscribeToken(email: string): string {
 
 export type AdminRole = 'admin' | 'editor'
 
-export function createAdminSessionToken(role: AdminRole = 'admin'): string {
+export function createAdminSessionToken(role: AdminRole = 'admin', sessionVersion = 1): string {
     const adminPassword = process.env.ADMIN_PASSWORD
     const adminSalt = process.env.ADMIN_SECRET_SALT
     if (!adminPassword || !adminSalt) {
@@ -56,6 +56,8 @@ export function createAdminSessionToken(role: AdminRole = 'admin'): string {
 
     const payload = JSON.stringify({
         role,
+        sv: sessionVersion,
+        purpose: 'admin_session',
         exp: Date.now() + 24 * 60 * 60 * 1000 // 24 hours
     })
 
