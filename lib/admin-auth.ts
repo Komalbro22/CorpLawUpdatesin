@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 import type { AdminRole } from './utils'
+import { supabaseAdmin } from './supabase-server'
 
 export interface AdminSessionData {
     role: AdminRole
@@ -47,8 +48,23 @@ export async function getAdminSession(): Promise<AdminSessionData | null> {
         if (!payload.exp || Date.now() > payload.exp) {
             return null
         }
+        // Reject pending 2FA tokens or mismatched purposes
+        if (payload.purpose && payload.purpose !== 'admin_session') {
+            return null
+        }
         // Fail closed on unrecognized or missing role claims
         if (payload.role !== 'admin' && payload.role !== 'editor') {
+            return null
+        }
+        // Verify session_version against DB so 2FA enable/disable/reset revokes prior sessions
+        const tokenSv = typeof payload.sv === 'number' ? payload.sv : 1
+        const { data: cred } = await supabaseAdmin
+            .from('admin_totp_credentials')
+            .select('session_version')
+            .eq('role', payload.role)
+            .maybeSingle()
+        const currentSv = cred?.session_version ?? 1
+        if (tokenSv !== currentSv) {
             return null
         }
         return {
