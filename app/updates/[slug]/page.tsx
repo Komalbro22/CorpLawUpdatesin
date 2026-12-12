@@ -664,7 +664,7 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                                             <a
                                                 href={contributorUrl}
                                                 target="_blank"
-                                                rel="noopener"
+                                                rel="nofollow noopener"
                                                 className="font-bold text-slate-900 dark:text-slate-100 underline decoration-slate-300 dark:decoration-slate-600 hover:text-amber-700 dark:hover:text-amber-400 transition-colors break-words"
                                             >
                                                 {contributorName}
@@ -692,7 +692,7 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                                                 <a
                                                     href={contributorUrl}
                                                     target="_blank"
-                                                    rel="noopener"
+                                                    rel="nofollow noopener"
                                                     className="text-amber-700 dark:text-amber-400 hover:underline"
                                                 >
                                                     Website
@@ -702,7 +702,7 @@ export default async function SingleUpdatePage({ params }: { params: Promise<{ s
                                                 <a
                                                     href={contributorLinkedinUrl}
                                                     target="_blank"
-                                                    rel="noopener"
+                                                    rel="nofollow noopener"
                                                     className="text-amber-700 dark:text-amber-400 hover:underline"
                                                 >
                                                     LinkedIn

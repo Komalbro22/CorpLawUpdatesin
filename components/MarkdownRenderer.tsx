@@ -520,6 +520,14 @@ export default function MarkdownRenderer({
                         if (sponsoredLinks && isExternal && holdExternalLinks) {
                             return <>{children}</>
                         }
+                        const incomingRelTokens = typeof props.rel === 'string'
+                            ? props.rel.split(/\s+/).map((t: string) => t.trim().toLowerCase()).filter(Boolean)
+                            : []
+                        const relTokens: string[] = []
+                        if (incomingRelTokens.includes('nofollow')) relTokens.push('nofollow')
+                        if (sponsoredLinks && isExternal) relTokens.push('sponsored')
+                        if (isExternal) relTokens.push('noopener', 'noreferrer')
+                        const finalRel = relTokens.length > 0 ? Array.from(new Set(relTokens)).join(' ') : undefined
                         return (
                             <a
                                 {...props}
@@ -527,7 +535,7 @@ export default function MarkdownRenderer({
                                 style={processedStyle}
                                 className={processedClassName}
                                 target={(sponsoredLinks ? isExternal : isHttpUrl) ? '_blank' : undefined}
-                                rel={sponsoredLinks && isExternal ? 'sponsored noopener noreferrer' : (isExternal ? 'noopener noreferrer' : undefined)}
+                                rel={finalRel}
                                 onClick={(event) => {
                                     props.onClick?.(event)
                                     if (
